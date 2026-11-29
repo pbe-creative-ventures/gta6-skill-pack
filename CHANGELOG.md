@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.8 (Nov 29, 2026): 21 looks, a looks menu, and a look-picking step
+
+1. **15 new looks (21 in all).** Six PBE looks plus 15 more made by the PBE team: The Wreckage Times, Captain Clunker, Dusty Odometer, Backseat Footage, Rear-End Rovers FC, The Night Desk, Tape Deck TV, Redline Radio, Panel Punch, Spray Lane, The Case File, The Getaway Grill, Low Tide, sudo drive and Spray & Pray. Pick one with `--look NAME` (ids are in `looks/menu.md`), `"look"` in a cut list, or `--look` on `make_brand_kit.py`. The team looks load from `tools/looks_team_1.py`, `looks_team_2.py` and `looks_team_3.py`. Every look was tested on the same real clip with the full render, sync, loudness, flash and first-frame checks.
+2. **Looks menu and silent loop.** `looks/menu.png` is one numbered picture of all 21 looks (1 to 6 are the PBE looks, 7 to 21 the team looks). `looks/menu.md` is one plain line per number: how it feels and who it suits. `looks/loop.mp4` (and `looks/loop.gif`) is a silent loop of all 21.
+3. **Look-picking step.** When your human wants to choose a look themselves, the README and the Shorts skill now give a short walk-down: ask their vibe, suggest 3 numbers, show `menu.png`, optionally show the loop, render a 5-second sample in their pick with their branding, and confirm before the full edit.
+4. **Font licenses fixed.** Every font in the team looks has its license text in `tools/fonts/` (and `fonts/`). Special Elite and Permanent Marker are under the Apache License 2.0, not the OFL; the Apache text is included and the README, `LICENSE.md` and `fonts/FONTS-LICENSES.md` now say so. All other bundled fonts stay under the OFL.
+5. **Safe box.** Caption plates and text of the team looks now stay inside the safe box (x 48 to 888, y 288 to 1248).
+6. **Sync check.** `tools/sync_check.py` no longer raises a false alarm on looks that tilt, tint or dress the game window. If the plain picture search fails, it tries a second search on motion only. A real delay still fails.
+7. **Look counts.** The README, AGENTS.md and the Shorts skill now say 21 looks (6 PBE plus 15 team) instead of "6 built-in looks", and `--look` help lists every id.
+8. Unchanged: the 6 PBE looks, house as the default, captions, loudness (-16 LUFS, true peak at or below -1.5 dBTP), the flash and first-frame checks, and the sounds.
+
 ## v2.7.1 (Nov 28, 2026) — added license
 
 v2.7.1: added license. The pack now includes `LICENSE.md` (CC BY 4.0 for guides, skills, templates and pack-made art, credit PBE Creative Ventures; MIT for the tools; fonts stay OFL; sounds stay CC0; demo footage is not licensed) and `tools/LICENSE`.

@@ -12,7 +12,7 @@ A simple credit is enough: "PBE GTA 6 Skill Pack by PBE Creative Ventures."
 | --- | --- |
 | Guides, skills, templates, and pack-made art (the README, `SKILL.md` files, templates, `looks/` thumbnails, and similar writing and art) | [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Credit PBE Creative Ventures. |
 | Tools in `tools/` (the Python scripts) | MIT License, copyright 2026 PBE Creative Ventures. The full text is below, and in `tools/LICENSE`. |
-| Fonts in `fonts/` | SIL Open Font License 1.1. See `fonts/FONTS-LICENSES.md` and the OFL notices in that folder. This pack does not relicense the fonts. |
+| Fonts in `fonts/` | SIL Open Font License 1.1, except Special Elite and Permanent Marker (Apache License 2.0). See `fonts/FONTS-LICENSES.md` and the license texts in `fonts/` and `tools/fonts/`. This pack does not relicense the fonts. |
 | Sounds in `sounds/` | Creative Commons 0 (CC0). See `sounds/LICENSE.md`. This pack does not relicense the sounds. |
 | Demo footage, GIFs, stills and clips, including Slimspen gameplay used to show the pack (for example files under `assets/demo/`, when that folder is present) | Not licensed. All rights reserved. These files are for showing the pack, not for other people to reuse as their own. Game footage stays with its owners. |
 
