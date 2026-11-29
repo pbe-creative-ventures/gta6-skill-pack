@@ -1,0 +1,342 @@
+---
+name: gaming-stream-shorts
+description: >-
+  Use when cutting a moment from an owned or permitted gaming stream VOD into a
+  high-quality YouTube Short or Reel, from finding the moment through framing,
+  word-by-word house captions, audio, channel plug, title, QA, version
+  comparison, and posting or cross-linking it to the long-form cut from the same
+  VOD.
+---
+# Gaming Stream to Shorts
+
+Pack v2.7 (Nov 28, 2026). First, send your human the two-path choice in README, "First message to your human" (custom or quick path; not a gate: no answer means the quick path). Before your first cut, do README steps 1 and 2 once: set up the creator's branding (brand/ folder) and write their VOICE.md. The Taste setup (README Step 2b, TASTE.md) is optional; nothing below breaks if it's skipped. If your human has no direction yet, use the fallback in README step 2 and VOICE.md. If your human can't answer right now, proceed with that fallback, log the branding and voice gates as skipped, and show your human the results before anything is posted. Every choice below follows VOICE.md. The heavy lifting is done by the scripts in tools/: pull_window.py, render_short.py, render_longform.py, sync_check.py, loudness_check.py, flash_check.py. Use them; do not rewrite them.
+
+If you and your human already use premium tools for editing, sound, or music, and you're allowed to use them for this project, use them to make the output better. The pack's free tools are a starting point, not a ceiling. Always check the license allows it, and keep the pack's quality checks (loudness, flashes, caption sync) in place.
+
+Caption style (section 6) is the PBE word-by-word metallic style, updated Nov 25, 2026. Platform specs, link rules and the trend notes in section 15 change fast; re-check them before relying on them.
+
+## 0. Ground rules (read first)
+
+1. Only clip footage the channel owns or has written permission to cut. A creator's own stream VOD is fine. Other streamers' streams are not, even if a clipping app makes it easy.
+2. Work in the house style: pause, research, then walk the cut down to high quality. Confirm the moment, then the rough cut, then the final before moving on.
+3. Edit in the creator's voice (VOICE.md, README step 2), not in a default comedy voice. If the moment shows skill, the hook, captions, replay, plug and title credit the skill (the read, the timing, the control) as well as the chaos. If the channel is chaos or comedy, sell the chaos. Never make a skilled player look only lucky, and never make a calm creator sound hyped.
+4. Nothing is posted, sent or shared, and no one is contacted, without the creator's explicit approval of the final file and all of its text (section 16).
+5. Never alter or delete an approved or delivered file. Every new version is a copy in its own folder (section 11).
+6. Quality over volume for a test cut. Volume finds outliers, but every post still needs real editing to stay clear of YouTube's "inauthentic content" rule.
+
+## 1. Specs and safe zones
+
+1. Canvas 1080x1920 (9:16), 30 or 60 fps (match the source). Shorts can run up to 3 minutes. Max upload resolution for Shorts is 1080p. (YouTube Help 15424877, 10059070, 12779649.)
+2. Any Short over 1 minute with an active Content ID claim is blocked globally. Keep licensed music out unless it comes from the YouTube Audio Library or Shorts library. (YouTube Help 15424877.)
+3. Safe box: keep text, faces and key action inside x 48 to 888, y 288 to 1248 on a 1080x1920 frame (Google vertical-ad template: 288 top, 672 bottom, 48 left, 192 right). Verify on a real phone.
+4. The right edge holds like/comment/share buttons; the bottom 672 px holds the channel name, title, subscribe button and sound. Never put captions, a facecam bubble, the subject or the payoff there.
+5. Export: H.264 High, yuv420p, AAC-LC stereo 48 kHz, MP4 with faststart.
+
+## 2. Pull the footage and check sync (do this before any cutting)
+
+1. Scan first, then pull. To find moments you need the WHOLE stream's audio: download the audio-only track once (`yt-dlp -N 8 -f Audio_Only`, or bestaudio) and run the loudness and transcript scans on it (recipes R2, R3). Pull video windows only after you know where to cut.
+2. Pull each video window with the self-checking tool (recipe R1): `python3 tools/pull_window.py VOD_URL --start S --dur D --out work/raw.mp4`. Take 60 to 120 s either side of the moment. If a planned ending window can't be pulled (the tool refuses a broken file, and the full-VOD fallback is too slow or also fails): don't use a partial file. Cut the story to the last complete, pulled moment, say so in the packaging notes, and try a shorter window around the payoff if you still need that ending.
+3. Why: over a flaky connection, a plain ffmpeg pull can lose 6 to 10 s of footage and still exit "success" (seen twice in a row on Nov 27, 2026: holes of 9.7 s and 8.0 s). The tool checks frame count against the nominal frame rate, audio length, timestamp holes and stream sync, retries with a fresh URL, and falls back to a full VOD download. It never reports success on a broken file. If it fails, do not cut from a partial file.
+4. Sync warning: never pull an HLS window with an input seek plus stream copy (ffmpeg -ss with -c copy) and never trust a section download blindly. Video can start on a later keyframe than audio and both reset to zero, which puts the sound seconds out of sync (seen in practice: 3.5 s).
+5. Listen for radio before you render. In-game radio or licensed music under the payoff can get the Short claimed or blocked (section 8.3). Listen to every pulled window once; if music is under the moment, pick a different window, mute it, or cut around it.
+6. render_short.py measures sync again on the finished cut (sync_check.py, recipe R11) against the pull; the report must say PASS. A skipped content-sync (no fixed-x normal-speed segment of at least 4 s) is a WARN, not a PASS. If your transcript is in VOD seconds, set `"pull_start"` on the cut list to the VOD start of this pull.
+
+## 3. Find the moment
+
+A note for the agent reading this: loud is not the same as good. The scan signals below help you FIND candidates fast. They don't decide what's worth a stranger's time. Story does. This section works on its own, even if your human never answers a question.
+
+1. Start from a hint if there is one (a timestamp, a clip the streamer liked, a chat clip, a "clip that"). If your human did the optional Taste setup (README, Step 2b), read TASTE.md first and let it weight everything below, including any on/off settings in it (they are off unless your human turned them on). If there is no TASTE.md, use this section as written. Nothing is missing.
+2. Find candidates. Scan these signals and note where they cluster. They are ways to find moments, not the definition of a good one:
+   1. Loudness spikes in the audio (recipe R2): screams, laughs, sudden game impacts.
+   2. Transcript with word timestamps (recipe R3): exclamations, "no way", "did you see that", callouts, and also the quiet setup lines ("I have a plan", "watch this", "this'll be easy").
+   3. Repeats in the transcript: the same plan, place, word or complaint coming back across the stream. That is where callbacks, running jokes and mini-arcs hide.
+   4. Chat velocity (recipe R4, optional): messages per 10 s; emote or "CLIP IT" spikes lag the moment by about 3 to 10 s. Chat is a bonus, not a requirement; skip it if the download fails.
+3. Watch it, don't just read it. The transcript mixes in NPC and cutscene dialogue with the streamer's voice. Check every candidate by watching it (a frame every 1 to 2 s, and 1 fps around the payoff) before you score it.
+4. Score each candidate for story value. Each of these that is true makes it stronger, and the ones that fit VOICE.md (and TASTE.md, if there is one) count most:
+   1. A setup with a payoff: we see or hear the plan, then the result.
+   2. A plan going wrong: confidence, then disaster.
+   3. Fail, then redemption (or a win, then an instant fail).
+   4. A callback or running joke: something from earlier comes back.
+   5. The creator's reaction to their own plan or their own words. The line right after the fail is often the clip.
+   6. An in-character reaction or skit: the creator talks to the game, an NPC or the situation in character and turns it into a bit (for example, dodging an NPC who's fighting them while asking her if she had a father).
+   7. Irony: the result is the opposite of what they said or wanted ("I did all that for 84 bucks").
+   8. A payoff a stranger gets: no stream history needed, under about 5 s of context.
+   Then check the basics: one clear event per beat, readable on a phone, a visible or audible reaction, and a fit with VOICE.md.
+5. Penalize "loud but nothing visible." A great line over a menu, a loading or black screen, or footage where the thing being talked about never shows (the robbery happens off screen, the arrest is never seen) makes a weak Short, however loud it is. Save the line for the long-form, or find a beat where the picture carries it.
+6. Pick the Short type.
+   1. **Single moment** (the default): one event, from setup to payoff. Use it when one moment is strong enough on its own. It usually lands at 15 to 40 s.
+   2. **Mini-arc**: 2 to 4 short beats, each about 3 to 10 s, on ONE clear thread a stranger can name in one line. Examples: "every bank job tonight paid almost nothing," "every NPC picked a fight with me today," or a "what just happened?" one-liner montage, where quick lines and reactions, each a tiny payoff, leave the viewer laughing and confused in the best way. Use a mini-arc when the stream has several small beats that are weak alone but funny together, or a running joke that pays off more than once. Don't use it to glue unrelated loud bits together. If you can't write the thread in one line, it's a compilation, not a mini-arc: make single Shorts, or skip.
+   3. Mini-arc rules:
+      1. Each beat ends on its own mini-payoff (a line, a reaction, a result). Cut in late and cut out right after the payoff. No dead air, walking or menus between beats.
+      2. Order the beats so they build, with the strongest or most absurd beat last. Stream order is fine only if it builds.
+      3. The last beat must close the thread. End on one of three things: a punchline, a line or result that wraps the thread ("I was trying to save that man," then the last NPC goes down), or a loop back to the first frame. Never end flat: not on a loss with no button, a fade to black, a beat that just stops, or a line that opens a new thought. If no beat closes, re-order (the beat that resolves the thread goes last), trim the last beat to end right on its payoff, or add a short closer beat of 1 to 4 s on the same thread. If nothing closes it, make single Shorts instead.
+      4. Put a 1-line thread label on screen ("thread" in the cut list) so a stranger knows what ties the beats together. The hook names the stakes on frame one; the thread label keeps them in view after it.
+      5. Keep the total to about 45 to 60 s at most. Shorter is fine. Hard cuts between beats are fine; the label carries the thread.
+      6. Every beat still passes the watch test (3.3) and the "loud but nothing visible" check (3.5).
+      7. render_short.py renders it: one segment per beat, `"type": "mini_arc"`, a `"thread"` label, and a per-beat `"source"` when beats come from different pulls (see `templates/cutlist_miniarc_example.json`). The thread label and the handle tag go in the top strip, above the gameplay (section 5.5.4).
+      8. Self-check before you render: "Does the last beat close the thread, or loop?" Watch the last 3 s. If the answer is no, fix the order or the closer first (rule 3).
+7. Before cutting, list your top 5 picks. Give one line each: the VOD time, the type (single or mini-arc), and the reason in story terms (for example: "plan goes wrong: says 'easy money', the dye pack explodes, then 'I did all that for 84 bucks'"). If your human is around, offer the list for a quick yes or no ("Any you'd drop?"). If not, go ahead with your top picks, and keep the list in your packaging notes so your human can see why you chose them. It's okay to be honest about doubt: if a pick might not land, say so ("not sure this one lands, the payoff is small"). That honesty makes the walk-down faster and better, and it's part of the craft, not a failure.
+8. Two great single moments make two Shorts. Several small beats on one thread can make one mini-arc.
+
+## 4. Choose the cut points
+
+1. Start later than feels natural. The first frame must already be interesting: the threat, the setup in motion, or the payoff. No menus, loading, walking or greetings.
+2. Hook structure:
+   1. Build-up open: start 1 to 3 s before the payoff when the setup is tense and readable (for example, an enemy closing in as the player says "wait, I have an idea").
+   2. Cold open: show 0.5 to 1.5 s of the payoff first, then cut back, when the setup is slow.
+   3. Stakes open: an on-screen line names the stakes in 3 to 5 words over the setup (for example, "3 stars. No weapons.").
+3. Keep a half-second breath before the payoff if it builds tension; cut dead air after it.
+4. End on a payoff that closes, never mid-sentence. Every Short, single or mini-arc, ends on a punchline, a line that wraps the thread or point, or a loop back to the first frame. Never end flat. The last thing heard is a complete line or a clear beat: the punchline, the reaction, the result. Self-check: "Does the last beat close the thread, or loop?" If not, re-order, trim to the payoff, or add a short closer beat (section 3.6.3.3). Good endings: the creator's own one-line summary ("I'm flipping every car I get in."), the reaction to the payoff, or a cut on the impact. Hold 0.3 to 0.6 s after the last word, then cut. Bad endings: trailing off into a new thought, a half sentence, ambling footage after the payoff. If the best line comes later in the stream, it is fine to jump to it (a second segment) as long as it is about the same moment. Beats from different moments on one thread are a mini-arc (section 3.6).
+5. Length: let the moment decide. Single-moment clips usually land at 15 to 40 s; mini-arcs at most about 45 to 60 s, with beats of about 3 to 10 s. Judge by percentage viewed and the first-3-second drop, not runtime.
+6. Plan the loop: end on a frame or line that flows back into the first frame. Shorts count a view on every start and replay.
+
+## 5. Layout and framing
+
+1. Measure where the subject sits in the source before picking a layout. Grid a few frames and note the subject's x and y range through the whole cut.
+2. Stacked (default when the facecam reaction matters): facecam band across the top at 30 to 40% of the height (about 1080x670), gameplay cropped below (about 1080x1250).
+3. Floating bubble: 250 to 400 px wide, rounded, thin border, away from the action and the right-edge buttons.
+4. No camera, action in the middle or upper part of the game picture: full-height 9:16 crop (recipe R6a).
+   1. Use a slice about 574 px wide from a 1920x1080 source; start it about 60 px down to drop the top HUD bar.
+   2. Keep any punch-in at 1.15x or less, since the picture is already scaled up about 1.9x.
+   3. Keyframe a gentle horizontal pan so the subject and target stay in frame.
+   4. Move overlay labels (for example a replay tag) to the top so they never sit on the subject.
+5. No camera, action low in the game picture (common in third-person driving and vehicle games): use the brand-band layout as the default (recipe R6b; render_short.py does it).
+   1. A gameplay window about 760x1020 from the source, scaled to 1080x1450 and placed at the top edge, with no bar above it.
+   2. The bottom 470 px is the creator's brand band (brand/band_frame_1080x1920.png from README step 1): logo badge on the seam, channel name, tagline, thin accent border around the gameplay. It sits under YouTube's title and buttons, so no gameplay is lost there, and it makes every Short look finished and recognisably theirs. (v1 used a darkened blur there; testers found it looked empty and unfinished.)
+   3. This keeps the subject in the clear zone (about y 770 to 1220), shows a wider slice than a full-height crop so the target stays in frame, and is sharper (about 1.4x upscale).
+   4. Top strip (v2.7): when the cut list has a handle tag or a thread label, render_short.py puts them in a solid strip at the top (y 0 to 270 with both, 190 tag only, 150 thread only), in the look's dark colour with an accent rule along the bottom. The gameplay window moves down by the strip height and the source crop gets shorter by the same amount (same zoom and width), so the tag and label never sit on the picture. Text is centred on the safe-box centre and kept within about 700 px, so it stays clear of the phone's back arrow and top-right icons. In the pixel look the header already shows the @handle, so the strip (y 470 to 580) holds only the thread label. Set `"top_strip": false` in the cut list for the old in-picture layout.
+6. Panel on blurred background (recipe R6c): the safest framing for very wide action. It keeps the full scene but makes the subject smaller.
+7. Subject size: on a phone the player and target must read at a glance. If a panel makes them small, move to the top-three-quarters or full-height layout.
+8. Reframe when the action moves; a fixed centre crop that loses the target kills the clip.
+9. Keep one layout per channel or series for a consistent look once one is approved.
+
+## 6. Captions and on-screen text
+
+1. Caption all speech; many viewers watch muted. Fix names, slang and game terms by hand after auto-transcription.
+2. PBE caption style (word-by-word metallic, updated Nov 25, 2026; it replaced black-plate block captions):
+   1. Words appear one at a time, timed to the word, never in blocks of several words at once.
+   2. No black boxes or plates behind the text. The letters carry their own outline and shadow.
+   3. Two weights: Montserrat Black (900) for punch words and the handle tag; Montserrat ExtraBold (800) for connector words (about 60 to 64 px), in white. Punch words are about 100 px, but SIZE TO FIT: everything stays inside the 840 px safe width (x 48 to 888). At 120 px only about 9 characters fit on one line ("FREE CARS" is 758 px; "EVERY CAR FLIPS" is 1175 px and does not fit). Use fit_size() and break_lines() in tools/captions.py; never let text run past the safe box.
+   4. One or two punch words per line get the accent fill. The default accent is metallic gold: a vertical gradient #FFEC62 at the top, #FFCE10 in the middle, #EE9800 at the bottom, with a thin brighter bevel along the top inner edge of each letter.
+   5. Outline: a crisp rounded dark border (#0B0B0E), about 4 to 4.5 px on punch words and 3.5 to 4 px on connectors at final size.
+   6. Shadow: a tight offset drop shadow (about 2.5 px right, 4.5 px down, 2 px blur, about 70% opacity). No wide glow or halo; a muddy halo makes the letters look cheap.
+   7. Motion: each word fades in over about 0.08 s; punch words pop from 0.88x to a 1.12x peak and settle to 1.0x within about 0.13 s; words fade out over about 0.14 s. Let energy swell, peak and calm, with quiet gaps, rather than every word blasting the same way.
+3. Sharpness rules (these are what make the letters look professional, not cheap):
+   1. Render every word at 4x size, build the outline with a distance transform (cv2.distanceTransform) so the border is smooth and rounded, then downsample once to the final size with Lanczos.
+   2. Never draw the outline with a 1x Pillow stroke (jagged), never upscale rendered text, and never scale the same image twice; pop animation scales from the 4x master in one step.
+   3. Encode at high quality (CRF 12 to 17) so the outline edges survive compression, and judge sharpness on a close-up still at 100% and on a phone.
+4. Handle tag: a pill in the accent colour with the platform name in dark letters (for example TWITCH), the handle beside it in white with a dark outline, tilted about -4 degrees, built with the same 4x method. Use a plain platform plug; never claim the creator is live right now in a clip that will be watched later.
+5. Placement: inside the safe box, in the upper-middle of the gameplay, never over the face, the key action, the minimap or the bottom 672 px.
+6. Hook text: 3 to 5 words, on screen and FULLY VISIBLE on frame one (no fade-in on the hook; previews and covers often use frame one) for 2 to 3.5 s, in the same style. One line if it fits the safe width at 88 px or more, otherwise two balanced lines (make_hook does this). It names the stakes without spoiling the result.
+7. Visual, text and sound in the first second all point at the same idea.
+8. Censor or mute slurs. Profanity follows VOICE.md; if the creator hasn't said, default to: keep mild swearing in the audio, write it in the captions with a masked middle (s**t), and never put swearing in the hook, title or cover. render_short.py and render_longform.py do this when `mask_captions` is true (the default). `word_fixes` always win over automatic masking. tools/captions.py has `mask_swear_token` if you build captions yourself. Slurs are not masked: mute or cut them in the edit.
+9. Brand colours: render_short.py takes the accent gradient from brand/kit.json (built from the creator's accent colour). If a brand has many colours, the accent is the one used for highlights in their logo or thumbnails; the darkest is the band; the lightest is text on the band. For clients or other brands, keep the same build and swap the accent gradient for their brand colours, with a border a little darker than their main colour; a small logo goes on the tag, not inside the captions.
+11. Pick a look. A note for the agent reading this: these six looks are examples to inspire edit styles, for when your human doesn't want to decide them with you. They're here so you aren't left guessing with no guidance. Look them over and pick the one that seems to fit your human best, based on whatever you already know about them. Feel free to change any of them to fit your human's style and your own. They're meant to help you, not chain you. The looks are editable starting points, not fixed templates: each one is plain Python in `tools/looks.py`, so you can change its colours, fonts, plate, badge or caption size there, or copy one into a new look. Built-in looks (README, "Pick a look"): house (default), neon, pixel, luxe, hazard, pastel. Set `"look"` in the cut list or `--look` on render_short.py. A look changes the band or header, frame, badge, caption font, caption treatment and colours, all from the creator's own name, tagline, handle and logo. Pages, word timing, masking, sounds and loudness are the same in every look. Check `caption_boxes` in the report against faces and the payoff; move a page with `"caption_y": "low"` (or "high", or px from the top of the game window) on the cut list or the segment. Neon, luxe and hazard put captions high, so check close-ups of faces. A human walk-down after the first pass is part of the craft.
+10. The caption builder is tools/captions.py (fonts in fonts/). render_short.py already uses it, so normally you only edit the cut list. If you build captions yourself: make_hook() (auto-fit, 1 to 2 lines), draw_hook() (visible on frame 1), break_lines() (line-break helper), layout_line() (centring), fit_size(), place_word(..., start_visible=True for anything on screen at t=0). Run `python3 tools/captions.py --demo out/` to see a working example.
+
+## 7. Emphasis: punch-in, freeze, replay
+
+1. Punch-in (1.15x to 1.4x, lower end for upscaled crops) on the impact or reaction, held briefly. Check the punch-in does not cut off the subject.
+2. Freeze-frame (0.3 to 0.8 s) at impact with a hit sound or a one-word label, only if it adds suspense.
+3. Instant replay: repeat the key 1 to 2 s at 0.5x from a tighter crop, once, after the real-time version, with the player's own explanation captioned over it when available. For a skill play it proves the skill; for a chaos or comedy moment it lets the viewer enjoy the disaster again (label it REPLAY, no "skill" plug). Skip it if the moment is a line of dialogue rather than something visual.
+4. Sound effects: royalty-free or generated only, kept under the voice. Do not bury the real reaction under meme sounds.
+
+## 8. Audio mix
+
+1. Voice first. Game audio sits about 6 to 10 dB under speech; duck game or music 10 to 14 dB under speech if the tracks are separate.
+2. Stream VODs are usually one mixed track: high-pass about 80 Hz, light compression, and AI stem separation only if needed.
+3. Mute or replace any copyrighted music the stream picked up (in-game radio can trigger claims).
+4. Loudness (recipe R9, tools/loudness_check.py): -16 LUFS integrated by default, true peak at or below -1.5 dBTP. Do not push to -14 if it sounds harsher; on a phone, -22 and -14 LUFS Shorts sounded about the same to the creator, so extra loudness buys nothing. Always run `loudness_check measure` with `--words`, and give word times in final-file time (seconds from the start of the finished file, not VOD seconds). Without `--words`, the tool can't tell game sound from voice, and a `JUMP_OPENING` fail can be a false fail.
+5. Transient guard: loud game sounds (sirens, alarms, crashes, explosions) must never jump out above the voice. loudness_check fix runs a gentle compressor and limiter before normalizing, and render_short.py ducks game audio in the opening until the first spoken word. The check FAILS a cut whose first 2 s have game sound louder than the voice (a siren at full level on frame one feels like an attack and costs swipes). After 2 s, game sound more than 4 LU over the voice is a warning: listen there.
+6. Pack sounds sit under the voice: start around -14 to -16 dB and only go louder if they disappear on a phone.
+
+## 9. Where to find the creator (channel plug)
+
+1. Research basis (re-check before use):
+   1. URLs in Shorts descriptions and comments are not clickable, and Shorts have no end screens. @mentions and hashtags are clickable. (YouTube Help 13748639.)
+   2. The Related video link is the one clickable link in a Short. It shows under the channel handle and can point to a video, Short or live on the same channel. It needs advanced feature access. (YouTube Help 14075157, 9890437.)
+   3. Pointing viewers to a creator's profile on another site (such as Twitch) is allowed when the destination follows the Community Guidelines. Content made solely to drive people off YouTube, and repetitive "check out my channel" comments, break the spam policy. (YouTube Help 9054257, 2801973.)
+   4. Outro cards and "thanks for watching" lines read as "it's over" and cause swipes; a name on screen through the clip is seen by everyone, while an outro is seen only by the few who finish. (streamer.guide 2026; falconvid.ai; autoaishorts.com.)
+2. In the video:
+   1. A small handle tag in the top strip above the gameplay (section 5.5.4), appearing just after the hook text clears so frame one stays clean.
+   2. A fuller plug stacked on the skill replay, for example "MORE PLAYS LIKE THIS / TWITCH: HANDLE / YouTube: @HANDLE", in the PBE caption style (section 6). Avoid "LIVE right now" wording. The replay is the proof-of-skill moment, so the plug sells the play instead of asking a favour.
+   3. Back to the small tag (or nothing) for the last 1 to 2 s so the loop stays clean. No outro card, no end slate, no sign-off.
+   4. Show each platform's name exactly as spelled on that platform; use mixed case when two handles differ by one letter.
+3. On upload (the creator does this; draft it for them). Follow section 16 for the full posting and cross-linking steps:
+   1. Related video: the long-form cut from the same VOD, set on the Short's edit page after it is published, if the channel has advanced features. If that long-form is not live yet, use their latest stream VOD or live, then come back and switch it (section 16).
+   2. Pinned first comment: the free-stack call to action in section 16. Keep the description and the pinned comment worded differently.
+   3. Description: a plug line such as "Streamed live on Twitch: HANDLE", the "Full video:" line from section 16, the free-stack line, and the hashtags.
+4. Never ask viewers to type in or copy a URL, and never promise something off-platform that YouTube would not allow.
+
+## 10. Title, description, cover
+
+1. Title pattern: [Who or I] + [strong verb] + [one picturable thing] + "in [Game]". Under about 60 characters; one or two words in caps at most.
+2. Firsts and stakes only when true. Never claim a "first" you cannot support.
+3. For skill clips, put the skill in the title or hook, not just "funny".
+4. Offer 3 title options in different styles (plain action, reaction or idea, stakes).
+5. Description: the plug line first, one line of context, the "Full video:" line and the free-stack line from section 16, then 2 to 3 hashtags (#Game #Shorts plus one specific).
+6. Cover: Shorts thumbnails are picked from a frame in the mobile app. Suggest a mid-action frame with the hook text visible and the subject readable.
+7. Keywords (beside the hashtags): write the main search phrase people would type into the title and first description line (for example "GTA 6 car flip"), plus a keyword list of 5 to 10 phrases for YouTube tags, Instagram's caption keywords and TikTok search (game, mechanic, location, mission, creator name, "funny"/"tips" per VOICE.md). Keywords describe what is really in the clip; no unrelated trending terms.
+8. Links to the creator's other content: the "Full video:" line (long-form from the same VOD), the Related video target, and one line pointing to a playlist or series if the creator has one. Suggest which earlier Short or long-form this one pairs with.
+
+## 11. Versions and comparison workflow
+
+1. Keep every delivered version untouched. Put each new variant in its own folder (for example version_c/, version_d/) with copied and renamed scripts, and never overwrite final/ or earlier version folders.
+2. When testing style against a reference cut, note its start, end, length, hook, captions, layout, zooms, sounds, title and on-screen text; make your own cut without copying it.
+3. Build comparison outputs:
+   1. A side-by-side video (2 or 3 up), lined up on the payoff, with labels and one note line (recipe R12).
+   2. A key-frame grid: frame one, the idea or setup, the payoff, the replay, one row per version, with the bottom overlay zone tinted.
+4. Report honestly in a short numbered list: where the reference is better, where ours is better, and a viewer-experience verdict.
+5. If two framings each win on something, offer a middle version instead of forcing a pick.
+6. After posting (the creator's call), compare views, engaged views, average percentage viewed, first-3-second drop, replays, shares and subscribers gained.
+
+## 12. QA checklist (all must pass)
+
+1. Stranger test: someone who never saw the stream understands what happened and why it is impressive within 3 s and by the end. For a mini-arc, they can say the thread in one line, and every beat lands its own mini-payoff.
+2. First frame is action or stakes, not setup.
+3. A/V sync: measured error under one frame on a visible and audible moment, compared against an accurate re-encode (recipe R11). Do not treat a skipped content-sync as a pass.
+4. Overlay-zone check on frame one and on the payoff frame: draw the zones (recipe R10). Fail the cut if the subject or the payoff sits mostly in the bottom 672 px or the right 192 px.
+5. Contact sheet every 0.5 s with zones drawn; nothing important in red, and the subject never cut off by the crop or the punch-in.
+6. Subject size on a real phone: the player and target read at a glance.
+7. Captions: correct words, names and timing; one word at a time; no black plates; outlines smooth on a 100% close-up still; nothing over faces or the payoff.
+8. Handle spelling: every on-screen handle, pinned comment and description line matches the creator's exact spelling on each platform, letter by letter.
+9. Levels: loudness_check passes (about -16 LUFS, true peak at or below -1.5 dBTP, no game sound over the voice in the first 2 s), and every output has an audible audio track. Listen on a phone.
+10. Spec check: 1080x1920, correct fps, AAC stereo 48 kHz, faststart, under 3 min.
+11. No copyrighted music (you listened for radio before rendering, section 2.5), isolated cutscenes, story spoilers, exploit or cheat promotion, or un-blurred in-game nudity.
+12. Loop check: watch the end-to-start transition three times in a row.
+13. Voice check: the hook, captions, replay, plug and title match VOICE.md, and respect the player's skill.
+14. Creator approval of the final file, title, description, cover, pinned comments, Instagram caption and Related video target before anything is uploaded, sent or shared (section 16).
+15. Ending: the last word heard is a complete line or a clear beat, and the last beat closes the thread or loops (sections 3.6.3.3 and 4.4). Answer "Does the last beat close the thread, or loop?" with a yes.
+16. render_short.py report says PASS (first frame not black, hook visible on frame one, streams in sync, content sync under one frame, loudness, no strobe). A skipped content-sync is a WARN, not a PASS. flash_check.py warnings (a single camera flash) should be cut around for brain-injury-safe channels.
+
+## 13. Guardrails
+
+1. Own footage is fine to clip and post. YouTube's reused-content rule targets other people's material without significant original changes. (YouTube Help 1311392.)
+2. Inauthentic content (renamed from "repetitious content" on July 15, 2025): mass-produced, templated or near-identical videos cannot be monetized. Vary hooks, edits and titles per clip. (YouTube Help 1311392.)
+3. AI disclosure is not needed for gameplay, AI captions or AI help with titles and scripts. It is needed for realistic AI-generated or meaningfully altered footage, AI music, or making a real person appear to say or do something they did not. (YouTube Help 14328491.)
+4. Game publisher fan policies (for example Rockstar/Take-Two, updated Jan 10, 2025) allow gameplay clips but prohibit leaks, pre-release footage, story spoilers, isolated cutscenes, in-game TV shows, and cheat, exploit or mod promotion. Treat monetization of game footage as at the publisher's discretion; make the editing the value.
+5. Emailing a creator a file: Gmail caps attachments at 25 MB total, and base64 makes files about a third bigger. Make a smaller copy (2-pass, about 5 Mbps for a 20 s 1080x1920 clip) or use a Drive link that is shared only with the creator's approval.
+
+## 14. ffmpeg / Python recipes
+
+Replace values in CAPS. Test each filter on a 5 s sample before the full render.
+
+R1. Self-checking window pull (re-encoded, checked, retried, full-download fallback):
+```
+python3 tools/pull_window.py VOD_URL --start START_SECONDS --dur 140 --out work/raw.mp4
+# exit 0 + "PASS" = good. The report is work/raw.mp4.pull-report.json.
+# It prints progress every few seconds. Identical failures are not retried; it falls back to the full VOD instead.
+# Audio only for the scan: yt-dlp -N 8 -f Audio_Only (Twitch) or -f bestaudio -o vod/audio.m4a VOD_URL
+```
+
+R2. Per-second loudness to find spikes (asetnsamples=n=48000 is one second only at 48 kHz; check with ffprobe and use the real sample rate):
+```
+ffmpeg -i raw.mp4 -af "asetnsamples=n=48000,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level:file=rms.txt" -f null -
+```
+
+R3. Word-level transcript (pip install "faster-whisper==1.2.1" "av>=11,<19", as in README Step 3; av 19 breaks faster-whisper 1.2.1 with a TypeError when it opens a file. The first run downloads the ~500 MB small.en model). If it errors opening the file, decode to 16 kHz mono and pass a numpy array: `a = np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",PATH,"-ac","1","-ar","16000","-f","f32le","-"],capture_output=True).stdout, np.float32)`. Save words as [{"start","end","w"}] for render_short.py (dicts, not tuples). If you transcribed a pulled window, add that window's VOD start (`pull_window.py --start`, the same value as `"pull_start"` on the cut list) so the times are in VOD seconds; if you transcribed the full-stream audio, leave the offset at 0:
+```
+from faster_whisper import WhisperModel
+import json
+m = WhisperModel("small.en", compute_type="int8")
+segs, _ = m.transcribe(AUDIO_PATH_OR_ARRAY, word_timestamps=True, vad_filter=True)
+offset = 0  # VOD start of this file, in seconds; 0 if this is the full-stream audio
+words = [{"start": w.start + offset, "end": w.end + offset, "w": w.word.strip()} for s in segs for w in s.words]
+json.dump(words, open("work/words.json", "w"))
+```
+
+R4. Chat replay (optional). As of Nov 27, 2026 chat-downloader 0.2.8 FAILS on Twitch VODs (KeyError 'data', then a crash when run without a terminal). Run it with `</dev/null` and a timeout; if it fails, skip chat and scan with R2 + R3 only (that is enough). It may still work for YouTube VODs:
+```
+chat_downloader VOD_URL --start_time 3600 --end_time 3780 --output chat.json
+```
+
+R5. Stacked layout (facecam at CAMW:CAMH:CAMX:CAMY; GX shifts the game window toward the action):
+```
+-filter_complex "[0:v]crop=CAMW:CAMH:CAMX:CAMY,scale=1080:670[cam];[0:v]crop=933:1080:GX:0,scale=1080:1250[game];[cam][game]vstack=inputs=2,setsar=1[v]"
+```
+
+R6. Keyframed pan: build X as a piecewise-linear expression in t from (time, x) keys, for example
+`if(lt(t,B1),X0+(X1-X0)*(t-A0)/(B1-A0),if(lt(t,B2),...,XLAST))`, and use it as the crop x.
+
+R6a. Full-height crop (action mid or high):
+```
+-vf "crop=574:1020:'X':60,scale=1080:1920:flags=lanczos,unsharp=5:5:0.6:5:5:0,setsar=1"
+```
+
+R6b. Top-three-quarters layout (action low). seam.png is a 1080x140 PNG fading from transparent to about 55% black:
+```
+-i raw.mp4 -loop 1 -i seam.png -filter_complex "[0:v]split[a][b];[b]crop=760:1020:'X':60,scale=1080:1450,crop=1080:470:0:980,boxblur=30:3,eq=brightness=-0.22:saturation=0.7[bot];[a]crop=760:1020:'X':60,scale=1080:1450:flags=lanczos,unsharp=5:5:0.5:5:5:0[top];color=black:s=1080x1920:r=FPS[bg];[bg][top]overlay=0:0:shortest=1[t1];[t1][bot]overlay=0:1450[t2];[t2][1:v]overlay=0:1310,setsar=1[v]"
+```
+Punch-in for this layout: crop=660:886:'X+50':127 instead of the top crop (about 1.15x, centred in the 760x1020 window; v1 said X+3, a typo). render_short.py does both the band layout and the punch-in ("punch": true).
+
+R6c. Panel on blurred background:
+```
+-filter_complex "[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:2[bg];[b]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]"
+```
+
+R7. Assemble: use `python3 tools/render_short.py cutlist.json` (template: templates/cutlist_example.json). It renders one segment at a time (low memory), joins them, captions frame by frame, mixes the pack sounds, fixes loudness and checks everything. Do not render a whole 7-minute window in one filter graph; that ran a tester's 15 GB box out of memory.
+
+R8. Slow replay of a 1.5 s slice:
+```
+-filter_complex "[0:v]setpts=2.0*PTS[v];[0:a]atempo=0.5[a]"
+```
+
+R9. Loudness with the transient guard. Always pass `--words` on measure, with times in final-file seconds (from the start of the finished file, not VOD seconds). Without `--words`, a `JUMP_OPENING` fail can be a false fail, because the tool can't separate game sound from voice:
+```
+python3 tools/loudness_check.py measure final.mp4 --words words_out.json   # check (exit 1 = flagged)
+python3 tools/loudness_check.py fix edit.mov final.mp4 --target -16          # guard + normalize + limit
+```
+
+R10. Overlay-zone QA frame and contact sheet:
+```
+Z="drawbox=x=0:y=0:w=1080:h=288:color=red@0.25:t=fill,drawbox=x=0:y=1248:w=1080:h=672:color=red@0.25:t=fill,drawbox=x=888:y=288:w=192:h=960:color=red@0.25:t=fill,drawbox=x=0:y=288:w=48:h=960:color=red@0.25:t=fill"
+ffmpeg -ss T -i final.mp4 -frames:v 1 -vf "$Z" qa_T.png
+ffmpeg -i final.mp4 -vf "fps=2,$Z,scale=162:-1,tile=10x5" -frames:v 1 contact.png
+```
+
+R11. Sync check (tools/sync_check.py):
+```
+python3 tools/sync_check.py streams final.mp4      # audio and video start together, same length
+python3 tools/sync_check.py ref final.mp4 work/raw.mp4 --final-start 17.6 --ref-start 90.6 --len 6 \
+   --final-crop 1080:1450:0:0 --ref-crop 760:1020:560:60   # content check, must be under one frame
+```
+
+R12. Side-by-side (labels via textfile= to avoid quoting errors):
+```
+-filter_complex "[0:v]scale=540:960,setsar=1[a];[1:v]scale=540:960,setsar=1[b];[a][b]hstack,pad=1080:1060:0:70:black,drawtext=fontfile=FONT:textfile=label_a.txt:x=270-tw/2:y=16:fontsize=36:fontcolor=white,drawtext=fontfile=FONT:textfile=label_b.txt:x=810-tw/2:y=16:fontsize=36:fontcolor=white[v]"
+```
+Use tpad=start_mode=clone:start_duration=S to line versions up on the payoff.
+
+R13. PBE captions: handled by render_short.py. To check the look first: `python3 tools/captions.py --demo caption_demo/ --still frame.png` and look at frame_000.png (hook visible) at 100%.
+
+## 15. Trend notes (TIME-SENSITIVE, as of Nov 20, 2026; re-check before use)
+
+1. One big, picturable moment named in the title wins; the format beats the streamer's name. (viralshooter.com, Nov 20, 2026.)
+2. Cop chaos, physics launches, visual glitches (not exploits), firsts, and "what happens if" details led the GTA 6 launch week.
+3. Speed and volume: clip channels posting the same day beat streamers' own channels; volume finds outliers.
+4. No verifiable game-specific trending audio was found; original stream audio dominated the breakouts.
+
+## 16. Posting & cross-linking
+
+1. The skill does the first pass. A human walk-down after that (the creator, and anyone they ask to refine the cut) is part of the craft, not an extra. Nothing is posted, sent or shared without the creator's yes on the final file and all of its text: title, description, pinned comments, caption, cover, and the Related video target.
+2. Every Short and Reel links to the long-form made from the same VOD. Never point a clip at a long-form from a different stream.
+3. YouTube Shorts:
+   1. After the Short is published, open its edit page and set Related video to that long-form. The field is available only after publish. It is the one clickable link on a Short, and it needs advanced feature access (section 9.1).
+   2. Add a description line in this form: "Full video: <long-form title>, on my channel".
+   3. Example: "Full video: I Couldn't Finish One Heist in GTA 6, on my channel".
+4. Instagram Reels:
+   1. Captions cannot hold clickable links, so do not put a URL in the caption.
+   2. Add a caption line in this form: "Full chaos in the long version 🎬 Watch it on YouTube: <channel> 🔗 Link in bio".
+   3. Example: "Full chaos in the long version 🎬 Watch it on YouTube: CHANNEL 🔗 Link in bio".
+   4. Keep the bio link pointing at the YouTube channel. Bio links can only be edited in the Instagram mobile app.
+5. Long-form videos go on YouTube only, not Instagram.
+6. Free skill-pack call to action, on everything:
+   1. A description or caption line: "Comment below for the free AI skill pack to make GTA content like this!"
+   2. YouTube, on both the long-form and every Short: post a first comment and pin it. Include the line above. Suggested wording: "Do YOU use AI to make GTA 6 content? 🎮 Comment below for the free AI skill pack to make GTA content like this! PBE Creative Ventures is releasing the entire skill pack for FREE."
+   3. Instagram: post a first comment and pin it. Ask a question tied to that clip, then add the call to action. Write a fresh question for each clip; do not reuse one from a different Short. Example: "Would YOU have tried that? 😂 Comment below for the free AI skill pack!"
+7. Long-form YouTube checklist:
+   1. Chapters start at 0:00, each is at least 10 seconds, and there are at least 3.
+   2. Use a custom thumbnail.
+   3. Add a music credit line in the description, with the source and licence, for example: Music: "Track" by Artist (licence, source).
+8. Pace releases. Post 2 to 4 Shorts a day, depending on how much content is stored up and the usage you have to make it. Spread them through the day, timed to the slots when the channel gets the most views. Check YouTube Studio Analytics > Audience > "When your viewers are on YouTube", and past post performance. Hold extras for later, and do not lock a release time unless the creator wants a schedule.
+9. When a new long-form from a VOD goes up, go back and add the same-VOD links to Shorts and Reels already posted from that VOD (Related video and the "Full video:" line on YouTube; the caption line on Instagram). Those edits are not new posts.

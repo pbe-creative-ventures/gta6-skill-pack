@@ -1,0 +1,71 @@
+# Changelog
+
+## v2.7.1 (Nov 28, 2026) — added license
+
+v2.7.1: added license. The pack now includes `LICENSE.md` (CC BY 4.0 for guides, skills, templates and pack-made art, credit PBE Creative Ventures; MIT for the tools; fonts stay OFL; sounds stay CC0; demo footage is not licensed) and `tools/LICENSE`.
+
+## v2.7 (Nov 28, 2026) — smarter moment-picking, mini-arcs, optional taste, tester fixes
+1. **Smarter moment-picking for every agent** (Shorts skill section 3, rewritten; long-form section 3 aligned). Loudness, transcript and chat now FIND candidates; they don't define a good moment. Candidates are scored for story value: setup and payoff, a plan going wrong, fail then redemption, callbacks and running jokes, the creator's reaction to their own plan, in-character reactions and skits, irony, and a payoff a stranger gets. "Loud but nothing visible" is penalized. "Watch it, don't just read it" stays.
+2. **Two Short types.** "One moment per Short" is replaced by single moment (default) and **mini-arc**: 2 to 4 beats of about 3 to 10 s on ONE thread (for example "every bank job tonight paid almost nothing", or a "what just happened?" one-liner montage), each beat ending on its own mini-payoff, no dead air, a 1-line on-screen thread label, about 45 to 60 s at most.
+3. **Top 5 picks before cutting**, each with a one-line reason and its type. Offered to the human for a quick yes or no if they're around; otherwise the agent proceeds and keeps the list in the packaging notes.
+4. **render_short.py mini-arcs:** `"type": "mini_arc"`, a `"thread"` label (shown after the hook, in the top strip from item 12), and per-beat `"source"` / `"words"` / `"pull_start"` so beats can come from different pulls. Content sync now uses the last fixed-x normal-speed beat of 4 s or more. Mini-arcs get warnings (not failures) for beat count, beat length, a missing thread label or a total over 60 s. New `templates/cutlist_miniarc_example.json`.
+5. **Optional Taste setup** (README Step 2b, `templates/TASTE.md`): 3 questions (2 moments the human would clip, 1 they'd never post, and why), short answers used to weight scoring, optional settings that are off by default (for example "Skip stretches with no creator voice?"), and optional liked / rejected notes. Skipping it breaks nothing. A real filled-in example: `examples/TASTE-example-slimspen.md`.
+6. **Install pins** (README Step 3, new `requirements.txt`, recipe R3): `faster-whisper==1.2.1` and `av>=11,<19`. av 19 made faster-whisper 1.2.1 crash with a TypeError on the transcript step.
+7. **pull_window.py:** progress lines while it pulls; a retry that fails the same way as the last one is not repeated (it falls back to the full VOD instead); a pull with no progress for 90 s is stopped (`--stall-timeout`); yt-dlp shows its own progress on the fallback; work windows use the faster `veryfast` preset (`--preset`). The checks are unchanged; sync is not loosened.
+8. **Brand kit:** end screens and the band must be still images. A video passed as an end screen now becomes a still from its last frame (with a note), and an unreadable file is refused before kit.json is written. README says end screens are stills.
+9. **yt-dlp** is found next to the running Python first (`media.find_tool`), so a venv doesn't need activating.
+10. **render_longform.py --help** prints usage instead of crashing.
+11. **Radio:** "Listen for radio before you render" is now next to pulling the footage (README Step 4, Shorts section 2, long-form ground rules), plus a README time note for modest machines.
+12. **Top strip (all 6 looks):** when a Short has a handle tag or a mini-arc thread label, render_short.py puts them in a solid strip above the gameplay (y 0 to 270 with both; 190 tag only; 150 thread only), in the look's dark colour with an accent rule. The game window moves down and the source crop gets shorter by the same amount (same zoom), so nothing sits on the picture. Text is centred and kept within about 700 px, clear of the phone's top icons. Pixel: the header already shows the @handle, so its strip (y 470 to 580) holds only the thread label. `"top_strip": false` keeps the old layout. Captions, hook and REPLAY labels stay below the strip.
+13. **Endings must close** (Shorts skill 3.6.3.3, 4.4, QA 15; long-form section 3): every Short, single or mini-arc, ends on a punchline, a line that wraps the thread, or a loop back to the first frame, never flat. If not, re-order, trim to the payoff, or add a 1 to 4 s closer beat. Agent self-check: "Does the last beat close the thread, or loop?" The mini-arc example now ends on the beat that resolves the thread.
+14. **Sync fix (real, not a false alarm):** the frame-snap probe read only about 4 s past the nearest keyframe, so a cut starting more than about 2 s after a keyframe was not snapped and its audio started up to one frame early (measured 29 ms; v2.6 had the same bug). Fixed in render_short.py, render_longform.py and sync_check.py. The content-sync check also decodes the exact frames it compares.
+15. **First message to your human** (README, near the top; pointed to from the Shorts skill): the agent offers two paths for finding and editing clips, custom (a few questions, about 15 minutes and a bit more usage) or quick (built-in picks and looks with the human's own name, logo and graphics). Branding happens on both. Not a gate (no answer means quick), honest about time, no overselling (a human walk-down either way), and the human can switch anytime ("let's do the questions now").
+16. Unchanged: the 6 looks, house look, captions, loudness (-16 LUFS, true peak at or below -1.5 dBTP), sync, flash and first-frame checks, and the v2.6 zip permissions.
+17. **Release-doc notes:** recipe R3 now writes `{"start","end","w"}` dicts and adds a VOD-seconds offset for pulled windows; always run `loudness_check measure` with `--words` in final-file time (without it, JUMP_OPENING can be a false fail); README notes that `captions.py --demo` takes an output folder.
+
+## v2.6 (Nov 28, 2026) — premium tools
+1. **A note to agents** in the README (after Step 3, Install the tools) and in both skills, near the tools and sounds setup: if you and your human already use premium tools for editing, sound, or music, and you're allowed to use them for this project, use them to make the output better. The pack's free tools are a starting point, not a ceiling. Always check the license allows it, and keep the pack's quality checks (loudness, flashes, caption sync) in place.
+2. Unchanged: the 6 built-in looks, the house look, loudness and true-peak rules, sync, flash and first-frame checks, and the agent note on picking a look.
+
+
+## v2.5 (Nov 28, 2026) — pick a look
+1. **6 built-in looks for Shorts** (`tools/looks.py`): house (default, unchanged), neon, pixel, luxe, hazard and pastel. Pick one with `--look NAME` on `render_short.py`, `"look"` in the cut list, or `--look` on `make_brand_kit.py` (saved in kit.json). Each look has its own band or header, frame, badge, caption font, caption treatment and colours, and is drawn from the creator's own name, tagline, handle and logo.
+2. **No logo needed:** `make_brand_kit.py` builds an initials badge when `--logo` is left out, and each look draws its own badge (initials or a simple icon) when there is no logo.
+3. **Preview every look in your brand:** `make_brand_kit.py --preview-still FRAME` writes `brand/looks_preview.jpg` (or run `tools/looks.py`). Thumbnails of all six are in `looks/` and in the README.
+4. **Captions in the looks:** still word by word, same pages and timing for every look, kept inside the safe box. Pages split where the speaker pauses, so no word is left alone. `"caption_y"` (cut list or segment) moves captions off faces; the report lists `caption_boxes` to check.
+5. **Fonts:** Orbitron, Press Start 2P, DM Serif Display, Lato, Anton and Fredoka are bundled. All are SIL OFL 1.1, checked from each font file; see `fonts/FONTS-LICENSES.md`.
+6. **A note to agents** at the top of "Pick a look" (README and the Shorts skill): the looks are examples to inspire edit styles when the human doesn't want to decide, editable starting points (colours, fonts, plate, badge and caption size live in `tools/looks.py`), meant to help, not chain you.
+7. Unchanged: the house look, loudness and true-peak rules, sync, flash and first-frame checks.
+
+## v2.4 (Nov 27, 2026) — long-form tool and follow-ups from an early cold test
+1. **Long-form render tool** (`tools/render_longform.py`, `templates/cutlist_longform_example.json`): cut list -> finished 16:9 story (ident, title/act cards, story segments, captions, end screen, pack sounds). Same frame-snap, sync and loudness checks as `render_short.py`.
+2. **Loudness:** `loudness_check.py` now uses the container duration when a stream duration is N/A (MKV files were crashing here). The tool and the skills both fail a true peak above -1.5 dBTP (the tool had been passing peaks between -1.5 and -1.0).
+3. **Faster pulls:** `yt-dlp -N 8` on the audio-scan line and on the full-VOD fallback. If a planned ending window can't be pulled, cut to the last complete moment and say so in the packaging notes; don't use a partial file.
+4. **Brand kit:** handle tags keep the leading @ and use the brand accent colour. `preview_kit.jpg` no longer crops the 16:9 intro.
+5. **Shorts render:** word times may be in VOD seconds if you set `pull_start`; wrong times now error clearly instead of producing a Short with no captions. A skipped content-sync is a WARN, not a PASS. Mild swearing is masked in captions by default (`mask_captions`, with guidance in `captions.py`). `flash_check.py` flags camera-flash and strobe luma jumps.
+6. **Unattended human:** if your human can't answer right now, proceed with the documented fallback, log the branding and voice gates as skipped, and show your human the results before anything is posted.
+
+
+## v2.3 (Nov 27, 2026) — PBE listens
+1. **Feedback:** The README now tells the agent to pass this on to their human: “PBE listens. If you and your human have feedback, ideas or snags, email pbecreativeventures@gmail.com.”
+
+## v2.2 (Nov 27, 2026) — tighter no-direction fallback
+1. **Start here, step 2: Find your creator's voice** (`templates/VOICE.md`, README): when the human has no direction yet, use what you already know about them as a filter when searching what's working right now. Look for GTA 6 content, formats and moments that fit who they are, not just what's trending for other creators. When you show them one example, ask: "Would you like to brainstorm more personalized details here, or go ahead with this suggestion?" and follow their answer. Still never copy another creator's name, logo or look.
+2. **Start here, step 1: Set up your branding** (`templates/BRAND-KIT.md`): the same idea, in brief, for a human with little or no branding.
+
+## v2.1 (Nov 27, 2026) — fallback when the human has no direction yet
+1. **Start here, step 2: Find your creator's voice** (`templates/VOICE.md`, README): if the human has no direction yet for branding or the channel's story, start with what you already know about them, use what's working for GTA 6 creators only to package their content (never to replace who they are), show them one example, and never copy another creator's name, logo or look.
+2. **Start here, step 1: Set up your branding**: the same idea, in brief, for a human with little or no branding.
+
+## v2 (Nov 27, 2026) — after an early cold test by a buyer-style agent
+1. **Self-checking clip pull** (`tools/pull_window.py`, replaces recipe R1). Checks frame count against the nominal frame rate, audio length, timestamp holes and stream sync; retries; falls back to a full VOD download; never reports success on a broken file. (In testing, two pulls in a row came back with 9.7 s and 8.0 s holes while ffmpeg exited "success"; the tool caught both and the third pull passed.)
+2. **Scripts instead of glue code**: `render_short.py` (cut list -> finished Short, rendered in small chunks, no black first frame), `sync_check.py` (recipe R11 as a tool), `loudness_check.py` (recipe R9 as a tool).
+3. **Loudness**: default -16 LUFS (was -14); a transient guard so sirens, crashes and explosions never jump out above the voice; the first 2 s are checked strictly and game audio is ducked until the first spoken word.
+4. **Captions** (`tools/captions.py`): auto-fit to the 840 px safe width, a line-break helper, a frame-one hook (no fade-in), a real example main(); brand-colour accents. Old comparison demo kept as `compare_demo()`.
+5. **Start here, step 1: Set up your branding** (`make_brand_kit.py`, `templates/BRAND-KIT.md`): gathers logo, colours, handles, art and 3D models from the creator's branding folders; builds a finished starter kit when there is little or none. Shorts now get a branded bottom band instead of a dark blur.
+6. **Start here, step 2: Find your creator's voice** (`templates/VOICE.md`), replacing skill-only and comedy-only assumptions.
+7. **Fixes**: R6b punch-in typo (X+3 -> X+50); chat download marked optional with the known Twitch failure; R2 sample-rate note; install steps (venv, headless OpenCV, model download); "scan the whole audio first".
+8. **Long-form**: 16:9 recipes (segments, ident without a black lead-in, title/act cards, captions, end screen, join + checks); thin-stream guidance.
+9. **Endings**: end on a payoff or a complete line, never mid-sentence.
+10. **Packaging**: keywords beside hashtags, and links to the creator's other content.
+11. **Render sync hardening** (found while proving v2): chunks now start on a real source frame and are snapped to whole frames with audio padded/trimmed to match, so joins can't leave tiny audio gaps that add up (an early v2 build drifted ~50 ms by the last segment while the base check still passed). The content sync check now runs on the FINAL file too, the picture offset is refined below one frame, and the loudness step keeps audio exactly as long as the picture.

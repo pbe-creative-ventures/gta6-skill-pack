@@ -1,0 +1,22 @@
+{
+  "brand": "brand",
+  "words": "work/words.json",
+  "pull_start": 0,
+  "word_fixes": {},
+  "punch_words": ["flipping", "every", "car"],
+  "mask_captions": true,
+  "loudness_target": -16,
+  "segments": [
+    {"kind": "ident"},
+    {"kind": "title", "source": "work/raw.mp4", "in": 14.5, "dur": 2.5,
+     "kicker": "CHANNEL NAME", "text": "I JUST WANTED TO DO ONE MISSION", "sub": "GTA 6"},
+    {"kind": "act", "source": "work/raw.mp4", "in": 14.5, "dur": 2.5, "label": "Act 1"},
+    {"kind": "video", "source": "work/raw.mp4", "in": 14.5, "out": 21.5},
+    {"kind": "video", "source": "work/raw.mp4", "in": 84.0, "out": 90.4},
+    {"kind": "endscreen", "dur": 12}
+  ],
+  "sounds": [
+    {"file": "sounds/wav/PBE_08_car-crash.wav", "at": 3.3, "db": -14}
+  ],
+  "out": "final/LF_one_mission.mp4"
+}

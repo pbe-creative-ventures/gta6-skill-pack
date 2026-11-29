@@ -1,0 +1,662 @@
+#!/usr/bin/env python3
+"""Render a finished vertical Short from a JSON cut list. Low memory, self-checking.
+
+  python3 tools/render_short.py cutlist.json [--look house|neon|pixel|luxe|hazard|pastel]
+
+What it does (so the agent doesn't write glue code):
+  1. Renders each segment as its own small chunk (accurate seek, re-encoded): gameplay
+     window -> 1080x1450 on top, the creator's brand band underneath (brand/band_frame...),
+     optional 0.5x replay with a 1.15x punch-in. One chunk at a time = low memory.
+  2. Joins the chunks, then runs the sync check against the source on a normal-speed stretch.
+  3. Draws captions frame by frame, streaming (one frame in memory at a time): the hook is
+     fully visible on frame 1; spoken words appear word by word, auto-fitted and line-broken
+     inside the 840 px safe box; punch words get the brand accent; REPLAY label on replays.
+  4. Mixes the sound effects, ducks game audio in the opening until the first spoken word,
+     then runs loudness_check fix (transient guard + -16 LUFS default).
+  5. Final checks: first frame not black, streams in sync, loudness flags, content sync,
+     and a flash/strobe check. A skipped content-sync is a WARN, not a PASS.
+     Writes <out>.report.json. Exit 0 only if every check passes.
+
+Cut list (times in SOURCE seconds unless noted; see templates/cutlist_example.json):
+{
+  "source": "work/raw.mp4",          # a pull that passed pull_window.py
+  "brand": "brand",                  # folder from make_brand_kit.py (band_frame + kit.json)
+  "words": "work/words.json",        # transcript words [{"start","end","w"}] in pull time, or VOD time + pull_start
+  "pull_start": 1290,                # optional: VOD seconds of this pull's t=0 (auto-shifts word times)
+  "mask_captions": true,             # default: mask mild swearing in captions (audio is unchanged)
+  "word_fixes": {"wrong": "right"},  # fix names/slang by hand (these win over automatic masking)
+  "punch_words": ["every", "car"],   # words that get the accent colour (case-insensitive)
+  "hook": {"text": "EVERY CAR FLIPS.", "until": 3.4},     # output seconds
+  "window": {"w": 760, "h": 1020, "y": 60},                # gameplay window in the source
+  "segments": [
+    {"in": 14.5, "out": 21.5, "x": [[14.5, 520], [21.5, 400]]},   # x = keyframes [[t, x], ...] or a number
+    {"in": 16.6, "out": 18.6, "speed": 0.5, "punch": true, "label": "REPLAY", "x": 470, "game_db": -6}
+  ],
+  "sounds": [{"file": "sounds/wav/PBE_08_car-crash.wav", "at": 3.4, "db": -12}],   # at = output seconds
+  "tag": {"file": "brand/tag_tiktok.png", "from": 3.6},    # optional handle tag
+  "top_strip": true,                 # default: the tag and the thread label sit in a solid strip ABOVE the gameplay
+                                     #   (the game window moves down, nothing covers the picture); false = old in-picture tag
+  "loudness_target": -16,
+  "look": "house",                   # optional built-in look (see tools/looks.py); --look on the command line wins
+  "caption_y": "low",                # optional: caption block centre, px from the top of the game window, or "low" / "high"; segments may set their own (move captions off faces)
+  "out": "final/my_short.mp4"
+}
+Paths are relative to the cut list's folder. The pack root is found automatically for sounds/.
+
+Mini-arc Shorts (v2.7; see the Shorts skill, section 3, and templates/cutlist_miniarc_example.json):
+  "type": "mini_arc",                # "single" (default) or "mini_arc": 2 to 4 beats on ONE thread
+  "thread": {"text": "EVERY BANK JOB PAID NOTHING", "from": 2.6},   # 1-line thread label, shown from
+                                     #   "from" (default: when the hook ends) to the end; hidden under a REPLAY label
+  Each segment is one beat. A beat may come from a different pull: give it its own
+  "source" (and "words" / "pull_start" for that pull). Beats without "source" use the top-level one.
+  The tool warns (it does not fail) if a mini-arc has fewer than 2 or more than 4 beats,
+  a beat far outside 3 to 10 s, no thread label, or a total over 60 s.
+"""
+import json, math, os, re, subprocess, sys, tempfile
+from pathlib import Path
+import numpy as np
+from PIL import Image
+
+TOOLS = Path(__file__).resolve().parent
+PACK = TOOLS.parent
+sys.path.insert(0, str(TOOLS))
+import captions as C                     # noqa: E402
+import looks as LK                        # noqa: E402
+from media import probe, media_duration, prepare_transcript_words  # noqa: E402
+import sync_check, loudness_check, flash_check  # noqa: E402
+
+W, H, WIN_H = 1080, 1920, 1450
+
+
+def resolve(base, p):
+    if p is None:
+        return None
+    q = Path(p)
+    if q.is_absolute():
+        return str(q)
+    for root in (base, PACK):
+        if (root / q).exists():
+            return str(root / q)
+    return str(base / q)
+
+
+def x_expr(x, t0, maxx):
+    """crop x as an ffmpeg expression in t (chunk time starts at 0 = source t0)."""
+    if isinstance(x, (int, float)):
+        return str(int(min(max(0, x), maxx)))
+    keys = [(float(t) - t0, min(max(0, float(v)), maxx)) for t, v in x]
+    keys.sort()
+    expr = f"{keys[-1][1]:.1f}"
+    for (ta, xa), (tb, xb) in reversed(list(zip(keys, keys[1:]))):
+        expr = f"if(lt(t,{tb:.3f}),{xa:.1f}+({xb - xa:.1f})*(t-{ta:.3f})/{max(tb - ta, 1e-3):.3f},{expr})"
+    return f"if(lt(t,{keys[0][0]:.3f}),{keys[0][1]:.1f},{expr})"
+
+
+def snap_to_frame(src, t):
+    """Time (from file start) of the first source frame at or after t. Starting a chunk exactly
+    on a real frame keeps picture and sound together to the sample (no up-to-one-frame slip)."""
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-read_intervals", f"{max(0, t - 2):.3f}%{t + 2:.3f}",
+                        "-show_entries", "frame=pts_time:format=start_time", "-of", "json", src],
+                       capture_output=True, text=True)
+    js = json.loads(r.stdout or "{}")
+    st = float(js.get("format", {}).get("start_time", 0) or 0)
+    pts = sorted(float(f["pts_time"]) - st for f in js.get("frames", []) if f.get("pts_time") not in (None, "N/A"))
+    after = [p for p in pts if p >= t - 0.0005]
+    return after[0] if after else t
+
+
+def render_chunk(src, seg, win, band, fps, out, sw, game_y=0, win_h=WIN_H):
+    t0, t1 = float(seg["in"]), float(seg["out"])
+    shift = snap_to_frame(src, t0) - 0.0005 - t0   # a hair before the frame so -ss can't skip it
+    t0, t1 = t0 + shift, t1 + shift
+    speed = float(seg.get("speed", 1.0))
+    w, h, y = win["w"], win["h"], win.get("y", 60)
+    maxx = sw - w
+    xe = x_expr(seg.get("x", (sw - w) / 2), t0, maxx)
+    if seg.get("punch"):
+        pw, ph = int(round(w / 1.15)), int(round(h / 1.15))
+        crop = f"crop={pw}:{ph}:'({xe})+{(w - pw) // 2}':{y + (h - ph) // 2}"
+    else:
+        crop = f"crop={w}:{h}:'{xe}':{y}"
+    vf = (f"[0:v]{crop},scale={W}:{win_h}:flags=lanczos,unsharp=5:5:0.5:5:5:0,setsar=1,"
+          f"setpts=(PTS-STARTPTS)/{speed},pad={W}:{H}:0:{game_y}:black[g];[1:v]format=rgba[b];"
+          f"[g][b]overlay=0:0:format=auto,fps={fps},format=yuv420p[v]")
+    gdb = float(seg.get("game_db", 0.0))
+    af = f"[0:a]asetpts=PTS-STARTPTS,aresample=48000"
+    if abs(speed - 1.0) > 1e-6:
+        af += f",atempo={speed}"
+    # Snap the chunk to whole frames and make the audio EXACTLY that long (pad/trim),
+    # so joined chunks never leave tiny audio gaps that add up to drift.
+    nfr = max(1, int(round((t1 - t0) / speed * fps)))
+    dur_out = nfr / fps
+    af += f",volume={gdb}dB,apad,atrim=end={dur_out:.6f}[a]"
+    cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.4f}", "-t", f"{t1 - t0:.4f}", "-i", src,
+           "-loop", "1", "-i", band, "-filter_complex", vf + ";" + af, "-map", "[v]", "-map", "[a]",
+           "-frames:v", str(nfr), "-c:v", "libx264", "-crf", "14", "-preset", "veryfast",
+           "-c:a", "pcm_s16le", "-ac", "2", out]
+    subprocess.run(cmd, check=True)
+    return dur_out
+
+
+def norm(wd):
+    return re.sub(r"[^\w']", "", wd).lower()
+
+
+def paginate_look(out, style):
+    """Built-in looks: split each run (between pauses > 0.7 s, segment ends and sentence ends) into the
+    fewest pages that fit 2 lines in the look's font, breaking where the speaker pauses (or at a comma)
+    and keeping pages balanced, so no word is left alone on a page."""
+    runs, cur = [], []
+    for it in out:
+        if cur and (it["t"] - cur[-1]["end"] > 0.7 or it["seg_end"] != cur[-1]["seg_end"]
+                    or re.search(r"[.?!]$", cur[-1]["w"])):
+            runs.append(cur); cur = []
+        cur.append(it)
+    if cur:
+        runs.append(cur)
+    pages = []
+    for run in runs:
+        n = len(run)
+        fits = {}
+
+        def ok(i, j):
+            if (i, j) not in fits:
+                fits[(i, j)] = j - i == 1 or style.fits([{"w": x["w"], "punch": x["punch"]} for x in run[i:j]])
+            return fits[(i, j)]
+
+        def gap(i):   # how good a page break before word i is
+            g = max(0.0, run[i]["t"] - run[i - 1]["end"])
+            return g + (0.3 if re.search(r"[,;:]$", run[i - 1]["w"]) else 0.0)
+        best = {0: (0, 0.0, 0.0, None)}
+        for j in range(1, n + 1):
+            for i in range(j):
+                if i in best and ok(i, j):
+                    k, gs, sq, _ = best[i]
+                    cand = (k + 1, gs - (gap(i) if i > 0 else 0.0), sq + (j - i) ** 2, i)
+                    if j not in best or cand[:3] < best[j][:3]:
+                        best[j] = cand
+        cuts, j = [], n
+        while j > 0:
+            i = best[j][3]; cuts.append((i, j)); j = i
+        for i, j in reversed(cuts):
+            pages.append(run[i:j])
+    return pages
+
+
+def build_captions(words, segs, seg_starts, fixes, punch, accent, mask=True, style=None):
+    """Map source words into output time (normal-speed segments only) and group into pages.
+    words is one list for every segment, or (mini-arcs from several pulls) one list per segment."""
+    out = []
+    per_seg = bool(words) and isinstance(words[0], list)
+    for i, (seg, s0) in enumerate(zip(segs, seg_starts)):
+        if abs(float(seg.get("speed", 1.0)) - 1) > 1e-6 or seg.get("no_captions"):
+            continue
+        a, b = float(seg["in"]), float(seg["out"])
+        for w in (words[i] if per_seg else words):
+            if a <= w["start"] < b - 0.05:
+                txt = fixes.get(w["w"], w["w"])
+                if mask:
+                    txt = C.mask_swear_token(txt)
+                if not norm(txt):
+                    continue
+                out.append({"w": txt, "t": s0 + (w["start"] - a), "end": s0 + (min(w["end"], b) - a),
+                            "seg_end": s0 + (b - a), "punch": norm(txt) in punch})
+    # pages: break on pauses > 0.7 s, segment ends, sentence ends, or > 2 lines
+    pages, cur = [], []
+    if style is not None:
+        pages = paginate_look(out, style)
+        out_iter = []
+    else:
+        out_iter = out
+    for it in out_iter:
+        if cur and (it["t"] - cur[-1]["end"] > 0.7 or it["seg_end"] != cur[-1]["seg_end"]
+                    or re.search(r"[.?!]$", cur[-1]["w"])):
+            pages.append(cur); cur = []
+        trial = cur + [it]
+        try:
+            C.break_lines([{"w": x["w"], "punch": x["punch"]} for x in trial], max_lines=2)
+            cur = trial
+        except ValueError:
+            pages.append(cur); cur = [it]
+    if cur:
+        pages.append(cur)
+    for i, pg in enumerate(pages):
+        nxt = pages[i + 1][0]["t"] if i + 1 < len(pages) else 1e9
+        pg_end = min(pg[-1]["end"] + 0.6, nxt - 0.02, pg[-1]["seg_end"])
+        if style is not None:
+            pages[i] = {"words": pg, "end": pg_end}
+            continue
+        lines = C.break_lines([{"w": x["w"], "punch": x["punch"], "_i": k} for k, x in enumerate(pg)])
+        masters = []
+        for ln in lines:
+            row = []
+            for it in ln:
+                p = pg[it["_i"]]
+                if p["punch"]:
+                    m = C.make_text_master_4x(p["w"].upper(), 100, 900, accent, stroke_1x=4.5)
+                else:
+                    m = C.make_text_master_4x(p["w"], 62, 800, "white", stroke_1x=3.8)
+                row.append((p, m))
+            masters.append(row)
+        pg_info = {"rows": masters, "end": pg_end}
+        pages[i] = pg_info
+    return out, pages
+
+
+def first_frame_ok(path, game_y=0, win_h=WIN_H):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-frames:v", "1", "-vf", f"crop={W}:{win_h}:0:{game_y},scale=108:145,format=gray",
+                          "-f", "rawvideo", "-"], capture_output=True).stdout
+    a = np.frombuffer(raw, np.uint8)
+    return float(a.mean()) if len(a) else 0.0
+
+
+def seg_caption_y(segs, seg_starts, t, default):
+    """caption_y for output time t: the segment's own value, else the cut list's, else the look default."""
+    for s, s0 in zip(segs, seg_starts):
+        d = (float(s["out"]) - float(s["in"])) / float(s.get("speed", 1))
+        if s0 <= t < s0 + d and s.get("caption_y") is not None:
+            return s["caption_y"]
+    return default
+
+
+def caption_cy(val, style, game_y, house_default=1060):
+    """Turn a caption_y value into a frame y. Numbers are px from the top of the game window;
+    "low" = lower middle of the game (the house height), "high" = the look's signature height."""
+    if val is None:
+        return None if style is not None else house_default
+    if isinstance(val, str):
+        v = val.strip().lower()
+        if v == "low":
+            return (style.cy_low if style is not None else house_default)
+        if v == "high":
+            return (style.cy_default if style is not None else 520)
+        val = float(v)
+    return float(val) + game_y
+
+
+def clamp_to_safe(style, lay, words, game_y):
+    """Shift a laid-out page so the whole block stays inside the safe box (and below a top header)."""
+    top_min = max(C.SAFE_Y0, game_y + 30)
+    if lay["top"] < top_min:
+        return style.layout(words, cy=(lay["top"] + lay["bottom"]) / 2 + (top_min - lay["top"]))
+    if lay["bottom"] > C.SAFE_Y1:
+        return style.layout(words, cy=(lay["top"] + lay["bottom"]) / 2 - (lay["bottom"] - C.SAFE_Y1))
+    return lay
+
+
+# Top strip (v2.7): the handle tag and the mini-arc thread label sit in a solid strip ABOVE the
+# gameplay instead of on top of it. The game window moves down by the strip height and the source
+# crop gets shorter by the same factor (same zoom, same width), so nothing is covered.
+STRIP_COLORS = {"neon": ("#0E0530", "#FF2BD6"), "pixel": ("#16303D", "#FF7A1A"), "luxe": ("#4A0F23", "#E8C566"),
+                "hazard": ("#0F0F0F", "#FFD400"), "pastel": ("#5B2A86", "#FF9EC7")}
+STRIP_TEXT_W = 700          # centred on the safe-box centre: clear of the phone's back arrow and top-right icons
+TAG_H = 108
+
+
+def hexrgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def strip_plan(look, game_y, has_tag, has_thread):
+    """Strip height and rows. Non-pixel looks: strip at the very top (y 0). Pixel: the header band
+    already shows the @handle, so the strip holds only the thread label, just under the header."""
+    if look == "pixel":
+        return dict(h=110 if has_thread else 0, tag_y=None, thread_cy=game_y + 52, draw_tag=False)
+    if has_tag and has_thread:
+        return dict(h=270, tag_y=50, thread_cy=208, draw_tag=True)
+    if has_tag:
+        return dict(h=190, tag_y=50, thread_cy=None, draw_tag=True)
+    if has_thread:
+        return dict(h=150, tag_y=None, thread_cy=78, draw_tag=False)
+    return dict(h=0, tag_y=None, thread_cy=None, draw_tag=has_tag)
+
+
+def make_strip(h, dark, accent):
+    im = Image.new("RGBA", (W, h), hexrgb(dark) + (255,))
+    px = np.array(im)
+    g = np.linspace(1.10, 0.85, h)[:, None, None]          # soft vertical shade
+    px[:, :, :3] = np.clip(px[:, :, :3] * g, 0, 255).astype(np.uint8)
+    px[h - 8:h, :, :3] = hexrgb(accent)                     # accent rule along the bottom edge
+    return Image.fromarray(px, "RGBA")
+
+
+def main():
+    import argparse
+    ap = argparse.ArgumentParser(description="Render a finished vertical Short from a cut list.")
+    ap.add_argument("cutlist")
+    ap.add_argument("--look", help="built-in look: " + ", ".join(LK.LOOKS) + " (default: cut list 'look', kit.json 'look', else house)")
+    args = ap.parse_args()
+    cl_path = Path(args.cutlist).resolve()
+    base = cl_path.parent
+    cl = json.loads(cl_path.read_text())
+    src = resolve(base, cl["source"])
+    seg_src = [resolve(base, s["source"]) if s.get("source") else src for s in cl["segments"]]
+    brand = Path(resolve(base, cl.get("brand", "brand")))
+    band = str(brand / "band_frame_1080x1920.png")
+    kit = json.loads((brand / "kit.json").read_text()) if (brand / "kit.json").exists() else {}
+    look = LK.resolve_look(args.look or cl.get("look") or kit.get("look") or "house")
+    game_y, style = 0, None
+    accent = tuple(kit.get("caption_accent_gradient", [])) or "gold"
+    out = Path(resolve(base, cl["out"])); out.parent.mkdir(parents=True, exist_ok=True)
+    pr = probe(src)
+    fps = cl.get("fps") or round(pr["v"]["fps"], 3)
+    sw = pr["v"]["width"]
+    probes = {src: pr}
+    for sp in seg_src:
+        if sp not in probes:
+            probes[sp] = probe(sp)
+            if probes[sp]["v"]["height"] != pr["v"]["height"]:
+                raise SystemExit(f"ERROR: {sp} is {probes[sp]['v']['width']}x{probes[sp]['v']['height']}, but the main source is "
+                                 f"{sw}x{pr['v']['height']}. Pull every beat at the same resolution.")
+    work = Path(tempfile.mkdtemp(prefix="render_", dir=str(out.parent)))
+    report = {"source": src, "out": str(out), "look": look, "checks": {}}
+    if look != "house":
+        ov, geom, style = LK.build(look, LK.brand_from_kit(brand))
+        game_y = geom["game_y"]
+        band = str(work / f"look_{look}_frame.png")
+        ov.save(band)
+    tag = cl.get("tag")
+    thread = cl.get("thread")
+    if isinstance(thread, str):
+        thread = {"text": thread}
+    use_strip = bool(cl.get("top_strip", True)) and bool(tag or thread)
+    plan = strip_plan(look, game_y, bool(tag), bool(thread)) if use_strip else dict(h=0, draw_tag=bool(tag))
+    strip_h = plan["h"]
+    head_y = game_y                 # top of the strip (0, or under the pixel header)
+    eff_y = game_y + strip_h        # top of the gameplay picture
+    win_h = WIN_H - strip_h
+    win = dict(cl["window"])
+    if strip_h:
+        h0 = int(win["h"]); h2 = int(round(h0 * win_h / WIN_H / 2) * 2)
+        win["h"] = h2
+        win["y"] = int(win.get("y", 60)) + (h0 - h2) // 2
+        report["layout"] = {"top_strip_px": [head_y, eff_y], "game_window_px": [eff_y, eff_y + win_h],
+                            "source_crop_h": h2, "source_crop_y": win["y"]}
+
+    # 1) chunks
+    seg_starts, t = [], 0.0
+    chunk_files = []
+    for i, seg in enumerate(cl["segments"]):
+        seg_starts.append(t)
+        f = str(work / f"chunk_{i:02d}.mkv")
+        t += render_chunk(seg_src[i], seg, win, band, fps, f, probes[seg_src[i]]["v"]["width"], eff_y, win_h)
+        chunk_files.append(f)
+    total = t
+    lst = work / "chunks.txt"
+    lst.write_text("".join(f"file '{f}'\n" for f in chunk_files))
+    basef = str(work / "base.mkv")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", basef], check=True)
+
+    # 2) sync check on the base (before captions) against the source
+    # the last normal-speed, fixed-x segment of at least 4 s (a mini-arc can pan in one beat and hold in another)
+    normal = [(s, s0, sp) for s, s0, sp in zip(cl["segments"], seg_starts, seg_src) if abs(float(s.get("speed", 1)) - 1) < 1e-6
+              and not s.get("punch") and float(s["out"]) - float(s["in"]) >= 4.0
+              and isinstance(s.get("x", 0), (int, float))]
+    sync_res = None
+    sync_args = None
+    sync_ref = src
+    if normal:
+        seg, s0, sync_ref = normal[-1]
+        x0 = seg.get("x", (probes[sync_ref]["v"]["width"] - cl["window"]["w"]) / 2)
+        ln = min(6.0, float(seg["out"]) - float(seg["in"]) - 0.5)
+        sync_args = (s0 + 0.2, float(seg["in"]) + 0.2, ln, dict(
+            fcrop=f"{W}:{win_h}:0:{eff_y}",
+            rcrop=f"{win['w']}:{win['h']}:{int(x0)}:{win.get('y', 60)}"))
+        sync_res = sync_check.check_ref(basef, sync_ref, *sync_args[:3], **sync_args[3])
+    report["checks"]["sync_content_base"] = sync_res or "skipped (needs a fixed-x normal-speed segment >= 4 s)"
+
+    # 3) captions, streamed frame by frame
+    words = json.loads(Path(resolve(base, cl["words"])).read_text()) if cl.get("words") else []
+    pull_start = cl.get("pull_start", cl.get("source_start", cl.get("vod_start")))
+    pull_dur = (pr.get("duration") or 0) or media_duration(src)
+    if any(s.get("source") or s.get("words") for s in cl["segments"]):
+        # beats from several pulls: each segment gets the words of its own pull
+        per, cache = [], {}
+        for s, sp in zip(cl["segments"], seg_src):
+            # a beat from another pull uses the top-level words only when it gives its own pull_start
+            # (words in VOD seconds); pull-time words from the main pull would land on the wrong beat
+            wf = s.get("words") or (cl.get("words") if (sp == src or s.get("pull_start") is not None) else None)
+            ps = s.get("pull_start", pull_start if sp == src else None)
+            if not wf:
+                if cl.get("words"):
+                    print(f"note: no captions for the beat from {sp}: give it \"words\" or a \"pull_start\" "
+                          f"(VOD seconds of that pull's t=0)", file=sys.stderr)
+                per.append([]); continue
+            key = (wf, sp, ps)
+            if key not in cache:
+                raw = json.loads(Path(resolve(base, wf)).read_text())
+                dur = (probes[sp].get("duration") or 0) or media_duration(sp)
+                cache[key] = prepare_transcript_words(raw, dur, ps, None)
+            per.append(cache[key])
+        words = per if any(per) else []
+    elif words:
+        ranges = [(float(s["in"]), float(s["out"])) for s in cl["segments"]]
+        words = prepare_transcript_words(words, pull_dur, pull_start, ranges)
+    punch = {norm(p) for p in cl.get("punch_words", [])}
+    mask = bool(cl.get("mask_captions", True))
+    out_words, pages = build_captions(words, cl["segments"], seg_starts, cl.get("word_fixes", {}), punch, accent, mask=mask, style=style)
+    hook = cl.get("hook")
+    hook_m = C.make_hook(hook["text"], accent) if (hook and style is None) else None
+    cap_default = cl.get("caption_y")
+    cap_boxes = []
+    if style is not None:
+        # built-in look: lay out every page once; states (n words visible) are drawn on demand and cached
+        for pg in pages:
+            cy = caption_cy(seg_caption_y(cl["segments"], seg_starts, pg["words"][0]["t"], cap_default), style, eff_y)
+            pg["lay"] = clamp_to_safe(style, style.layout(pg["words"], cy=cy), pg["words"], eff_y)
+            pg["cache"] = {}
+            lay = pg["lay"]
+            cap_boxes.append({"t0": round(pg["words"][0]["t"], 2), "t1": round(pg["end"], 2),
+                              "box": [int(min(l["x0"] for l in lay["lines"])), int(lay["top"]),
+                                      int(max(l["x0"] + l["w"] for l in lay["lines"])), int(lay["bottom"])]})
+        hook_lay = None
+        if hook:
+            hw = [{"w": x, "punch": norm(x) in punch} for x in hook["text"].split()]
+            if not any(h["punch"] for h in hw):
+                hw[-1]["punch"] = True
+            first_cap = pages[0]["lay"] if pages else None
+            hook_lay = LK.place_extra(style, first_cap, hw, eff_y)
+            hook_img = style.render(hook_lay, len(hw))
+        label_imgs = []
+        for seg, s0 in zip(cl["segments"], seg_starts):
+            if seg.get("label"):
+                d = (float(seg["out"]) - float(seg["in"])) / float(seg.get("speed", 1))
+                ll = LK.place_extra(style, None, [{"w": seg["label"], "punch": True}], eff_y)
+                label_imgs.append((s0, s0 + d, style.render(ll, 1)))
+
+    def page_state(pg, nvis):
+        if nvis not in pg["cache"]:
+            pg["cache"] = {k: v for k, v in pg["cache"].items() if k >= nvis - 1}
+            pg["cache"][nvis] = style.render(pg["lay"], nvis)
+        return pg["cache"][nvis]
+    tag_im = Image.open(resolve(base, tag["file"])).convert("RGBA") if tag else None
+    labels = []
+    for seg, s0 in zip(cl["segments"], seg_starts):
+        if seg.get("label") and style is None:
+            d = (float(seg["out"]) - float(seg["in"])) / float(seg.get("speed", 1))
+            labels.append((s0, s0 + d, C.make_text_master_4x(seg["label"].upper(), 64, 900, accent, stroke_1x=4.0)))
+    # mini-arc thread label: one line, from the end of the hook to the end of the Short
+    thread_from = float(thread.get("from", hook["until"] if hook else 0.0)) if thread else None
+    label_spans = [(s0, s0 + (float(s["out"]) - float(s["in"])) / float(s.get("speed", 1)))
+                   for s, s0 in zip(cl["segments"], seg_starts) if s.get("label")]
+    thread_m = None
+    strip_im = None
+    if strip_h:
+        dark, acc = STRIP_COLORS.get(look) or (kit.get("colors", {}).get("dark", "#111111"), kit.get("colors", {}).get("accent", "#D4A44A"))
+        strip_im = make_strip(strip_h, dark, acc)
+        if tag_im is not None and tag_im.height != TAG_H:
+            tag_im = tag_im.resize((max(1, round(tag_im.width * TAG_H / tag_im.height)), TAG_H), Image.LANCZOS)
+        if tag_im is not None and tag_im.width > STRIP_TEXT_W:
+            tag_im = tag_im.resize((STRIP_TEXT_W, max(1, round(tag_im.height * STRIP_TEXT_W / tag_im.width))), Image.LANCZOS)
+    if tag_im is not None and not plan["draw_tag"]:
+        report.setdefault("notes", []).append(f"look '{look}': the header already shows the handle, so the tag file is not drawn")
+    thread_cy = 430
+    if strip_h and thread:
+        thread_cy = plan["thread_cy"]
+    elif tag_im is not None:   # sit just under the handle tag so the two never touch
+        thread_cy = max(430, max(300, game_y + 40) + tag_im.height + 44)
+    if thread:
+        ttxt = thread["text"].upper()
+        size = C.fit_size(ttxt, max_w=(STRIP_TEXT_W if strip_h else C.SAFE_W), max_size=(56 if strip_h else 60), min_size=30)
+        # one small line in every look (white, dark outline) so it never competes with the captions
+        thread_m = C.make_text_master_4x(ttxt, size, 900, "white", stroke_1x=3.6)
+        half = size * 0.75
+        def clear(cy):
+            return all(bx["box"][3] < cy - half - 12 or bx["box"][1] > cy + half + 12 for bx in cap_boxes)
+        if not strip_h and not clear(thread_cy):
+            # looks with high captions (neon, luxe, hazard): use the bottom of the safe box instead
+            low = C.SAFE_Y1 - half - 8
+            thread_cy = low if clear(low) else thread_cy
+            if not clear(thread_cy):
+                report.setdefault("notes", []).append("thread label overlaps a caption page; move captions with caption_y")
+        report["thread"] = {"text": ttxt, "from": round(thread_from, 2), "y": int(thread_cy)}
+    capv = str(work / "captioned.mp4")
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", basef, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                           stdout=subprocess.PIPE)
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                            "-r", str(fps), "-i", "-", "-c:v", "libx264", "-crf", "16", "-preset", "medium",
+                            "-pix_fmt", "yuv420p", "-profile:v", "high", capv], stdin=subprocess.PIPE)
+    fsz = W * H * 3
+    n = 0
+    cap_y = 1060
+    while True:
+        buf = dec.stdout.read(fsz)
+        if len(buf) < fsz:
+            break
+        tt = n / fps
+        fr = Image.frombuffer("RGB", (W, H), buf).convert("RGBA")
+        if strip_im is not None:
+            fr.alpha_composite(strip_im, (0, head_y))
+        if hook_m and tt < hook["until"]:
+            C.draw_hook(fr, hook_m, tt, hook["until"], cy=430)
+        for a, b, m in labels:
+            if a <= tt < b:
+                C.place_word(fr, m, C.SAFE_CX, 330, tt, a, b, pop=True)
+        if tag_im is not None and plan["draw_tag"] and tt >= tag.get("from", 0):
+            if strip_h:
+                fr.alpha_composite(tag_im, (int(C.SAFE_CX - tag_im.width / 2), head_y + plan["tag_y"]))
+            else:
+                fr.alpha_composite(tag_im, (56, max(300, game_y + 40)))
+        if thread and tt >= thread_from and (strip_h or not any(a <= tt < b for a, b in label_spans)):
+            C.place_word(fr, thread_m, C.SAFE_CX, thread_cy, tt, thread_from, total + 1.0)
+        if style is not None:
+            if hook and hook_lay is not None and tt < hook["until"]:
+                im, x, y = hook_img; fr.alpha_composite(im, (x, y))
+            for a, b, (im, x, y) in label_imgs:
+                if a <= tt < b:
+                    fr.alpha_composite(im, (x, y))
+            for pg in pages:
+                ws = pg["words"]
+                if ws[0]["t"] - 0.001 <= tt < pg["end"]:
+                    nvis = sum(1 for w in ws if w["t"] - 0.001 <= tt)
+                    im, x, y = page_state(pg, nvis)
+                    age = tt - ws[nvis - 1]["t"]
+                    if age < 0.08 and nvis > 1:    # newest word fades in over 80 ms
+                        prev, _, _ = page_state(pg, nvis - 1)
+                        im = Image.blend(prev, im, max(0.0, age / 0.08) * 0.7 + 0.3)
+                    fr.alpha_composite(im, (x, y))
+            enc.stdin.write(fr.convert("RGB").tobytes())
+            n += 1
+            continue
+        for pg in pages:
+            first_t = pg["rows"][0][0][0]["t"]
+            if first_t - 0.001 <= tt < pg["end"]:
+                rows = pg["rows"]
+                cy_h = caption_cy(seg_caption_y(cl["segments"], seg_starts, first_t, cap_default), None, 0, cap_y)
+                y = cy_h - (len(rows) - 1) * 52
+                for row in rows:
+                    _, xs = C.layout_line([m for _, m in row])
+                    for (p, m), xc in zip(row, xs):
+                        C.place_word(fr, m, xc, y, tt, p["t"], pg["end"], pop=p["punch"])
+                    y += 104
+        enc.stdin.write(fr.convert("RGB").tobytes())
+        n += 1
+    enc.stdin.close(); enc.wait(); dec.wait()
+
+    # 4) audio: sound effects + opening duck, then loudness fix with the transient guard
+    first_word = min([w["t"] for w in out_words], default=99)
+    duck_end = min(first_word, 2.0)
+    inputs = ["-i", capv, "-i", basef]
+    flt = []
+    game = "[1:a]aresample=48000:async=1:first_pts=0"  # fill any timestamp gap instead of sliding audio early
+    if duck_end > 0.3:
+        game += (f",volume='if(lt(t,{duck_end - 0.2:.3f}),0.55,if(lt(t,{duck_end:.3f}),"
+                 f"0.55+0.45*(t-{duck_end - 0.2:.3f})/0.2,1))':eval=frame")
+    flt.append(game + "[g]")
+    mix = ["[g]"]
+    for k, s in enumerate(cl.get("sounds", [])):
+        inputs += ["-i", resolve(base, s["file"])]
+        ms = int(float(s["at"]) * 1000)
+        flt.append(f"[{k + 2}:a]aresample=48000,aformat=channel_layouts=stereo,volume={float(s.get('db', -10))}dB,adelay={ms}|{ms}[s{k}]")
+        mix.append(f"[s{k}]")
+    flt.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=first[a]")
+    premix = str(work / "premix.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(flt), "-map", "0:v", "-map", "[a]",
+                    "-c:v", "copy", "-c:a", "pcm_s16le", "-t", f"{total:.3f}", str(work / "premix.mov")], check=True)
+    words_out = [{"start": w["t"], "end": w["end"]} for w in out_words]
+    (work / "words_out.json").write_text(json.dumps(words_out))
+    lrep = loudness_check.fix(str(work / "premix.mov"), str(out), float(cl.get("loudness_target", -16)), words=words_out)
+    report["checks"]["loudness"] = lrep
+
+    # 5) final checks
+    luma = first_frame_ok(str(out), eff_y, win_h)
+    report["checks"]["first_frame_mean_luma"] = round(luma, 1)
+    report["checks"]["first_frame_ok"] = luma > 16
+    report["checks"]["sync_streams_final"] = sync_check.check_streams(str(out))
+    # content sync again on the FINAL file (after captions, mix and loudness), same stretch
+    sync_final = sync_check.check_ref(str(out), sync_ref, *sync_args[:3], **sync_args[3]) if sync_args else None
+    sync_skipped = sync_args is None
+    report["checks"]["sync_content_final"] = sync_final or "skipped (needs a fixed-x normal-speed segment >= 4 s)"
+    flash_rep = flash_check.measure(str(out))
+    report["checks"]["flash"] = flash_rep
+    report["duration_s"] = round(total, 3)
+    report["captions"] = [{"t": round(w["t"], 2), "w": w["w"]} for w in out_words]
+    if cap_boxes:
+        report["caption_boxes"] = cap_boxes   # check these against faces / the payoff on the frames listed
+        report["notes"] = report.get("notes", []) + [f"look '{look}': default caption centre y {int(style.cy_default)}. Check caption_boxes against faces and the payoff; "
+                           "use \"caption_y\": \"low\" (or a number) on the cut list or a segment to move a page."]
+    warnings = []
+    if sync_skipped:
+        warnings.append("content-sync was skipped (needs a fixed-x normal-speed segment of at least 4 s). This is not a pass. Pick such a segment, or run sync_check.py by hand.")
+    if flash_rep.get("warn"):
+        warnings.append("flash_check found a large luma jump (possible camera flash). Cut around it for brain-injury-safe channels.")
+    if cl.get("type") == "mini_arc":
+        beats = [(float(s["out"]) - float(s["in"])) for s in cl["segments"]
+                 if abs(float(s.get("speed", 1)) - 1) < 1e-6 and not s.get("label") and s.get("beat", True)]
+        report["short_type"] = "mini_arc"
+        report["beats_s"] = [round(b, 2) for b in beats]
+        if not 2 <= len(beats) <= 4:
+            warnings.append(f"mini-arc has {len(beats)} beats; use 2 to 4 (one beat is a single-moment Short).")
+        for k, b in enumerate(beats, 1):
+            if b < 2.5 or b > 12:
+                warnings.append(f"mini-arc beat {k} is {b:.1f} s; beats work best at about 3 to 10 s, each ending on its own mini-payoff.")
+        if not thread:
+            warnings.append("mini-arc has no \"thread\" label; add a 1-line label so a stranger sees what ties the beats together.")
+        if total > 60.5:
+            warnings.append(f"mini-arc is {total:.1f} s; keep mini-arcs to about 45 to 60 s.")
+    else:
+        report["short_type"] = "single"
+    report["warnings"] = warnings
+    core = (report["checks"]["first_frame_ok"] and report["checks"]["sync_streams_final"]["pass"]
+            and lrep["pass"] and not flash_rep.get("fail"))
+    if not sync_skipped:
+        core = core and bool(sync_res and sync_res["pass"] and sync_final and sync_final["pass"])
+    ok = bool(core) and not sync_skipped
+    report["pass"] = ok
+    Path(str(out) + ".report.json").write_text(json.dumps(report, indent=2, default=str))
+    import shutil
+    if ok and not os.environ.get("KEEP_WORK"):
+        shutil.rmtree(work, ignore_errors=True)   # set KEEP_WORK=1 to keep the intermediates
+    if ok:
+        status = "PASS"
+    elif sync_skipped and core:
+        status = "CHECK WARNED"
+    else:
+        status = "CHECK FAILED"
+    print(status + f": {out} ({total:.1f} s). Report: {out}.report.json")
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

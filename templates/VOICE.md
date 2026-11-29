@@ -1,0 +1,27 @@
+# Creator voice (Step 2, one time)
+
+If your human has no direction yet for branding or the channel's story:
+
+1. Start with what you already know about them: their name, how they talk, the games they love, and their stream highlights.
+2. Use what you know as a filter when you search what's working right now. Look for GTA 6 content, formats and moments that fit who they are and what they enjoy, not just what's trending for other creators. Use it to shape how you package their content, never to replace who they are.
+3. Pick a direction that's true to them and show them one example. Then ask: "Would you like to brainstorm more personalized details here, or go ahead with this suggestion?" Follow their answer.
+4. Never copy another creator's name, logo or look.
+
+Studied: (list the videos / Shorts / streams you watched, with dates)
+
+1. Personality in 3 words (e.g. chill, deadpan, wholesome / hype, loud, chaotic / focused, tryhard, teacher):
+2. Angle (what people come for): comedy & chaos / skill & tips / story & roleplay / challenges / cozy / other:
+3. How they talk: catchphrases, inside jokes, how they react to fails and wins:
+4. Energy curve they like in edits: fast and loud / calm with one big beat / build-up and payoff:
+5. Never: (e.g. no swearing in titles, no rage bait, no "INSANE" clickbait, no mocking chat)
+6. Profanity: keep / bleep / mask in captions (default: keep mild swearing in audio, mask it in captions, never in hook, title or cover)
+7. Replays: use for skill / use for chaos / rarely
+8. Sounds from the pack: which fit, which don't:
+9. Three hooks or titles in their own words:
+   1.
+   2.
+   3.
+10. Keywords people would search to find them (game, modes, series names, their name):
+11. Their other content to link to (series, playlists, best long-forms):
+
+Confirmed by the creator on: ___  (or the 3 questions they answered, if the channel is new)

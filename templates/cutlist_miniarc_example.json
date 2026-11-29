@@ -1,0 +1,20 @@
+{
+  "type": "mini_arc",
+  "source": "work/beat1.mp4",
+  "brand": "brand",
+  "words": "work/words_vod.json",
+  "pull_start": 104,
+  "punch_words": ["permission", "anyway", "hate", "crime", "save", "man"],
+  "hook": {"text": "THE NPCS FIGHT BACK", "until": 2.6},
+  "thread": {"text": "ME VS. EVERY NPC TODAY"},
+  "window": {"w": 760, "h": 1020, "y": 60},
+  "segments": [
+    {"in": 60.3, "out": 69.7, "x": 380},
+    {"source": "work/beat3.mp4", "pull_start": 952, "in": 60.0, "out": 68.0, "x": [[60.0, 560], [62.0, 560], [62.8, 330], [64.6, 330], [65.4, 580], [68.0, 580]]},
+    {"source": "work/beat2.mp4", "pull_start": 378, "in": 62.6, "out": 73.9, "x": [[62.6, 420], [64.2, 420], [65.6, 280], [70.8, 300], [73.9, 300]]}
+  ],
+  "sounds": [{"file": "sounds/wav/PBE_02_sad-trombone.wav", "at": 15.1, "db": -15}],
+  "tag": {"file": "brand/tag_youtube.png", "from": 2.8},
+  "loudness_target": -16,
+  "out": "final/miniarc_npcs.mp4"
+}

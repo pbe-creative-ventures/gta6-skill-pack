@@ -1,0 +1,8 @@
+# PBE GTA 6 Stream Skill Pack v2.7 — Step 3 install: pip install -r requirements.txt
+numpy
+pillow
+opencv-python-headless
+scipy
+faster-whisper==1.2.1
+av>=11,<19        # av 19 breaks faster-whisper 1.2.1 (TypeError on open)
+yt-dlp
