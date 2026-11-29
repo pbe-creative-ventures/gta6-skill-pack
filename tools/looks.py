@@ -16,7 +16,7 @@ name, tagline, handle and (optional) logo in brand/kit.json. No logo? A badge is
 
 Use it:
   python3 tools/render_short.py cutlist.json --look neon        (or "look": "neon" in the cut list)
-  python3 tools/looks.py --brand brand --still frame.png --out looks_preview.jpg   (all six, to pick)
+  python3 tools/looks.py --brand brand --still frame.png --out looks_preview.jpg   (PBE looks by default; add --looks with ids from looks/menu.md to preview others)
 
 Each look returns a full-frame overlay (game window transparent) plus a CaptionStyle that lays out
 and draws word-by-word caption pages. Captions stay inside the safe box (x 48..888, y 288..1248);
@@ -808,6 +808,16 @@ def main():
         d.text((20 + i * (tw + 20), th + 32), lk.upper(), font=fl, fill=(235, 220, 170))
     sheet.save(a.out, quality=90)
     print(json.dumps({"out": a.out, "looks": [t[0] for t in tiles]}))
+
+
+# ---- Team looks (15): registered here, above the __main__ guard ----
+if __name__ == "__main__":
+    sys.modules.setdefault("looks", sys.modules[__name__])  # so the team files register into THIS module when run directly
+for _m in ("looks_team_1", "looks_team_2", "looks_team_3"):
+    try:
+        __import__(_m)
+    except ImportError as _e:
+        print(f"[looks] {_m} not loaded: {_e}", file=sys.stderr)
 
 
 if __name__ == "__main__":

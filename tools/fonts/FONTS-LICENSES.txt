@@ -1,0 +1,36 @@
+Fonts bundled with looks_team_1.py - all SIL Open Font License 1.1 (OFL), from Google Fonts
+(https://fonts.google.com, source: github.com/google/fonts/tree/main/ofl). Each family's OFL text is in this folder.
+
+Abril Fatface      AbrilFatface-Regular.ttf                       OFL-AbrilFatface.txt     (The Wreckage Times headline)
+Courier Prime      CourierPrime-Regular/Bold/BoldItalic.ttf       OFL-CourierPrime.txt     (The Wreckage Times body / captions)
+Bangers            Bangers-Regular.ttf                            OFL-Bangers.txt          (Captain Clunker)
+Lilita One         LilitaOne-Regular.ttf                          OFL-LilitaOne.txt        (Captain Clunker)
+Shrikhand          Shrikhand-Regular.ttf                          OFL-Shrikhand.txt        (Dusty Odometer)
+Josefin Sans       JosefinSans-VariableFont_wght.ttf              OFL-JosefinSans.txt      (Dusty Odometer)
+Space Mono         SpaceMono-Regular/Bold.ttf                     OFL-SpaceMono.txt        (Backseat Footage)
+Chakra Petch       ChakraPetch-Medium/Bold.ttf                    OFL-ChakraPetch.txt      (Backseat Footage)
+Barlow Condensed   BarlowCondensed-Bold/ExtraBoldItalic/BlackItalic.ttf  OFL-BarlowCondensed.txt  (Rear-End Rovers FC)
+
+looks_team_1.py loads these module-relative (tools/fonts next to looks_team_1.py) and falls back to the pack's fonts/ folder.
+
+
+---------------------------------------------------------------------------------------------
+Team looks (the fonts of looks_team_2.py and looks_team_3.py; those of looks_team_1.py are listed above)
+Licenses were checked from each font file's own name table (license fields).
+
+SIL Open Font License 1.1 (OFL)
+  Archivo Black      ArchivoBlack-Regular.ttf                       OFL-archivoblack.txt     (The Night Desk)
+  VT323              VT323-Regular.ttf                              OFL-vt323.txt            (Tape Deck TV)
+  Chakra Petch       ChakraPetch-Regular/SemiBold/Bold.ttf          OFL-chakrapetch.txt      (Redline Radio)
+  Bangers            Bangers-Regular.ttf                            OFL-bangers.txt          (Panel Punch)
+  Rubik Spray Paint  RubikSprayPaint-Regular.ttf                    OFL-rubikspraypaint.txt  (Spray Lane)
+  Lilita One         LilitaOne-Regular.ttf (also in the pack fonts/) OFL-LilitaOne.txt        (The Getaway Grill)
+  IBM Plex Mono      IBMPlexMono-Regular/Bold.ttf (pack fonts/)     OFL-IBMPlexMono.txt      (sudo drive)
+  Quicksand          Quicksand[wght].ttf (pack fonts/)              OFL-Quicksand.txt        (Low Tide)
+
+Apache License 2.0 (NOT OFL; free for commercial use, keep the license text with the font)
+  Special Elite      SpecialElite-Regular.ttf (pack fonts/)         LICENSE-SpecialElite-Apache-2.0.txt   (The Case File)
+  Permanent Marker   PermanentMarker-Regular.ttf                    LICENSE-PermanentMarker-Apache-2.0.txt (Spray Lane, Spray & Pray)
+                     (An OFL-permanentmarker.txt is also kept here, but the font file itself says
+                      Apache 2.0, so the Apache text is the correct one.)
+Full Apache 2.0 text: LICENSE-Apache-2.0.txt

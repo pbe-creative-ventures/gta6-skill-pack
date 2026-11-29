@@ -10,6 +10,8 @@
       offset (lowest mean squared difference of small grey frames) between a
       stretch of FINAL and the same stretch of REF (an accurately re-encoded pull).
       A/V error = audio offset - picture offset. PASS if under one frame.
+      If the plain picture search fails (looks that tint or dress the game window can fool it), a second search on
+      motion only is tried; it needs a clear peak, and a real delay still fails. The JSON says which method decided.
       Use a normal-speed stretch (not a slow replay) with something visible AND audible.
 
 Exit code 0 = PASS, 1 = FAIL. Prints one JSON line with the numbers.
@@ -67,6 +69,42 @@ def _picture_offset(fa, fb, fps, max_lag_s):
     return (best + frac) / fps
 
 
+def _motion_offset(fa, fb, fps, max_lag_s=1.5, min_overlap_s=1.5):
+    """Fallback picture offset for looks that change the picture itself (dark or tinted game window, vignette,
+    scan lines, big caption plates, tilted panels). The plain frame-difference search above can be fooled there,
+    because the look's overlay adds error that is the same at every lag. Here we compare how the picture MOVES
+    (frame-to-frame differences, each normalised), which a static overlay or a tint does not change.
+    Returns (seconds fa lags fb, correlation at the best lag, margin over the best lag 3+ frames away),
+    or None if there is no clear peak. A real delay still shows up as the same delay."""
+    if len(fa) < 3 or len(fb) < 3:
+        return None
+    def tdiff(a):
+        d = np.diff(a, axis=0)
+        d = d - d.mean(axis=(1, 2), keepdims=True)
+        return d / (d.std(axis=(1, 2), keepdims=True) + 1e-3)
+    A, B = tdiff(fa), tdiff(fb)
+    L = int(max_lag_s * fps)
+    cs = {}
+    for lag in range(-L, L + 1):
+        x, y = (A[lag:], B[: len(A) - lag]) if lag >= 0 else (A[: len(A) + lag], B[-lag:])
+        k = min(len(x), len(y))
+        if k < min_overlap_s * fps:
+            continue
+        cs[lag] = float(np.mean(np.sum(x[:k] * y[:k], axis=(1, 2)) / (x.shape[1] * x.shape[2])))
+    if not cs:
+        return None
+    best = max(cs, key=cs.get)
+    others = [v for l, v in cs.items() if abs(l - best) >= 3]
+    margin = cs[best] - max(others) if others else 0.0
+    frac = 0.0
+    if best - 1 in cs and best + 1 in cs:
+        d0, d1, d2 = cs[best - 1], cs[best], cs[best + 1]
+        den = d0 - 2 * d1 + d2
+        if den < 0:
+            frac = max(-0.5, min(0.5, 0.5 * (d0 - d2) / den))
+    return (best + frac) / fps, cs[best], margin
+
+
 def first_frame_at(path, t):
     """Time (from file start) of the first video frame at or after t: where an accurate -ss t decode begins."""
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-read_intervals", f"{max(0, t - 2):.3f}%{t + 2:.3f}",
@@ -95,9 +133,26 @@ def check_ref(final, ref, fs, rs, length, fcrop=None, rcrop=None, max_lag=3.0):
     po = _picture_offset(fa, fb, fps, max_lag) + (sf - fs) - (sr - max(0, rs))
     err = ao - po
     ok = abs(err) < 1.0 / fps
-    return {"final": final, "ref": ref, "pass": bool(ok), "audio_offset_s": round(float(ao), 4),
-            "picture_offset_s": round(float(po), 4), "av_error_s": round(float(err), 4),
-            "one_frame_s": round(1.0 / fps, 4)}
+    res = {"final": final, "ref": ref, "pass": bool(ok), "audio_offset_s": round(float(ao), 4),
+           "picture_offset_s": round(float(po), 4), "av_error_s": round(float(err), 4),
+           "one_frame_s": round(1.0 / fps, 4), "picture_method": "frames"}
+    if not ok:
+        # the plain search failed. Looks that tint, darken or dress the game window can fool
+        # it (the overlay adds the same error at every lag, so a far-off lag wins by chance). Try again on motion only.
+        # Normal looks never get here (they pass above), and a real desync still fails: the motion search measures
+        # the same delay, and it must show a clear peak (correlation >= 0.4, margin >= 0.25) to count at all.
+        mo = _motion_offset(fa, fb, fps)
+        res["plain_picture_offset_s"] = res["picture_offset_s"]
+        if mo is not None:
+            po2 = mo[0] + (sf - fs) - (sr - max(0, rs))
+            err2 = ao - po2
+            res.update({"motion_picture_offset_s": round(float(po2), 4), "motion_av_error_s": round(float(err2), 4),
+                        "motion_corr": round(mo[1], 3), "motion_margin": round(mo[2], 3)})
+            if mo[1] >= 0.4 and mo[2] >= 0.25:
+                res.update({"picture_offset_s": round(float(po2), 4), "av_error_s": round(float(err2), 4),
+                            "picture_method": "motion (fallback: this look changes the picture)",
+                            "pass": bool(abs(err2) < 1.0 / fps)})
+    return res
 
 
 def main():

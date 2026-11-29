@@ -22,7 +22,7 @@ Example (PBE as the creator):
      --handle instagram=@pbecreativeventures --handle tiktok=@pbecreativeventures --out brand/
 
 No logo yet? Leave out --logo and a simple initials badge is built (a starter to walk down).
-Built-in looks: --look house|neon|pixel|luxe|hazard|pastel saves the pick in kit.json (render_short.py
+Looks: --look house|neon|pixel|luxe|hazard|pastel (PBE) or a team look id (newsprint|clunker|odometer|dashcam|rovers|news|vhs|redline|comic|graffiti|noir|diner|deepsea|terminal|spraypray; see looks/menu.md) saves the pick in kit.json (render_short.py
 uses it); --preview-still FRAME also writes looks_preview.jpg with every look in this brand, to pick from.
 
 Existing pieces: pass --existing-intro16 FILE, --existing-endscreen16 FILE etc. and they are
@@ -308,7 +308,7 @@ def main():
     ap.add_argument("--endcard-subline", default="New side quests every week")
     for k in ("intro16", "intro9", "endscreen16", "endscreen9", "band"):
         ap.add_argument(f"--existing-{k}")
-    ap.add_argument("--look", default="house", help="built-in look for Shorts: house, neon, pixel, luxe, hazard, pastel")
+    ap.add_argument("--look", default="house", help="look for Shorts: house, neon, pixel, luxe, hazard, pastel, or a team look id: newsprint, clunker, odometer, dashcam, rovers, news, vhs, redline, comic, graffiti, noir, diner, deepsea, terminal, spraypray (see looks/menu.md)")
     ap.add_argument("--preview-still", help="1080x1920 frame (game in the top 1450 px): writes looks_preview.jpg")
     ap.add_argument("--out", default="brand")
     a = ap.parse_args()

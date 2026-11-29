@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render a finished vertical Short from a JSON cut list. Low memory, self-checking.
 
-  python3 tools/render_short.py cutlist.json [--look house|neon|pixel|luxe|hazard|pastel]
+  python3 tools/render_short.py cutlist.json [--look NAME]   NAME = house|neon|pixel|luxe|hazard|pastel (PBE) or a team look: newsprint|clunker|odometer|dashcam|rovers|news|vhs|redline|comic|graffiti|noir|diner|deepsea|terminal|spraypray (ids in looks/menu.md)
 
 What it does (so the agent doesn't write glue code):
   1. Renders each segment as its own small chunk (accurate seek, re-encoded): gameplay
@@ -325,7 +325,7 @@ def main():
     import argparse
     ap = argparse.ArgumentParser(description="Render a finished vertical Short from a cut list.")
     ap.add_argument("cutlist")
-    ap.add_argument("--look", help="built-in look: " + ", ".join(LK.LOOKS) + " (default: cut list 'look', kit.json 'look', else house)")
+    ap.add_argument("--look", help="look: " + ", ".join(LK.LOOKS) + " (default: cut list 'look', kit.json 'look', else house)")
     args = ap.parse_args()
     cl_path = Path(args.cutlist).resolve()
     base = cl_path.parent
