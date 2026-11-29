@@ -11,7 +11,7 @@ description: >-
 
 This skill is the long-form half of the pack. Use it together with `gaming-stream-shorts`. One VOD goes in. You get a set of Shorts, based on how good and long the stream was, and one long-form story that ties them together.
 
-Pack v2.7 (Nov 28, 2026): do README steps 1 and 2 once first (brand/ folder and VOICE.md). The Taste setup (Step 2b, TASTE.md) is optional. If your human has no direction yet, use the fallback in those steps. If your human can't answer right now, proceed with that fallback, log the gates as skipped, and show your human the results before anything is posted. The long-form uses the same brand kit and voice as the Shorts, so the channel looks and sounds like one creator. Prefer `python3 tools/render_longform.py cutlist.json` (see `templates/cutlist_longform_example.json`); the recipes below are the manual fallback.
+Pack v2.8 (Nov 29, 2026): do README steps 1 and 2 once first (brand/ folder and VOICE.md). The Taste setup (Step 2b, TASTE.md) is optional. If your human has no direction yet, use the fallback in those steps. If your human can't answer right now, proceed with that fallback, log the gates as skipped, and show your human the results before anything is posted. The long-form uses the same brand kit and voice as the Shorts, so the channel looks and sounds like one creator. Prefer `python3 tools/render_longform.py cutlist.json` (see `templates/cutlist_longform_example.json`); the recipes below are the manual fallback.
 
 ## 0. Ground rules (read first)
 
