@@ -6,7 +6,7 @@ Use this file on a first run. Write down anything that is confusing, broken or m
 
 - Date:
 - Tester / agent:
-- Pack version: PBE GTA 6 Stream Skill Pack v2.7
+- Pack version: PBE GTA 6 Stream Skill Pack v2.8
 - VOD used (filename, length):
 - Branding used:
 - Start time:
