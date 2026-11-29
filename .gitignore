@@ -1,0 +1,9 @@
+# Runtime / local work, not part of the pack
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+work/
+final/
+*.egg-info/
+.python-version
