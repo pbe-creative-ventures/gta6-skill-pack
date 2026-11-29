@@ -201,4 +201,6 @@ Guides, skills, templates and pack-made art are under [CC BY 4.0](https://creati
 
 PBE listens. If you have feedback, ideas or snags, email pbecreativeventures@gmail.com.
 
+Made something you're proud of with this pack? Send it to PBE at pbecreativeventures@gmail.com, and with your OK we may feature it as an example. Already using the pack and want something specific, like more looks or niche clip-finding skills for your agent? Tell us. If enough people ask, we'll build it.
+
 PBE is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
