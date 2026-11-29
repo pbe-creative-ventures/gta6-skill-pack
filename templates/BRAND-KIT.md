@@ -3,7 +3,7 @@
 Creator / channel name:
 Short name or initials (for small spots):
 Tagline (3 to 5 words, from VOICE.md):
-Look for Shorts (house, neon, pixel, luxe, hazard, pastel; README "Pick a look"):
+Look for Shorts (house, neon, pixel, luxe, hazard, pastel; README "Pick a look"; all 21 are in looks/menu.md and looks/menu.png):
 
 ## What they already have (path or "none")
 | Item | Have it? | Where (path / link) | Notes |
