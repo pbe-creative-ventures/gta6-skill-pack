@@ -9,6 +9,7 @@ Look for Shorts (house, neon, pixel, luxe, hazard, pastel; README "Pick a look";
 | Item | Have it? | Where (path / link) | Notes |
 |---|---|---|---|
 | Logo, transparent PNG | | | |
+| Profile picture / square avatar (for the phone cover) | | | |
 | Logo, any other version | | | |
 | Main colour (#hex) | | | |
 | Accent colour (#hex), used for highlights | | | |
@@ -24,6 +25,8 @@ Look for Shorts (house, neon, pixel, luxe, hazard, pastel; README "Pick a look";
 | Thumbnails they like | | | |
 
 Look in: their branding folders (Drive, Dropbox, desktop "Brand", "Logos", "Assets", "Overlays", "Stream" folders), their stream overlay software, their channel banner and profile picture.
+
+The in-game phone cover (`tools/make_phone_cover.py`) uses the profile picture or logo, the short name, the handle, and the brand colours. If there is no avatar yet, the tool builds an initials badge as a starter.
 
 If they have little or no branding: start from what you already know about them, and use that as a filter when you search what's working right now. Look for GTA 6 content, formats and moments that fit who they are and what they enjoy, not just what's trending for other creators. Use it to package their look, never to replace who they are. Show them one example, then ask: "Would you like to brainstorm more personalized details here, or go ahead with this suggestion?" Follow their answer. Never copy another creator's name, logo or look.
 

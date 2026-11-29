@@ -26,6 +26,10 @@ everything before anything is posted.
 
 **Full page with previews and FAQ:** https://pbecreativeventures.com/gta6-pack/
 
+## What's new in v2.9
+
+Phone-style covers for every Short. The pack builds a 9:16 cover from a mid-action frame, the channel handle, a short hook, and the creator's brand colors. You approve it before anything posts.
+
 [Quick start](#quick-start) · [What you get](#what-you-get) · [How it works](#how-it-works) · [Two ways to begin](#two-ways-to-begin) · [Set up (Mac, Windows, Linux)](#set-up-on-your-computer) · [For agents](AGENTS.md)
 
 ## Quick start
@@ -57,6 +61,7 @@ A website-only chat box is not enough. The agent has to run commands on your com
 - **Long-form.** An edited 16:9 story that ties those Shorts together.
 - **Your branding.** The edits use your logo, colors, handles, and any 3D models or custom graphics already in your branding folders, or that you give it.
 - **Packaging.** Titles, descriptions, hashtags and keywords, plus links to your other content. You approve it all before anything posts.
+- **Phone-style covers.** A 9:16 cover for every Short and Reel: a mid-action frame inside a hand-held phone, with the channel handle, a short hook, and the creator's brand colors. You approve it before anything posts.
 - **Two ways to start.** A quick path with built-in picks and looks, or a custom path with a few questions first. Your agent offers both, and you can switch anytime.
 - **Taste sheet (optional).** Three short questions that help your agent pick moments you’d actually clip. Skip it freely.
 - **Eight sounds.** Free to use, even in monetized videos, with no credit needed. Details are in `sounds/LICENSE.md`.

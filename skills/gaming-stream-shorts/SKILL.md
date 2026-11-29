@@ -9,7 +9,7 @@ description: >-
 ---
 # Gaming Stream to Shorts
 
-Pack v2.8 (Nov 29, 2026). First, send your human the two-path choice in README, "First message to your human" (custom or quick path; not a gate: no answer means the quick path). Before your first cut, do README steps 1 and 2 once: set up the creator's branding (brand/ folder) and write their VOICE.md. The Taste setup (README Step 2b, TASTE.md) is optional; nothing below breaks if it's skipped. If your human has no direction yet, use the fallback in README step 2 and VOICE.md. If your human can't answer right now, proceed with that fallback, log the branding and voice gates as skipped, and show your human the results before anything is posted. Every choice below follows VOICE.md. The heavy lifting is done by the scripts in tools/: pull_window.py, render_short.py, render_longform.py, sync_check.py, loudness_check.py, flash_check.py. Use them; do not rewrite them.
+Pack v2.9 (Nov 29, 2026). First, send your human the two-path choice in README, "First message to your human" (custom or quick path; not a gate: no answer means the quick path). Before your first cut, do README steps 1 and 2 once: set up the creator's branding (brand/ folder) and write their VOICE.md. The Taste setup (README Step 2b, TASTE.md) is optional; nothing below breaks if it's skipped. If your human has no direction yet, use the fallback in README step 2 and VOICE.md. If your human can't answer right now, proceed with that fallback, log the branding and voice gates as skipped, and show your human the results before anything is posted. Every choice below follows VOICE.md. The heavy lifting is done by the scripts in tools/: pull_window.py, render_short.py, render_longform.py, sync_check.py, loudness_check.py, flash_check.py, make_phone_cover.py. Use them; do not rewrite them.
 
 If you and your human already use premium tools for editing, sound, or music, and you're allowed to use them for this project, use them to make the output better. The pack's free tools are a starting point, not a ceiling. Always check the license allows it, and keep the pack's quality checks (loudness, flashes, caption sync) in place.
 
@@ -184,7 +184,23 @@ A note for the agent reading this: loud is not the same as good. The scan signal
 3. For skill clips, put the skill in the title or hook, not just "funny".
 4. Offer 3 title options in different styles (plain action, reaction or idea, stakes).
 5. Description: the plug line first, one line of context, the "Full video:" line and the free-stack line from section 16, then 2 to 3 hashtags (#Game #Shorts plus one specific).
-6. Cover: Shorts thumbnails are picked from a frame in the mobile app. Suggest a mid-action frame with the hook text visible and the subject readable.
+6. Cover. Always make the in-game phone-style cover by default.
+
+   Quick vs Custom (for the cover): Quick is the default phone cover, built with `tools/make_phone_cover.py` from the creator's brand kit (handle, avatar or logo, colours, short name). Custom is when the creator already has their own cover or thumbnail style; use that instead, and still follow the hook, safe-zone and approval rules below. This is only about the cover, not the Quick or Custom path in the README.
+
+   1. Pick a mid-action frame where the subject reads at phone size: the threat, the move, or the reaction, already in motion. Not a menu, a loading screen, a wide empty shot, or a frame that spoils the payoff when the hook is about stakes.
+   2. Hook: 3 to 5 words, no swearing, with one punch word or line highlighted. It can be the same words as the on-screen hook, or a tighter cover line that names the same idea. Never put swearing in the hook, title or cover.
+   3. Optional: a second "peek" frame from a different Short (or a later beat) at the bottom of the phone screen. Crop it to the same aspect as the main photo, never stretched. Use `--peek-lift` on a dark night frame so the strip still reads at phone size.
+   4. Optional corner badge: the creator's avatar or logo, if they have one. Leave it off if they don't.
+   5. Run, from the pack root (swap in the creator's brand and the moment's frame):
+      `python3 tools/make_phone_cover.py --still FRAME.jpg --hook "one life left" --highlight left --brand brand/ --out work/cover`
+      Or pull the frame from the cut: `--video final.mp4 --time 8.2`. Add `--peek-video` / `--peek` for a peek, and `--badge` for a corner badge. The tool writes `cover_1080x1920.jpg`, `cover_1080x1920.png` and `cover_540x960.jpg`. If the creator has no avatar yet, it builds an initials badge and says so.
+   6. Safe zones: judge the cover at 540x960 (phone-feed size) as well as at 1080x1920. The subject in the phone photo, the hook and the handle must all read at a glance. Keep the top chip and the corner badge clear of each other. The cover is a designed still, not a raw frame.
+   7. Show the cover with the cut. A human walk-down after the first pass is part of the craft: take notes, make a new version in a new folder, keep the old one. Get a yes on the cover file before posting (the approval line includes it).
+   8. Set it when posting:
+      1. Instagram Reels, desktop works: after the Reel is uploaded, open it, go to Cover photo, choose Select from computer, and upload the 1080x1920 cover.
+      2. YouTube Shorts: desktop YouTube Studio cannot set a custom Shorts thumbnail. Either set it from the YouTube mobile app (Edit, then thumbnail or cover upload, if the app offers an upload; otherwise pick the closest mid-action frame) or make sure frame one, or a chosen mid-action frame of the Short itself, carries the same look so the auto-picked thumbnail is close. Do not tell the creator that desktop Studio can upload a custom Shorts thumbnail; it cannot.
+
 7. Keywords (beside the hashtags): write the main search phrase people would type into the title and first description line (for example "GTA 6 car flip"), plus a keyword list of 5 to 10 phrases for YouTube tags, Instagram's caption keywords and TikTok search (game, mechanic, location, mission, creator name, "funny"/"tips" per VOICE.md). Keywords describe what is really in the clip; no unrelated trending terms.
 8. Links to the creator's other content: the "Full video:" line (long-form from the same VOD), the Related video target, and one line pointing to a playlist or series if the creator has one. Suggest which earlier Short or long-form this one pairs with.
 
@@ -214,9 +230,11 @@ A note for the agent reading this: loud is not the same as good. The scan signal
 11. No copyrighted music (you listened for radio before rendering, section 2.5), isolated cutscenes, story spoilers, exploit or cheat promotion, or un-blurred in-game nudity.
 12. Loop check: watch the end-to-start transition three times in a row.
 13. Voice check: the hook, captions, replay, plug and title match VOICE.md, and respect the player's skill.
-14. Creator approval of the final file, title, description, cover, pinned comments, Instagram caption and Related video target before anything is uploaded, sent or shared (section 16).
+14. Creator approval of the final file, title, description, the phone-style cover file (or the creator's own cover), pinned comments, Instagram caption and Related video target before anything is uploaded, sent or shared (section 16).
 15. Ending: the last word heard is a complete line or a clear beat, and the last beat closes the thread or loops (sections 3.6.3.3 and 4.4). Answer "Does the last beat close the thread, or loop?" with a yes.
 16. render_short.py report says PASS (first frame not black, hook visible on frame one, streams in sync, content sync under one frame, loudness, no strobe). A skipped content-sync is a WARN, not a PASS. flash_check.py warnings (a single camera flash) should be cut around for brain-injury-safe channels.
+17. Cover: a phone-style cover was built with make_phone_cover.py (or the creator's own style was used), the hook is 3 to 5 words with no swearing, the subject reads at 540x960, and the 1080x1920 plus 540x960 files are ready. The Instagram cover and YouTube Shorts thumbnail steps in section 10 are in the posting plan.
+
 
 ## 13. Guardrails
 
@@ -318,6 +336,15 @@ Use tpad=start_mode=clone:start_duration=S to line versions up on the payoff.
 
 R13. PBE captions: handled by render_short.py. To check the look first: `python3 tools/captions.py --demo caption_demo/ --still frame.png` and look at frame_000.png (hook visible) at 100%.
 
+R14. Phone-style cover (section 10), from a still or a timestamp in the cut:
+```
+python3 tools/make_phone_cover.py --still FRAME.jpg --hook "one life left" --highlight left --brand brand/ --out work/cover
+python3 tools/make_phone_cover.py --video final.mp4 --time 8.2 --peek-video other.mp4 --peek-time 4.0 \
+    --hook "he flipped the car" --highlight flipped --brand brand/ --badge brand/logo_circle.png --out work/cover
+```
+The tool writes `cover_1080x1920.jpg`, `cover_1080x1920.png` and `cover_540x960.jpg`. Hook text must be clean (no swearing). Judge the 540x960 file at phone-feed size. Use `--crop x0,y0,x1` when the auto crop misses the subject.
+
+
 ## 15. Trend notes (TIME-SENSITIVE, as of Nov 20, 2026; re-check before use)
 
 1. One big, picturable moment named in the title wins; the format beats the streamer's name. (viralshooter.com, Nov 20, 2026.)
@@ -333,11 +360,13 @@ R13. PBE captions: handled by render_short.py. To check the look first: `python3
    1. After the Short is published, open its edit page and set Related video to that long-form. The field is available only after publish. It is the one clickable link on a Short, and it needs advanced feature access (section 9.1).
    2. Add a description line in this form: "Full video: <long-form title>, on my channel".
    3. Example: "Full video: I Couldn't Finish One Heist in GTA 6, on my channel".
+   4. Desktop YouTube Studio cannot set a custom Shorts thumbnail. Set the phone-style cover from the YouTube mobile app if it offers a thumbnail or cover upload; otherwise pick the closest mid-action frame, and keep frame one (or a chosen frame) looking like the cover so the auto-picked thumbnail is close (section 10).
 4. Instagram Reels:
    1. Captions cannot hold clickable links, so do not put a URL in the caption.
    2. Add a caption line in this form: "Full chaos in the long version 🎬 Watch it on YouTube: <channel> 🔗 Link in bio".
    3. Example: "Full chaos in the long version 🎬 Watch it on YouTube: CHANNEL 🔗 Link in bio".
    4. Keep the bio link pointing at the YouTube channel. Bio links can only be edited in the Instagram mobile app.
+   5. Set the phone-style cover: Cover photo, then Select from computer, and upload the 1080x1920 file. This works on desktop (section 10).
 5. Long-form videos go on YouTube only, not Instagram.
 6. Free skill-pack call to action, on everything:
    1. A description or caption line: "Comment below for the free AI skill pack to make GTA content like this!"
