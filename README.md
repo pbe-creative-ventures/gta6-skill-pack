@@ -21,7 +21,10 @@
   Mini-arc example: three beats, one thread, about 29 seconds. Demo edited for a general audience. Contains game violence.
 </p>
 
-Take a VOD you own, or have permission to use. You get Shorts and a long-form story that ties them together. Your agent cuts, captions and adds sound, then gives you packaging suggestions. You approve everything before anything is posted.
+Take a VOD you own, or have permission to use. You get Shorts and a long-form story that ties them together. Your agent cuts, captions and adds sound, then gives you packaging suggestions. You approve 
+everything before anything is posted.
+
+**Full page with previews and FAQ:** https://pbecreativeventures.com/gta6-pack/
 
 [Quick start](#quick-start) · [What you get](#what-you-get) · [How it works](#how-it-works) · [Two ways to begin](#two-ways-to-begin) · [Set up (Mac, Windows, Linux)](#set-up-on-your-computer) · [For agents](AGENTS.md)
 
