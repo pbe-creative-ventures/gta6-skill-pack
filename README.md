@@ -21,6 +21,10 @@
   Mini-arc example: three beats, one thread, about 29 seconds. Demo edited for a general audience. Contains game violence.
 </p>
 
+<p align="center">
+  <img src="assets/demo/pack-outro.gif" alt="PBE's GTA 6 Skill Pack outro" width="800">
+</p>
+
 Take a VOD you own, or have permission to use. You get Shorts and a long-form story that ties them together. Your agent cuts, captions and adds sound, then gives you packaging suggestions. You approve 
 everything before anything is posted.
 
@@ -188,7 +192,9 @@ The main download, and the place to get updates, is the free Payhip listing (jus
 <details>
 <summary>License</summary>
 
-Guides, skills, templates and pack-made art are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) — credit PBE Creative Ventures. The tools in `tools/` are under the MIT License. Fonts stay under the SIL Open Font License 1.1 (two are Apache 2.0: Special Elite and Permanent Marker), and the eight sounds stay under Creative Commons 0. Demo footage is not included in this license (all rights reserved). The full terms are in [`LICENSE.md`](LICENSE.md).
+Code in `tools/` is MIT (see [LICENSE](LICENSE)). Guides, skills, templates, looks and art are CC BY 4.0 (see [docs/CC-BY-4.0.md](docs/CC-BY-4.0.md)). Credit PBE Creative Ventures.
+
+Fonts stay under the SIL Open Font License 1.1 (two are Apache 2.0: Special Elite and Permanent Marker; see `fonts/FONTS-LICENSES.md`). The eight sounds stay under Creative Commons 0 (see `sounds/LICENSE.md`). Demo footage is not included in this license (all rights reserved). The pack's earlier combined license note is kept at [docs/LICENSE-dual-original.md](docs/LICENSE-dual-original.md).
 </details>
 
 <details>

@@ -123,7 +123,9 @@ If you and your human already use premium tools for editing, sound, or music, an
 ```
 README.md                  Overview for humans
 AGENTS.md                  This file (start here, agents)
-LICENSE.md                 What you may do with the pack
+LICENSE                    MIT License for the tools in tools/
+docs/CC-BY-4.0.md          CC BY 4.0 legal code for guides, skills, templates, looks and art
+docs/LICENSE-dual-original.md  The pack's earlier combined license note
 TESTER-NOTES.md            A simple log for a first run
 CHANGELOG.md               What changed in each version
 requirements.txt           Pinned Python packages for Step 3
