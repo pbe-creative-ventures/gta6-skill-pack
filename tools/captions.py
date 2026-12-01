@@ -250,7 +250,9 @@ def _parse_hex_color(h):
 def make_option3_tag(ss: int = 4, platform: str = "TWITCH", handle: str = "yourhandle",
                      accent_hex: str | None = None) -> Image.Image:
     """Platform pill + @handle. The pill uses accent_hex when given, otherwise the pack gold."""
-    if handle and not str(handle).startswith("@"):
+    if str(platform).upper() == "TWITCH":
+        handle = str(handle or "").lstrip("@")      # v2.9.2: Twitch names are shown without "@"
+    elif handle and not str(handle).startswith("@"):
         handle = "@" + handle
     f_pill = load_font(33 * ss, 900)
     f_hand = load_font(33 * ss, 900)

@@ -38,6 +38,9 @@ Cut list (times in SOURCE seconds unless noted; see templates/cutlist_example.js
                                      #   (the game window moves down, nothing covers the picture); false = old in-picture tag
   "loudness_target": -16,
   "look": "house",                   # optional built-in look (see tools/looks.py); --look on the command line wins
+  "outro": {"file": "brand/endscreen_9x16.png", "dur": 1.5},   # optional (v2.9.2), OFF by default: a card
+                                     #   (png/jpg, 0.25 s fade in) or a clip (mp4; "db" sets its level). See the Shorts skill, 9.2.3
+  "blur": "work/blur.json",          # optional (v2.9.2): opaque tracked blur over private parts, from tools/blur_privates.py
   "caption_y": "low",                # optional: caption block centre, px from the top of the game window, or "low" / "high"; segments may set their own (move captions off faces)
   "out": "final/my_short.mp4"
 }
@@ -64,6 +67,7 @@ import captions as C                     # noqa: E402
 import looks as LK                        # noqa: E402
 from media import probe, media_duration, prepare_transcript_words  # noqa: E402
 import sync_check, loudness_check, flash_check  # noqa: E402
+import blur_privates as BL                # noqa: E402
 
 W, H, WIN_H = 1080, 1920, 1450
 
@@ -105,7 +109,7 @@ def snap_to_frame(src, t):
     return after[0] if after else t
 
 
-def render_chunk(src, seg, win, band, fps, out, sw, game_y=0, win_h=WIN_H):
+def render_chunk(src, seg, win, band, fps, out, sw, game_y=0, win_h=WIN_H, blur=None):
     t0, t1 = float(seg["in"]), float(seg["out"])
     shift = snap_to_frame(src, t0) - 0.0005 - t0   # a hair before the frame so -ss can't skip it
     t0, t1 = t0 + shift, t1 + shift
@@ -118,7 +122,11 @@ def render_chunk(src, seg, win, band, fps, out, sw, game_y=0, win_h=WIN_H):
         crop = f"crop={pw}:{ph}:'({xe})+{(w - pw) // 2}':{y + (h - ph) // 2}"
     else:
         crop = f"crop={w}:{h}:'{xe}':{y}"
-    vf = (f"[0:v]{crop},scale={W}:{win_h}:flags=lanczos,unsharp=5:5:0.5:5:5:0,setsar=1,"
+    # v2.9.2: opaque tracked blur over private parts (blur_privates.py), burned in on the
+    # full source frame BEFORE the crop, so it follows pans, punch-ins, replays and slow-mo.
+    pre, n_blur = BL.filter_chain(blur or [], t0, t1, "0:v", "srcb")
+    head = f"{pre};[srcb]" if n_blur else "[0:v]"
+    vf = (f"{head}{crop},scale={W}:{win_h}:flags=lanczos,unsharp=5:5:0.5:5:5:0,setsar=1,"
           f"setpts=(PTS-STARTPTS)/{speed},pad={W}:{H}:0:{game_y}:black[g];[1:v]format=rgba[b];"
           f"[g][b]overlay=0:0:format=auto,fps={fps},format=yuv420p[v]")
     gdb = float(seg.get("game_db", 0.0))
@@ -374,13 +382,35 @@ def main():
         report["layout"] = {"top_strip_px": [head_y, eff_y], "game_window_px": [eff_y, eff_y + win_h],
                             "source_crop_h": h2, "source_crop_y": win["y"]}
 
+    # 0) blur (v2.9.2): "blur": "work/blur.json" (from blur_privates.py), or a list of them
+    blur_by_src = {}
+    bl_specs = cl.get("blur") or []
+    if not isinstance(bl_specs, list) or (bl_specs and isinstance(bl_specs[0], dict) and "samples" in bl_specs[0]):
+        bl_specs = [bl_specs]
+    for spec in bl_specs:
+        bsrc = src
+        if isinstance(spec, str):
+            bj = json.loads(Path(resolve(base, spec)).read_text())
+            if bj.get("source"):
+                cand = resolve(base, bj["source"])
+                bsrc = cand if os.path.exists(cand) else bsrc
+            tracks = bj.get("tracks", [])
+        else:
+            tracks = BL.load_blur(spec)
+        blur_by_src.setdefault(os.path.realpath(bsrc), []).extend(tracks)
+    n_tracks = sum(len(v) for v in blur_by_src.values())
+    if n_tracks:
+        report["blur_tracks"] = n_tracks
+        print(f"blur: {n_tracks} track(s) burned in (opaque)")
+
     # 1) chunks
     seg_starts, t = [], 0.0
     chunk_files = []
     for i, seg in enumerate(cl["segments"]):
         seg_starts.append(t)
         f = str(work / f"chunk_{i:02d}.mkv")
-        t += render_chunk(seg_src[i], seg, win, band, fps, f, probes[seg_src[i]]["v"]["width"], eff_y, win_h)
+        t += render_chunk(seg_src[i], seg, win, band, fps, f, probes[seg_src[i]]["v"]["width"], eff_y, win_h,
+                          blur=blur_by_src.get(os.path.realpath(seg_src[i])))
         chunk_files.append(f)
     total = t
     lst = work / "chunks.txt"
@@ -519,6 +549,7 @@ def main():
                             "-pix_fmt", "yuv420p", "-profile:v", "high", capv], stdin=subprocess.PIPE)
     fsz = W * H * 3
     n = 0
+    last_rgb = None
     cap_y = 1060
     while True:
         buf = dec.stdout.read(fsz)
@@ -556,7 +587,7 @@ def main():
                         prev, _, _ = page_state(pg, nvis - 1)
                         im = Image.blend(prev, im, max(0.0, age / 0.08) * 0.7 + 0.3)
                     fr.alpha_composite(im, (x, y))
-            enc.stdin.write(fr.convert("RGB").tobytes())
+            last_rgb = fr.convert("RGB"); enc.stdin.write(last_rgb.tobytes())
             n += 1
             continue
         for pg in pages:
@@ -570,8 +601,51 @@ def main():
                     for (p, m), xc in zip(row, xs):
                         C.place_word(fr, m, xc, y, tt, p["t"], pg["end"], pop=p["punch"])
                     y += 104
-        enc.stdin.write(fr.convert("RGB").tobytes())
+        last_rgb = fr.convert("RGB"); enc.stdin.write(last_rgb.tobytes())
         n += 1
+    # 3b) optional outro (v2.9.2). OFF unless the cut list has "outro". Quick path: only when the
+    # creator already ends Shorts on one. Custom path: from the outro questions (README).
+    outro = cl.get("outro")
+    outro_dur, outro_audio = 0.0, None
+    if outro:
+        if isinstance(outro, str):
+            outro = {"file": outro}
+        of = resolve(base, outro["file"])
+        if not os.path.exists(of):
+            raise SystemExit(f"ERROR: outro file not found: {of}")
+        is_img = Path(of).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")
+        if is_img:
+            od = float(outro.get("dur", 1.5))
+            card = Image.open(of).convert("RGB")
+            sc = max(W / card.width, H / card.height)
+            card = card.resize((max(W, round(card.width * sc)), max(H, round(card.height * sc))), Image.Resampling.LANCZOS)
+            card = card.crop(((card.width - W) // 2, (card.height - H) // 2, (card.width - W) // 2 + W, (card.height - H) // 2 + H))
+            nfo = max(1, int(round(od * fps)))
+            fade = max(1, min(nfo, int(round(0.25 * fps))))
+            for k in range(nfo):
+                im = Image.blend(last_rgb, card, (k + 1) / fade) if (k < fade and last_rgb is not None) else card
+                enc.stdin.write(im.tobytes())
+        else:
+            opr = probe(of)
+            od = min(float(outro.get("dur", opr["duration"])), opr["duration"])
+            nfo = max(1, int(round(od * fps)))
+            raw = subprocess.Popen(["ffmpeg", "-v", "error", "-i", of, "-t", f"{od:.3f}", "-vf",
+                                    f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps}",
+                                    "-frames:v", str(nfo), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+            got, b, lastb = 0, b"", last_rgb.tobytes() if last_rgb is not None else bytes(fsz)
+            while got < nfo:
+                b = raw.stdout.read(fsz)
+                if len(b) < fsz:
+                    break
+                enc.stdin.write(b); got += 1; lastb = b
+            raw.wait()
+            for _ in range(nfo - got):      # pad a short clip with its last frame
+                enc.stdin.write(lastb)
+            if opr["a"]:
+                outro_audio = (of, float(outro.get("db", 0.0)))
+        outro_dur = nfo / fps
+        report["outro"] = {"file": of, "dur_s": round(outro_dur, 3), "kind": "card" if is_img else "clip"}
+    total_av = total + outro_dur
     enc.stdin.close(); enc.wait(); dec.wait()
 
     # 4) audio: sound effects + opening duck, then loudness fix with the transient guard
@@ -583,6 +657,8 @@ def main():
     if duck_end > 0.3:
         game += (f",volume='if(lt(t,{duck_end - 0.2:.3f}),0.55,if(lt(t,{duck_end:.3f}),"
                  f"0.55+0.45*(t-{duck_end - 0.2:.3f})/0.2,1))':eval=frame")
+    if outro_dur:
+        game += ",apad"
     flt.append(game + "[g]")
     mix = ["[g]"]
     for k, s in enumerate(cl.get("sounds", [])):
@@ -590,10 +666,17 @@ def main():
         ms = int(float(s["at"]) * 1000)
         flt.append(f"[{k + 2}:a]aresample=48000,aformat=channel_layouts=stereo,volume={float(s.get('db', -10))}dB,adelay={ms}|{ms}[s{k}]")
         mix.append(f"[s{k}]")
+    if outro_audio:
+        k = len(cl.get("sounds", []))
+        inputs += ["-i", outro_audio[0]]
+        ms = int(total * 1000)
+        flt.append(f"[{k + 2}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{outro_dur:.3f},"
+                   f"volume={outro_audio[1]}dB,adelay={ms}|{ms}[so]")
+        mix.append("[so]")
     flt.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=first[a]")
     premix = str(work / "premix.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(flt), "-map", "0:v", "-map", "[a]",
-                    "-c:v", "copy", "-c:a", "pcm_s16le", "-t", f"{total:.3f}", str(work / "premix.mov")], check=True)
+                    "-c:v", "copy", "-c:a", "pcm_s16le", "-t", f"{total_av:.3f}", str(work / "premix.mov")], check=True)
     words_out = [{"start": w["t"], "end": w["end"]} for w in out_words]
     (work / "words_out.json").write_text(json.dumps(words_out))
     lrep = loudness_check.fix(str(work / "premix.mov"), str(out), float(cl.get("loudness_target", -16)), words=words_out)
@@ -610,7 +693,7 @@ def main():
     report["checks"]["sync_content_final"] = sync_final or "skipped (needs a fixed-x normal-speed segment >= 4 s)"
     flash_rep = flash_check.measure(str(out))
     report["checks"]["flash"] = flash_rep
-    report["duration_s"] = round(total, 3)
+    report["duration_s"] = round(total_av, 3)
     report["captions"] = [{"t": round(w["t"], 2), "w": w["w"]} for w in out_words]
     if cap_boxes:
         report["caption_boxes"] = cap_boxes   # check these against faces / the payoff on the frames listed
@@ -654,7 +737,7 @@ def main():
         status = "CHECK WARNED"
     else:
         status = "CHECK FAILED"
-    print(status + f": {out} ({total:.1f} s). Report: {out}.report.json")
+    print(status + f": {out} ({total_av:.1f} s{', outro included' if outro_dur else ''}). Report: {out}.report.json")
     sys.exit(0 if ok else 1)
 
 

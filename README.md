@@ -30,6 +30,20 @@ everything before anything is posted.
 
 **Full page with previews and FAQ:** https://pbecreativeventures.com/gta6-pack/
 
+## What's new in v2.9.2
+
+Fixes from a real test run. The footage pull now grabs only the small pieces around a moment and keeps going if one stalls, instead of crashing or downloading the whole stream. A new blur tool covers in-game nudity with an opaque blur over private parts only, and follows them as they move. The cover tool uses your avatar and corner badge on its own, and fills the screen under a two-line hook. Agents also get clearer tips (check the transcript on key lines, cut lines about things that never show on screen, end on the punchline), a plain "still needs a human touch" list to hand you, and a simple outro rule.
+
+## Proof: one real first run
+
+An agent that had never used the pack followed the Quick path on Slim's own stream and made one 38-second Short in about an hour. Every automatic check passed (sync, loudness, flashes, first frame). A human still fixed two transcript lines, dropped a line about a dolphin that never shows on screen, tightened the ending and set the cover crop. It's a passable first pass, not the best moment in the stream. Full notes: [examples/PROOF-RUN.md](examples/PROOF-RUN.md).
+
+<p align="center">
+  <img src="assets/demo/proof-shark-cover-540x960.jpg" width="270" height="480" alt="The phone-style cover from the proof run: a swimmer and a hammerhead shark inside a hand-held phone, with the hook WHERE ARE THE SHARKS?">
+  <br>
+  The cover from that run, on Slim's own channel.
+</p>
+
 ## What's new in v2.9.1
 
 Desktop YouTube Studio can set a custom Shorts cover (upload the image under Thumbnail; if that option isn't shown, pick a mid-action frame). The zip now includes AGENTS.md, a pack-made sample frame, and the example cover below.

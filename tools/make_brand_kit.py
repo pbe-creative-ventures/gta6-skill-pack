@@ -284,12 +284,20 @@ def intro(logo, name, P, A, D, L, W, H, out, secs=2.0, fps=30):
     p.stdin.close(); p.wait()
 
 
+def show_handle(h, platform=None):
+    """Handle as shown on screen: Twitch names without "@" (as Twitch shows them), others with one "@"."""
+    h = str(h or "").strip()
+    if not h:
+        return h
+    if (platform or "").lower() == "twitch":
+        return h.lstrip("@")
+    return h if h.startswith("@") else "@" + h
+
+
 def tag(platform, handle, out, accent_hex):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import captions
-    h = (handle or "").strip()
-    if h and not h.startswith("@"):
-        h = "@" + h
+    h = show_handle(handle, platform)
     t = captions.make_option3_tag(platform=platform.upper(), handle=h, accent_hex=accent_hex)
     t.save(out)
     return t
@@ -376,9 +384,7 @@ def main():
     handles = {}
     for h in a.handle:
         plat, hd = h.split("=", 1)
-        hd = hd.strip()
-        if hd and not hd.startswith("@"):
-            hd = "@" + hd
+        hd = show_handle(hd, plat)   # v2.9.2: Twitch names are kept without "@"
         handles[plat.lower()] = hd
         tag(plat, hd, str(out / f"tag_{plat.lower()}.png"), a.accent); built.append(f"tag_{plat.lower()}.png")
     # caption accent gradient from the accent colour (top lighter, bottom deeper)

@@ -10,8 +10,8 @@ A note for the agent: open with this choice, in your own words if you like. It a
 
 > Hi! Before I start on your stream, there are two ways we can do this, for finding the clips and for editing them:
 >
-> 1. **Custom path.** I ask you a few quick questions first: a couple of moments you'd clip, one you'd never post, and your branding and voice. It takes about 15 minutes of your time and a bit more usage, and the Shorts come out more like you.
-> 2. **Quick path.** We skip the questions. I use the pack's built-in picks and looks, made yours with your own name, logo and the graphics you already use.
+> 1. **Custom path.** I ask you a few quick questions first: a couple of moments you'd clip, one you'd never post, your branding and voice, and whether you want an outro at the end of your Shorts. It takes about 15 minutes of your time and a bit more usage, and the Shorts come out more like you.
+> 2. **Quick path.** We skip the questions. I use the pack's built-in picks and looks, made yours with your own name, logo and the graphics you already use. No outro, unless you already end your Shorts on one.
 >
 > Your branding goes on either way. Neither path is perfect on the first try: I'll show you the first pass and we can walk it down together. If we start quick, you can say "let's do the questions now" anytime and I'll switch.
 >
@@ -22,6 +22,13 @@ Guardrails for the agent:
 2. Be honest about time. The custom path takes about 15 minutes and a bit more usage; say so.
 3. Don't oversell it. Either way, the first pass still gets a human walk-down.
 4. Your human can switch to the custom path anytime ("let's do the questions now"). Then do Step 2b (Taste) and walk down the branding and VOICE.md with them.
+5. Keep the two paths clear in your own head: **Quick** = no questions, start now. **Custom** = the questions first (moments, branding and voice, outro). No answer means Quick.
+
+**Outro rule (both paths).** Quick path: use an outro only if you and your human already end Shorts on one (their own end card or outro clip); keep using that same one. Otherwise the outro is off. Custom path: ask these outro questions, in plain words, as part of the questions:
+1. "Do you want a short outro at the end of your Shorts? Most Shorts do better without one, because people swipe when they see an ending."
+2. If yes: "Which one? Your own end card or clip, or the end card I built in your brand kit?" (`brand/endscreen_9x16.png`).
+3. "How long? I'd keep it to about 1 to 2 seconds."
+Save the answer in VOICE.md so you don't ask again. The cut-list line is in the Shorts skill, section 9.2.4.
 
 Branding (Step 1) happens on both paths. The custom path adds Step 2b (Taste) and a fuller branding and voice talk; the quick path uses the Step 2 fallback.
 
@@ -113,15 +120,16 @@ If you and your human already use premium tools for editing, sound, or music, an
 ### Step 4. Make the cuts
 
 1. Scan the stream once (the whole audio): loudness spikes and a word-level transcript (Shorts skill, section 3). Those signals find candidates; story decides. Watch each one, score it for story value, and choose a single moment or a mini-arc (2 to 4 short beats on one thread). List your top 5 picks with a one-line reason each, and offer them to your human for a quick yes or no if they're around. Pick Shorts by quality, not by a quota, and find one story spine for the long-form.
-2. Pull each window with `tools/pull_window.py`. It checks the clip is complete and in sync, shows progress while it works, doesn't repeat a retry that failed the same way, and falls back to a full download (`yt-dlp -N 8`). Never cut from a pull that didn't PASS. Time guide on a modest machine: a 140 s window from a local file takes about 1 to 3 minutes (about 30 s on a fast 8-core box), and a full-VOD fallback can take 10 to 60 minutes for a 2-hour stream. Listen for radio before you render: play each pulled window once, and if in-game radio or other music sits under the moment, pick a different window, mute it, or cut around it. If a planned ending window can't be pulled (the tool refuses a broken file, and the full-VOD fallback is too slow or also fails): don't use a partial file. Cut the story to the last complete, pulled moment, say so in the packaging notes, and try a shorter window around the payoff if you still need that ending.
+2. Pull each window with `tools/pull_window.py`. It downloads only the small stream pieces around the window (with timeouts and retries on each piece), checks the clip is complete and in sync, shows progress while it works, and moves to the next method if one stalls or fails: the direct stream pull, then a yt-dlp section download. It does not download the whole VOD unless you add `--allow-full-download` (about 2.4 GB for a 2-hour stream). Never cut from a pull that didn't PASS. Time guide on a modest machine: a 140 s window from a local file takes about 1 to 3 minutes (about 30 s on a fast 8-core box); the pieces method takes about 1 to 5 minutes on a slow link. Listen for radio before you render: play each pulled window once, and if in-game radio or other music sits under the moment, pick a different window, mute it, or cut around it. If a planned ending window can't be pulled (the tool refuses a broken file, and every method fails): don't use a partial file. Cut the story to the last complete, pulled moment, say so in the packaging notes, and try a shorter window around the payoff if you still need that ending.
 3. Write a cut list per Short (`templates/cutlist_example.json`; for a mini-arc, `templates/cutlist_miniarc_example.json`) and run `python3 tools/render_short.py cutlist.json` (add `--look NAME` for a look). Before you render, check the ending: "Does the last beat close the thread, or loop?" It renders in small chunks, adds the brand band, puts the handle tag and any thread label in a strip above the gameplay, captions (hook visible on frame one; mild swearing is masked unless you turn that off), pack sounds and safe loudness, and checks sync, the first frame, loudness and flashes. A skipped content-sync is a WARN, not a PASS. Only a PASS report is ready to show. If your transcript is in VOD seconds, set `"pull_start"` to the VOD start of this pull (or you'll get a clear error instead of a Short with no captions).
 4. Cut the long-form with `python3 tools/render_longform.py cutlist.json` (`templates/cutlist_longform_example.json`, and the 16:9 recipes in the long-form skill, section 11, if you ever need to do a step by hand). It uses the same frame-snap, sync, loudness and flash checks as the Shorts tool.
 5. Come back with the Shorts, the long-form, and a packaging set: title options, description, keywords and hashtags, chapters, a phone-style cover for each Short (see below), a pinned-comment draft, and how each Short links to the long-form and the creator's other content.
 6. Nothing gets posted, sent or shared until your human approves the files and the text, including each cover. The human walk-down (your human, with you) is part of the craft: show the cuts, take their notes, make new versions, keep the old ones.
+7. With every first pass, write a short "still needs a human touch" list and hand it to your human: anything you couldn't check yourself (for example, listening on a phone), words you fixed by hand, a blur or crop that needs their eye. A walk-down after the first pass is normal. It doesn't mean the pass failed.
 
 ### Phone-style covers (default for every Short and Reel)
 
-Always build the in-game phone cover unless the creator already has their own cover style. Use `python3 tools/make_phone_cover.py --still FRAME.jpg --hook "3 to 5 words" --highlight WORD --brand brand/ --out work/cover`. Pick a mid-action readable frame, keep the hook clean (no swearing), and show the 1080x1920 and 540x960 files with the cut. Instagram: Cover photo > Select from computer (desktop works). YouTube Shorts: desktop YouTube Studio can set a custom Shorts cover. After the Short is uploaded, open it in Studio, go to Thumbnail, and upload the 1080x1920 cover. If that option isn't shown, pick the closest mid-action frame and keep frame one looking like the cover. Details are in the Shorts skill, section 10.
+Always build the in-game phone cover unless the creator already has their own cover style. Use `python3 tools/make_phone_cover.py --still FRAME.jpg --hook "3 to 5 words" --highlight WORD --brand brand/ --out work/cover`. It uses the avatar from `brand/logo_circle.png` for the post and the corner badge, and prints which files it used; add a peek frame from another beat with `--peek-video FILE --peek-time S`. Pick a mid-action readable frame, keep the hook clean (no swearing), and show the 1080x1920 and 540x960 files with the cut. Instagram: Cover photo > Select from computer (desktop works). YouTube Shorts: desktop YouTube Studio can set a custom Shorts cover. After the Short is uploaded, open it in Studio, go to Thumbnail, and upload the 1080x1920 cover. If that option isn't shown, pick the closest mid-action frame and keep frame one looking like the cover. Details are in the Shorts skill, section 10.
 
 ## What's in this pack
 
@@ -140,6 +148,8 @@ examples/
   sample-frame.jpg         A pack-made still for trying the phone-cover tool
   cover-northpeak-1080x1920.jpg  Example finished cover (demo channel)
   cover-northpeak-540x960.jpg
+  PROOF-RUN.md             Honest notes from a real first run (one Short)
+  proof-run-cover-sharks-540x960.jpg  The cover from that run
 templates/
   BRAND-KIT.md             Step 1 checklist
   VOICE.md                 Step 2 creator voice sheet
@@ -149,7 +159,8 @@ templates/
   cutlist_longform_example.json  A 16:9 long-form cut list
 tools/
   LICENSE                  MIT License for the tools
-  pull_window.py           Self-checking clip pull (retry + full-download fallback, yt-dlp -N 8)
+  pull_window.py           Self-checking clip pull (only the pieces around the window; stream and section fallbacks; full download only if asked)
+  blur_privates.py         Opaque tracked blur over in-game nudity (private parts only) + a check sheet; render_short.py applies it
   render_short.py          Cut list -> finished, checked Short
   render_longform.py       Cut list -> finished, checked 16:9 long-form
   sync_check.py            Audio/picture sync check
@@ -175,7 +186,7 @@ sounds/                    8 free sounds (WAV + MP3), README and LICENSE
 
 - Only your footage, or footage you have written permission to cut.
 - No leaks, story spoilers, isolated cutscenes, or promotion of cheats, exploits or mods.
-- Blur or cover in-game nudity. Mute or replace copyrighted music, including in-game radio.
+- Blur or cover in-game nudity: an opaque blur over breasts, genitals and buttocks that follows them (`tools/blur_privates.py`, Shorts skill 5.10). Mute or replace copyrighted music, including in-game radio.
 - PBE is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
 
 ## Fonts and sounds

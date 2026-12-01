@@ -415,20 +415,28 @@ def resolve_color_set(data, args):
     return c
 
 
-def first_handle(handles, explicit):
+def show_handle(h, platform=None):
+    """How a handle is written on screen. Twitch names are shown without "@" (that is how
+    Twitch shows them); every other platform gets one "@"."""
+    h = str(h or "").strip()
+    if not h:
+        return h
+    if (platform or "").lower() == "twitch":
+        return h.lstrip("@")
+    return h if h.startswith("@") else "@" + h
+
+
+def first_handle(handles, explicit, platform=None):
     if explicit:
-        h = explicit.strip()
-        return h if h.startswith("@") else "@" + h
+        return show_handle(explicit, platform)
     if not handles:
         return None
     for key in ("instagram", "tiktok", "youtube", "twitch"):
         if handles.get(key):
-            h = str(handles[key]).strip()
-            return h if h.startswith("@") else "@" + h
-    for v in handles.values():
+            return show_handle(handles[key], key)
+    for k, v in handles.items():
         if v:
-            h = str(v).strip()
-            return h if h.startswith("@") else "@" + h
+            return show_handle(v, k)
     return None
 
 
@@ -457,11 +465,23 @@ def find_avatar(args, data, brand_dir, preset_path):
     for c in candidates:
         if not c:
             continue
-        p = Path(c)
-        if not p.is_absolute() and brand_dir:
-            p = brand_dir / p
-        if p.is_file():
+        p = _find_file(c, brand_dir)
+        if p:
             return p
+    return None
+
+
+def _find_file(c, brand_dir):
+    """A brand file as given, or inside brand_dir. (v2.9.1 joined brand_dir twice for a
+    relative --brand like "brand", so brand/logo_circle.png was never found and the
+    cover fell back to initials with no corner badge.)"""
+    p = Path(c)
+    if p.is_file():
+        return p
+    if not p.is_absolute() and brand_dir:
+        q = Path(brand_dir) / p
+        if q.is_file():
+            return q
     return None
 
 
@@ -483,10 +503,8 @@ def find_badge(args, data, brand_dir, preset_path):
         b = data["badge"]
         paths.insert(0, (preset_path.parent / b) if not Path(b).is_absolute() else Path(b))
     for c in paths:
-        p = Path(c)
-        if not p.is_absolute() and brand_dir:
-            p = brand_dir / p
-        if p.is_file():
+        p = _find_file(c, brand_dir)
+        if p:
             return p
     return None
 
@@ -653,20 +671,21 @@ def screen_content(SWp, SHp, photo, photo_crop, peek, peek_crop, peek_lift,
         cp = peek.convert("RGB")
         if peek_lift:
             cp = lift_shadows(cp)
-        # Same full-photo aspect as the main post, never stretched; show the top strip.
+        # v2.9.2: the peek always FILLS the space down to the nav bar (no empty band under a
+        # 2-line hook). Crop the source to exactly that shape (never stretched), keeping the
+        # centre and top of the chosen peek crop.
         x0, y0, x1, y1 = peek_crop
+        want = SWp / peek_h                      # width / height of the space to fill
         cw2 = x1 - x0
-        ch2 = round(cw2 * photo_h / SWp)
-        box = (x0, y0, x0 + cw2, y0 + ch2)
-        # if the computed height runs off the image, parse_crop already clipped; still guard
-        if box[3] > cp.height:
-            box = (x0, y0, x0 + cw2, cp.height)
-        full = crop_to(cp, box, (SWp, max(1, int(round(ch2 * SWp / cw2)) if False else photo_h)))
-        # crop_to already resized the full photo aspect to (SWp, photo_h)
-        scr.paste(full.crop((0, 0, SWp, peek_h)), (0, ny))
-    else:
-        # no peek: leave the screen colour (blank post area)
-        pass
+        ch2 = cw2 / want
+        if ch2 > cp.height:                      # too tall for the image: narrow it instead
+            ch2 = cp.height
+            cw2 = ch2 * want
+        cx = (x0 + x1) / 2
+        bx0 = int(round(min(max(0, cx - cw2 / 2), cp.width - cw2)))
+        by0 = int(round(min(max(0, y0), cp.height - ch2)))
+        box = (bx0, by0, bx0 + int(round(cw2)), by0 + int(round(ch2)))
+        scr.paste(crop_to(cp, box, (SWp, peek_h)), (0, ny))
     d.rectangle((0, SHp - nav_h, SWp, SHp), fill=screen)
     d.line([(0, SHp - nav_h), (SWp, SHp - nav_h)], fill=(220, 220, 224), width=max(1, int(1.5 * u)))
     ncy = SHp - nav_h / 2 - 8 * u
@@ -712,6 +731,9 @@ def draw_chip(base, avatar, short_name, colors, chip_font):
 
 def draw_badge(base, badge_path, quad):
     b = Image.open(badge_path).convert("RGBA").resize((214 * SCALE, 214 * SCALE), Image.Resampling.LANCZOS)
+    if b.getchannel("A").getextrema()[0] == 255:
+        # v2.9.2: a square logo with no transparency is cut to a circle, like the avatar
+        b = circle_crop(b, 214 * SCALE)
     tr = quad[1]
     xy = (min(int(tr[0] - 90 * SCALE), W - 254 * SCALE), int(tr[1] - 236 * SCALE))
     base.alpha_composite(b, xy)
@@ -826,6 +848,8 @@ def build_arg_parser():
     peek.add_argument("--peek", "--peek-still", dest="peek_still", help="Peek frame already saved as an image")
     peek.add_argument("--peek-crop", default="auto")
     peek.add_argument("--peek-lift", action="store_true", help="Lift shadows on a dark peek frame")
+    peek.add_argument("--no-peek", action="store_true",
+                      help="Leave the area under the hook blank (default: fill it with the lower part of the main frame)")
     hook = ap.add_argument_group("hook")
     hook.add_argument("--hook", help="3-5 word hook. Use ' / ' between lines, or pass --hook-line.")
     hook.add_argument("--hook-line", action="append", default=[], help="One hook line (repeat)")
@@ -835,6 +859,7 @@ def build_arg_parser():
     brand.add_argument("--preset", help="Name of a json file in tools/presets/")
     brand.add_argument("--preset-file", help="Path to a preset json")
     brand.add_argument("--handle", help="@handle as it should appear on the post")
+    brand.add_argument("--handle-platform", help="platform of --handle (twitch = shown without @)")
     brand.add_argument("--name", help="Channel name (used for the top chip if --short-name is omitted)")
     brand.add_argument("--short-name", help="Short name on the top chip, usually 8-12 letters")
     brand.add_argument("--avatar", help="Square profile picture or logo")
@@ -863,10 +888,15 @@ def main(argv=None):
         print("NOTE:", warn, file=sys.stderr)
 
     preset, preset_path = resolve_preset(args.preset, args.preset_file)
+    if not args.brand and not preset and Path("brand/kit.json").is_file():
+        # v2.9.2: a brand kit in ./brand is used even when --brand is left out, so the
+        # avatar and corner badge are never silently replaced by initials.
+        args.brand = "brand"
+        print("NOTE: using the brand kit in ./brand (pass --brand to pick another).", file=sys.stderr)
     data, brand_dir = load_brand(args.brand, preset, preset_path)
     colors = resolve_color_set(data, args)
 
-    handle = first_handle(data.get("handles") or {}, args.handle)
+    handle = first_handle(data.get("handles") or {}, args.handle, args.handle_platform)
     if not handle:
         sys.exit("make_phone_cover: pass --handle or a brand kit / preset with a handle")
     short_name = args.short_name or args.name or data.get("short_name") or data.get("name")
@@ -879,8 +909,11 @@ def main(argv=None):
         avatar = Image.open(avatar_path).convert("RGB")
     else:
         avatar = initials_avatar(short_name, colors)
-        print("NOTE: no avatar given; used an initials badge. Pass --avatar or brand/logo_circle.png.", file=sys.stderr)
+        print("NOTE: no avatar found; used an initials badge. Pass --avatar, or --brand with a "
+              "brand/ folder that has logo_circle.png (make_brand_kit.py --logo makes it).", file=sys.stderr)
     badge = find_badge(args, data, brand_dir, preset_path)
+    if not badge and not args.no_badge:
+        print("NOTE: no corner badge found (brand/logo_circle.png or --badge); the corner is left empty.", file=sys.stderr)
 
     tmp = tempfile.TemporaryDirectory(prefix="phone_cover_")
     tmp_dir = Path(tmp.name)
@@ -914,6 +947,14 @@ def main(argv=None):
     if peek_src:
         peek = Image.open(peek_src).convert("RGB")
         peek_crop = parse_crop(args.peek_crop, peek, photo_aspect)
+    elif not args.no_peek:
+        # v2.9.2: no peek given. Fill the rest of the screen with the lower part of the main
+        # frame (like the next post in a feed) instead of leaving a blank band.
+        peek = photo
+        pw, ph_ = photo.size
+        peek_crop = (0, int(ph_ * 0.35), pw, ph_)
+        print("NOTE: no --peek given; the bottom of the screen shows the lower part of the main frame. "
+              "A different beat (--peek-video/--peek-time) usually looks better.", file=sys.stderr)
 
     phone_path = Path(args.phone) if args.phone else (ASSETS / "phone_handset.png")
     if not phone_path.is_file():
@@ -938,6 +979,7 @@ def main(argv=None):
     print("wrote", paths[2])
     print("hook lines:", " / ".join(lines))
     print("handle:", handle, "chip:", (short_name or "").upper())
+    print("avatar:", avatar_path or "initials badge (no avatar found)", "| badge:", badge or "none")
     print("crop:", photo_crop, "peek crop:", peek_crop)
     print("fonts:", fonts[3])
 

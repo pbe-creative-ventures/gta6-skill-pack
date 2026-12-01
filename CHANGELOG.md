@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.9.2 (Dec 1, 2026) — fixes from a real test run
+
+A new agent ran the pack on a real stream and made one Short (notes in `examples/PROOF-RUN.md`). These are the fixes from that run.
+
+1. **Footage pull (`tools/pull_window.py`).** It now downloads only the small stream pieces (about 10 s each) around the window, several at once, each with its own timeout and retries, then cuts locally. If that fails, it tries the direct stream pull, then a yt-dlp section download. A stalled or half-written file ("moov atom not found") is a failed try, not a crash. The whole VOD (about 2.4 GB for 2 hours) is downloaded only with `--allow-full-download`. In testing, a 30 s window from a real Twitch VOD took 11 s, frame-exact.
+2. **Nudity blur (`tools/blur_privates.py`, new).** An opaque blur over breasts, genitals and buttocks only, which follows them as they move; the rest of the body stays visible. Mark a box at a few moments, run the tool, check the sheet it makes, then add `"blur": "work/blur.json"` to the cut list. `render_short.py` burns it in before the crop, so it follows pans, punch-ins, replays and slow-mo. Optional `--auto` suggestions with NudeNet. `--selftest` proves it on a moving test pattern.
+3. **Phone cover (`tools/make_phone_cover.py`).** Uses the avatar from `brand/logo_circle.png` for the post and the corner badge (and finds `./brand` on its own), and prints which files it used. The bottom photo now fills the screen under a 2-line hook (no empty band). With no peek, it uses the lower part of the main frame. A square logo with no transparency is cut to a circle for the corner badge. Also fixed: with a relative `--brand brand`, v2.9.1 looked for `brand/brand/logo_circle.png`, missed it, and fell back to initials with no badge.
+4. **Twitch names without "@".** `make_brand_kit.py`, the handle tag, the looks and the cover now show Twitch names the way Twitch does. Other platforms keep the "@".
+5. **Agent tips from the run (Shorts skill).** Check the auto transcript on the key lines; cut lines about things that never show on screen; end on the punchline, with the sound under the line. A full-stream transcript is slow on a CPU, so transcribe candidate stretches.
+6. **Human touch-up list.** With every first pass, the agent hands its human a short list of what still needs a human touch. A walk-down after the first pass is part of the craft.
+7. **Outro rule.** Quick path: an outro only if the creator already ends Shorts on one; otherwise it's off. Custom path: three outro questions (want one, which one, how long). New cut-list option `"outro"` (a card or a clip). The Quick and Custom opening now says this plainly; no answer still means Quick.
+
 ## v2.9.1 (Nov 30, 2026)
 
 1. **YouTube Shorts cover:** desktop YouTube Studio can set a custom Shorts cover. After the Short is uploaded, open it in Studio, go to Thumbnail, and upload the 1080x1920 cover. If that option isn't shown, pick the closest mid-action frame and keep frame one looking like the cover.

@@ -23,5 +23,6 @@ Studied: (list the videos / Shorts / streams you watched, with dates)
    3.
 10. Keywords people would search to find them (game, modes, series names, their name):
 11. Their other content to link to (series, playlists, best long-forms):
+12. Outro on Shorts: none (default) / their own end card or clip: ___ / the brand-kit end card (brand/endscreen_9x16.png). Length: ___ s (about 1 to 2). Quick path: only if they already use one. Custom path: from the outro questions.
 
 Confirmed by the creator on: ___  (or the 3 questions they answered, if the channel is new)

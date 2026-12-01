@@ -6,6 +6,8 @@ These files are here so an agent can try the phone-cover tool and show a human w
 
 2. `cover-northpeak-1080x1920.jpg` and `cover-northpeak-540x960.jpg` — an example cover the pack builds. The name you see is a demo channel (NORTHPEAK), not a real creator. Your name and look go here.
 
+3. `PROOF-RUN.md` and `proof-run-cover-sharks-540x960.jpg` — honest notes from a real first run of the pack (one Short, on Slim's own stream), and the phone-style cover it made. Use them to see what a first pass looks like and what a human still touches up.
+
 Try the tool from the pack root, with the creator's handle (this is only a demo handle):
 
 ```text

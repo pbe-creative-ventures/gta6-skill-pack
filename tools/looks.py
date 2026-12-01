@@ -145,7 +145,9 @@ class Brand:
         self.name = (name or "My Channel").strip()
         self.tagline = (tagline or "").strip()
         self.handle = (handle or "").strip()
-        if self.handle and not self.handle.startswith("@"):
+        if self.handle.startswith("twitch:"):          # v2.9.2: Twitch names are shown without "@"
+            self.handle = self.handle[7:].lstrip("@")
+        elif self.handle and not self.handle.startswith("@"):
             self.handle = "@" + self.handle
         self.logo = logo
         self.short = (short_name or "").strip()
@@ -165,7 +167,10 @@ def brand_from_kit(brand_dir) -> Brand:
     bd = Path(brand_dir)
     kit = json.loads((bd / "kit.json").read_text()) if (bd / "kit.json").exists() else {}
     hs = kit.get("handles", {}) or {}
-    handle = next((hs[k] for k in ("youtube", "tiktok", "instagram", "twitch") if hs.get(k)), None) or next(iter(hs.values()), "")
+    key = next((k for k in ("youtube", "tiktok", "instagram", "twitch") if hs.get(k)), None) or next(iter(hs), None)
+    handle = hs.get(key, "") if key else ""
+    if key == "twitch" and handle:
+        handle = "twitch:" + str(handle)
     logo = None
     if kit.get("logo_provided", True) and (bd / "logo_circle.png").exists():
         logo = Image.open(bd / "logo_circle.png").convert("RGBA")

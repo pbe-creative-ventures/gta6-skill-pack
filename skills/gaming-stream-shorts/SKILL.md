@@ -9,7 +9,7 @@ description: >-
 ---
 # Gaming Stream to Shorts
 
-Pack v2.9.1 (Nov 30, 2026). First, send your human the two-path choice in README, "First message to your human" (custom or quick path; not a gate: no answer means the quick path). Before your first cut, do README steps 1 and 2 once: set up the creator's branding (brand/ folder) and write their VOICE.md. The Taste setup (README Step 2b, TASTE.md) is optional; nothing below breaks if it's skipped. If your human has no direction yet, use the fallback in README step 2 and VOICE.md. If your human can't answer right now, proceed with that fallback, log the branding and voice gates as skipped, and show your human the results before anything is posted. Every choice below follows VOICE.md. The heavy lifting is done by the scripts in tools/: pull_window.py, render_short.py, render_longform.py, sync_check.py, loudness_check.py, flash_check.py, make_phone_cover.py. Use them; do not rewrite them.
+Pack v2.9.2 (Dec 1, 2026). First, send your human the two-path choice in README, "First message to your human" (custom or quick path; not a gate: no answer means the quick path). Before your first cut, do README steps 1 and 2 once: set up the creator's branding (brand/ folder) and write their VOICE.md. The Taste setup (README Step 2b, TASTE.md) is optional; nothing below breaks if it's skipped. If your human has no direction yet, use the fallback in README step 2 and VOICE.md. If your human can't answer right now, proceed with that fallback, log the branding and voice gates as skipped, and show your human the results before anything is posted. Every choice below follows VOICE.md. The heavy lifting is done by the scripts in tools/: pull_window.py, render_short.py, render_longform.py, sync_check.py, loudness_check.py, flash_check.py, make_phone_cover.py, blur_privates.py. Use them; do not rewrite them.
 
 If you and your human already use premium tools for editing, sound, or music, and you're allowed to use them for this project, use them to make the output better. The pack's free tools are a starting point, not a ceiling. Always check the license allows it, and keep the pack's quality checks (loudness, flashes, caption sync) in place.
 
@@ -34,9 +34,9 @@ Caption style (section 6) is the PBE word-by-word metallic style, updated Nov 25
 
 ## 2. Pull the footage and check sync (do this before any cutting)
 
-1. Scan first, then pull. To find moments you need the WHOLE stream's audio: download the audio-only track once (`yt-dlp -N 8 -f Audio_Only`, or bestaudio) and run the loudness and transcript scans on it (recipes R2, R3). Pull video windows only after you know where to cut.
-2. Pull each video window with the self-checking tool (recipe R1): `python3 tools/pull_window.py VOD_URL --start S --dur D --out work/raw.mp4`. Take 60 to 120 s either side of the moment. If a planned ending window can't be pulled (the tool refuses a broken file, and the full-VOD fallback is too slow or also fails): don't use a partial file. Cut the story to the last complete, pulled moment, say so in the packaging notes, and try a shorter window around the payoff if you still need that ending.
-3. Why: over a flaky connection, a plain ffmpeg pull can lose 6 to 10 s of footage and still exit "success" (seen twice in a row on Nov 27, 2026: holes of 9.7 s and 8.0 s). The tool checks frame count against the nominal frame rate, audio length, timestamp holes and stream sync, retries with a fresh URL, and falls back to a full VOD download. It never reports success on a broken file. If it fails, do not cut from a partial file.
+1. Scan first, then pull. To find moments you need the WHOLE stream's audio: download the audio-only track once (`yt-dlp -N 8 -f Audio_Only`, or bestaudio) and run the loudness and transcript scans on it (recipes R2, R3). Pull video windows only after you know where to cut. A full-stream transcript is slow on a CPU (in testing, about 70 minutes for a 1 h 38 min stream with `small.en`). To save time, run the loudness scan first, then transcribe only the candidate stretches, or use the faster `base.en` model for the scan and re-check the key lines with a bigger model (section 6.1).
+2. Pull each video window with the self-checking tool (recipe R1): `python3 tools/pull_window.py VOD_URL --start S --dur D --out work/raw.mp4`. Take 60 to 120 s either side of the moment. Since v2.9.2 it downloads only the small stream pieces (about 10 s each) around the window, several at once, each with its own timeout and retries, then cuts locally; if that fails it tries the direct stream pull, then a yt-dlp section download. It never downloads the whole VOD unless you add `--allow-full-download` (a 2-hour stream is about 2.4 GB). In the Nov 30 test on a flaky link, the old stream pull took about 30 minutes and then crashed; the pieces method pulled a 30 s window from the same Twitch VOD in 11 s. If a planned ending window can't be pulled (the tool refuses a broken file, and every method fails): don't use a partial file. Cut the story to the last complete, pulled moment, say so in the packaging notes, and try a shorter window around the payoff if you still need that ending.
+3. Why: over a flaky connection, a plain ffmpeg pull can lose 6 to 10 s of footage and still exit "success" (seen twice in a row on Nov 27, 2026: holes of 9.7 s and 8.0 s). The tool checks frame count against the nominal frame rate, audio length, timestamp holes and stream sync, and moves to the next method when one fails. A half-written file ("moov atom not found") counts as a failed try; it does not crash the tool. It never reports success on a broken file. If it fails, do not cut from a partial file.
 4. Sync warning: never pull an HLS window with an input seek plus stream copy (ffmpeg -ss with -c copy) and never trust a section download blindly. Video can start on a later keyframe than audio and both reset to zero, which puts the sound seconds out of sync (seen in practice: 3.5 s).
 5. Listen for radio before you render. In-game radio or licensed music under the payoff can get the Short claimed or blocked (section 8.3). Listen to every pulled window once; if music is under the moment, pick a different window, mute it, or cut around it.
 6. render_short.py measures sync again on the finished cut (sync_check.py, recipe R11) against the pull; the report must say PASS. A skipped content-sync (no fixed-x normal-speed segment of at least 4 s) is a WARN, not a PASS. If your transcript is in VOD seconds, set `"pull_start"` on the cut list to the VOD start of this pull.
@@ -51,7 +51,7 @@ A note for the agent reading this: loud is not the same as good. The scan signal
    2. Transcript with word timestamps (recipe R3): exclamations, "no way", "did you see that", callouts, and also the quiet setup lines ("I have a plan", "watch this", "this'll be easy").
    3. Repeats in the transcript: the same plan, place, word or complaint coming back across the stream. That is where callbacks, running jokes and mini-arcs hide.
    4. Chat velocity (recipe R4, optional): messages per 10 s; emote or "CLIP IT" spikes lag the moment by about 3 to 10 s. Chat is a bonus, not a requirement; skip it if the download fails.
-3. Watch it, don't just read it. The transcript mixes in NPC and cutscene dialogue with the streamer's voice. Check every candidate by watching it (a frame every 1 to 2 s, and 1 fps around the payoff) before you score it.
+3. Watch it, don't just read it. The transcript mixes in NPC and cutscene dialogue with the streamer's voice. Check every candidate by watching it (a frame every 1 to 2 s, and 1 fps around the payoff) before you score it. Check the auto transcript on the key lines too: in testing, it missed or garbled the two lines the Short depended on. Listen to the setup line, the payoff line and the punchline, and fix the words by hand (or re-run that stretch with a bigger model) before you write captions.
 4. Score each candidate for story value. Each of these that is true makes it stronger, and the ones that fit VOICE.md (and TASTE.md, if there is one) count most:
    1. A setup with a payoff: we see or hear the plan, then the result.
    2. A plan going wrong: confidence, then disaster.
@@ -62,7 +62,7 @@ A note for the agent reading this: loud is not the same as good. The scan signal
    7. Irony: the result is the opposite of what they said or wanted ("I did all that for 84 bucks").
    8. A payoff a stranger gets: no stream history needed, under about 5 s of context.
    Then check the basics: one clear event per beat, readable on a phone, a visible or audible reaction, and a fit with VOICE.md.
-5. Penalize "loud but nothing visible." A great line over a menu, a loading or black screen, or footage where the thing being talked about never shows (the robbery happens off screen, the arrest is never seen) makes a weak Short, however loud it is. Save the line for the long-form, or find a beat where the picture carries it.
+5. Penalize "loud but nothing visible." A great line over a menu, a loading or black screen, or footage where the thing being talked about never shows (the robbery happens off screen, the arrest is never seen) makes a weak Short, however loud it is. Save the line for the long-form, or find a beat where the picture carries it. The same goes for single lines inside a Short: cut a line about something that never shows on screen (in testing, "ooh, a dolphin" with no dolphin in the picture), even if it's funny.
 6. Pick the Short type.
    1. **Single moment** (the default): one event, from setup to payoff. Use it when one moment is strong enough on its own. It usually lands at 15 to 40 s.
    2. **Mini-arc**: 2 to 4 short beats, each about 3 to 10 s, on ONE clear thread a stranger can name in one line. Examples: "every bank job tonight paid almost nothing," "every NPC picked a fight with me today," or a "what just happened?" one-liner montage, where quick lines and reactions, each a tiny payoff, leave the viewer laughing and confused in the best way. Use a mini-arc when the stream has several small beats that are weak alone but funny together, or a running joke that pays off more than once. Don't use it to glue unrelated loud bits together. If you can't write the thread in one line, it's a compilation, not a mini-arc: make single Shorts, or skip.
@@ -86,7 +86,7 @@ A note for the agent reading this: loud is not the same as good. The scan signal
    2. Cold open: show 0.5 to 1.5 s of the payoff first, then cut back, when the setup is slow.
    3. Stakes open: an on-screen line names the stakes in 3 to 5 words over the setup (for example, "3 stars. No weapons.").
 3. Keep a half-second breath before the payoff if it builds tension; cut dead air after it.
-4. End on a payoff that closes, never mid-sentence. Every Short, single or mini-arc, ends on a punchline, a line that wraps the thread or point, or a loop back to the first frame. Never end flat. The last thing heard is a complete line or a clear beat: the punchline, the reaction, the result. Self-check: "Does the last beat close the thread, or loop?" If not, re-order, trim to the payoff, or add a short closer beat (section 3.6.3.3). Good endings: the creator's own one-line summary ("I'm flipping every car I get in."), the reaction to the payoff, or a cut on the impact. Hold 0.3 to 0.6 s after the last word, then cut. Bad endings: trailing off into a new thought, a half sentence, ambling footage after the payoff. If the best line comes later in the stream, it is fine to jump to it (a second segment) as long as it is about the same moment. Beats from different moments on one thread are a mini-arc (section 3.6).
+4. End on a payoff that closes, never mid-sentence. Every Short, single or mini-arc, ends on a punchline, a line that wraps the thread or point, or a loop back to the first frame. Never end flat. The last thing heard is a complete line or a clear beat: the punchline, the reaction, the result. Self-check: "Does the last beat close the thread, or loop?" If not, re-order, trim to the payoff, or add a short closer beat (section 3.6.3.3). Good endings: the creator's own one-line summary ("I'm flipping every car I get in."), the reaction to the payoff, or a cut on the impact. Hold 0.3 to 0.6 s after the last word, then cut. End on the punchline: in testing, a first cut kept 3 s of diving after the last line and the sad trombone ran past the end; the better cut ended about 1.4 s after the punchline, with the sound under the line, not after it. Bad endings: trailing off into a new thought, a half sentence, ambling footage after the payoff. If the best line comes later in the stream, it is fine to jump to it (a second segment) as long as it is about the same moment. Beats from different moments on one thread are a mini-arc (section 3.6).
 5. Length: let the moment decide. Single-moment clips usually land at 15 to 40 s; mini-arcs at most about 45 to 60 s, with beats of about 3 to 10 s. Judge by percentage viewed and the first-3-second drop, not runtime.
 6. Plan the loop: end on a frame or line that flows back into the first frame. Shorts count a view on every start and replay.
 
@@ -109,6 +109,7 @@ A note for the agent reading this: loud is not the same as good. The scan signal
 7. Subject size: on a phone the player and target must read at a glance. If a panel makes them small, move to the top-three-quarters or full-height layout.
 8. Reframe when the action moves; a fixed centre crop that loses the target kills the clip.
 9. Keep one layout per channel or series for a consistent look once one is approved.
+10. In-game nudity: blur it (v2.9.2). Exposed breasts, genitals and buttocks get an OPAQUE blur that follows them; the rest of the body stays visible. Use `tools/blur_privates.py` (recipe R15): mark a box on the part at a few moments (one key works; add one every 2 to 3 s when things move fast), run the tool, and LOOK at every tile of `work/blur_check.jpg` before you render. Add `"blur": "work/blur.json"` to the cut list; render_short.py burns it in before the crop, so it follows pans, punch-ins, replays and slow-mo. `--auto` (with NudeNet installed) can suggest boxes, but it misses things on game footage, so the sheet check is still yours to do. If you can't cover it cleanly, don't use the shot.
 
 ## 6. Captions and on-screen text
 
@@ -169,8 +170,9 @@ A note for the agent reading this: loud is not the same as good. The scan signal
 2. In the video:
    1. A small handle tag in the top strip above the gameplay (section 5.5.4), appearing just after the hook text clears so frame one stays clean.
    2. A fuller plug stacked on the skill replay, for example "MORE PLAYS LIKE THIS / TWITCH: HANDLE / YouTube: @HANDLE", in the PBE caption style (section 6). Avoid "LIVE right now" wording. The replay is the proof-of-skill moment, so the plug sells the play instead of asking a favour.
-   3. Back to the small tag (or nothing) for the last 1 to 2 s so the loop stays clean. No outro card, no end slate, no sign-off.
-   4. Show each platform's name exactly as spelled on that platform; use mixed case when two handles differ by one letter.
+   3. Back to the small tag (or nothing) for the last 1 to 2 s so the loop stays clean.
+   4. Outro (v2.9.2 rule). Quick path: use an outro only if you and your human already end Shorts on one (their own end card or outro clip). Then keep using it, the same one each time. Otherwise the outro is OFF by default: no outro card, no end slate, no sign-off. Custom path: ask the outro questions in README ("Outro rule", under "First message to your human") and do what your human picks. To add one, put `"outro": {"file": "brand/endscreen_9x16.png", "dur": 1.5}` on the cut list (a card fades in over 0.25 s), or a clip: `"outro": {"file": "brand/outro_9x16.mp4", "dur": 2.0, "db": -4}`. Keep it short (about 1 to 2 s), because an outro reads as "it's over" and costs swipes (9.1.4).
+   5. Show each platform's name exactly as spelled on that platform; use mixed case when two handles differ by one letter. Twitch names are shown without "@" (that's how Twitch shows them); the tools do this for you since v2.9.2.
 3. On upload (the creator does this; draft it for them). Follow section 16 for the full posting and cross-linking steps:
    1. Related video: the long-form cut from the same VOD, set on the Short's edit page after it is published, if the channel has advanced features. If that long-form is not live yet, use their latest stream VOD or live, then come back and switch it (section 16).
    2. Pinned first comment: the free-stack call to action in section 16. Keep the description and the pinned comment worded differently.
@@ -190,8 +192,8 @@ A note for the agent reading this: loud is not the same as good. The scan signal
 
    1. Pick a mid-action frame where the subject reads at phone size: the threat, the move, or the reaction, already in motion. Not a menu, a loading screen, a wide empty shot, or a frame that spoils the payoff when the hook is about stakes.
    2. Hook: 3 to 5 words, no swearing, with one punch word or line highlighted. It can be the same words as the on-screen hook, or a tighter cover line that names the same idea. Never put swearing in the hook, title or cover.
-   3. Optional: a second "peek" frame from a different Short (or a later beat) at the bottom of the phone screen. Crop it to the same aspect as the main photo, never stretched. Use `--peek-lift` on a dark night frame so the strip still reads at phone size.
-   4. Optional corner badge: the creator's avatar or logo, if they have one. Leave it off if they don't.
+   3. Optional: a second "peek" frame from a different Short (or a later beat) at the bottom of the phone screen. Since v2.9.2 the peek always fills the space down to the nav bar (no empty band under a 2-line hook), cropped to fit, never stretched. With no peek, the tool fills that space with the lower part of the main frame; a different beat usually looks better. Use `--peek-lift` on a dark night frame so the strip still reads at phone size.
+   4. Avatar and corner badge: with `--brand brand/` (or a brand/ folder in the folder you run from), the tool uses `brand/logo_circle.png` for both the post avatar and the corner badge, and prints which files it used. Check that line: if it says "initials badge", the brand kit has no logo yet. Leave the badge off with `--no-badge` if your human doesn't want one.
    5. Run, from the pack root (swap in the creator's brand and the moment's frame):
       `python3 tools/make_phone_cover.py --still FRAME.jpg --hook "one life left" --highlight left --brand brand/ --out work/cover`
       Or pull the frame from the cut: `--video final.mp4 --time 8.2`. Add `--peek-video` / `--peek` for a peek, and `--badge` for a corner badge. The tool writes `cover_1080x1920.jpg`, `cover_1080x1920.png` and `cover_540x960.jpg`. If the creator has no avatar yet, it builds an initials badge and says so.
@@ -227,13 +229,14 @@ A note for the agent reading this: loud is not the same as good. The scan signal
 8. Handle spelling: every on-screen handle, pinned comment and description line matches the creator's exact spelling on each platform, letter by letter.
 9. Levels: loudness_check passes (about -16 LUFS, true peak at or below -1.5 dBTP, no game sound over the voice in the first 2 s), and every output has an audible audio track. Listen on a phone.
 10. Spec check: 1080x1920, correct fps, AAC stereo 48 kHz, faststart, under 3 min.
-11. No copyrighted music (you listened for radio before rendering, section 2.5), isolated cutscenes, story spoilers, exploit or cheat promotion, or un-blurred in-game nudity.
+11. No copyrighted music (you listened for radio before rendering, section 2.5), isolated cutscenes, story spoilers, exploit or cheat promotion, or un-blurred in-game nudity (section 5.10: every tile of blur_check.jpg checked, and the finished Short watched at the blurred moments).
 12. Loop check: watch the end-to-start transition three times in a row.
 13. Voice check: the hook, captions, replay, plug and title match VOICE.md, and respect the player's skill.
 14. Creator approval of the final file, title, description, the phone-style cover file (or the creator's own cover), pinned comments, Instagram caption and Related video target before anything is uploaded, sent or shared (section 16).
 15. Ending: the last word heard is a complete line or a clear beat, and the last beat closes the thread or loops (sections 3.6.3.3 and 4.4). Answer "Does the last beat close the thread, or loop?" with a yes.
 16. render_short.py report says PASS (first frame not black, hook visible on frame one, streams in sync, content sync under one frame, loudness, no strobe). A skipped content-sync is a WARN, not a PASS. flash_check.py warnings (a single camera flash) should be cut around for brain-injury-safe channels.
 17. Cover: a phone-style cover was built with make_phone_cover.py (or the creator's own style was used), the hook is 3 to 5 words with no swearing, the subject reads at 540x960, and the 1080x1920 plus 540x960 files are ready. The Instagram cover and YouTube Shorts thumbnail steps in section 10 are in the posting plan.
+18. Human touch-up list: with the cut, hand your human a short, plain list of what still needs a human touch (for example: "listen once on your phone, I can't hear the swear masking", "I fixed two transcript words by hand, check them", "the blur on the beach shot needs your eye"). The human walk-down after the first pass is part of the craft, not a sign the pass failed.
 
 
 ## 13. Guardrails
@@ -248,11 +251,13 @@ A note for the agent reading this: loud is not the same as good. The scan signal
 
 Replace values in CAPS. Test each filter on a 5 s sample before the full render.
 
-R1. Self-checking window pull (re-encoded, checked, retried, full-download fallback):
+R1. Self-checking window pull (pieces first, re-encoded, checked, with fallbacks):
 ```
 python3 tools/pull_window.py VOD_URL --start START_SECONDS --dur 140 --out work/raw.mp4
 # exit 0 + "PASS" = good. The report is work/raw.mp4.pull-report.json.
-# It prints progress every few seconds. Identical failures are not retried; it falls back to the full VOD instead.
+# It prints progress every few seconds. Order: small pieces around the window, then the direct stream, then a
+# yt-dlp section. A stalled or half-written try is a failed try, not a crash. The whole VOD is downloaded only
+# with --allow-full-download (about 2.4 GB for a 2-hour stream). --method stream / pieces / section forces one way.
 # Audio only for the scan: yt-dlp -N 8 -f Audio_Only (Twitch) or -f bestaudio -o vod/audio.m4a VOD_URL
 ```
 
@@ -343,6 +348,18 @@ python3 tools/make_phone_cover.py --video final.mp4 --time 8.2 --peek-video othe
     --hook "he flipped the car" --highlight flipped --brand brand/ --badge brand/logo_circle.png --out work/cover
 ```
 The tool writes `cover_1080x1920.jpg`, `cover_1080x1920.png` and `cover_540x960.jpg`. Hook text must be clean (no swearing). Judge the 540x960 file at phone-feed size. Use `--crop x0,y0,x1` when the auto crop misses the subject.
+
+R15. Opaque tracked blur over in-game nudity (section 5.10). Times are pull seconds; boxes are [time, x, y, w, h] in the pull's full frame:
+```
+# work/blur_keys.json
+[{"part": "breasts", "keys": [[12.0, 880, 300, 160, 110], [14.5, 1010, 320, 160, 110]], "until": 16.0}]
+
+python3 tools/blur_privates.py work/raw.mp4 --keys work/blur_keys.json --out work/blur.json
+# optional suggestions: add --auto 10 18 (needs: pip install nudenet). Check them all.
+# then LOOK at work/blur_check.jpg (same blur the Short gets, red line = box), and add to the cut list:
+"blur": "work/blur.json"
+```
+Self-test with no nudity involved: `python3 tools/blur_privates.py --selftest work/blurtest` (a moving test pattern, 2 keys; it checks the pattern is hidden on every frame and nothing outside the box changed).
 
 
 ## 15. Trend notes (TIME-SENSITIVE, as of Nov 20, 2026; re-check before use)
