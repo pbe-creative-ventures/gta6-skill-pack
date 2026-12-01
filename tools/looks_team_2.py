@@ -224,7 +224,7 @@ def frame_comic(br: Brand):
                        d.text((cx * S, (cy + 10) * S), "PP", font=F2("bangers", 64), fill=BLK, anchor="ms")))
     fname, _ = fit2("bangers", 72, 560, br.name.upper(), None, 36)
     cv.draw(lambda d: (d.text((290 * S, 1690 * S), br.name.upper(), font=fname, fill=BLK, anchor="ls"),
-                       d.text((292 * S, 1752 * S), br.tagline.upper(), font=F2("bangers", 34), fill=BLUE, anchor="ls")))
+                       d.text((292 * S, 1752 * S), L.tagline_text(br), font=F2("bangers", 34), fill=BLUE, anchor="ls")))
     if br.handle:
         fh_, _ = fit2("bangers", 28, 300, br.handle, None, 16)
         chip = (700, 1795, 1040, 1845)
@@ -253,7 +253,7 @@ def frame_news(br: Brand):
                        d.text((118 * S, 1558 * S), "LIVE", font=F2("archivo", 30), fill=WHT, anchor="ls")))
     fname, _ = fit2("archivo", 62, 560, br.name.upper(), None, 34)
     cv.draw(lambda d: (d.text((60 * S, 1680 * S), br.name.upper(), font=fname, fill=WHT, anchor="ls"),
-                       d.text((62 * S, 1745 * S), br.tagline.upper(), font=L.F("latol", 28), fill=AMB, anchor="ls")))
+                       d.text((62 * S, 1745 * S), L.tagline_text(br), font=L.F("latol", 28), fill=AMB, anchor="ls")))
     if br.handle:
         fh_ = L.F("latol", 26)
         cv.draw(lambda d: d.text((1020 * S, 1680 * S), br.handle, font=fh_, fill=WHT, anchor="rs"))
@@ -284,7 +284,7 @@ def frame_graffiti(br: Brand):
                        d.text((cx * S, (cy + 8) * S), "SL", font=F2("marker", 54), fill=WHT, anchor="ms")))
     fname, _ = fit2("spray", 72, 560, br.name.upper(), None, 36)
     cv.draw(lambda d: (d.text((290 * S, 1690 * S), br.name.upper(), font=fname, fill=PINK, anchor="ls"),
-                       d.text((292 * S, 1752 * S), br.tagline.upper(), font=F2("marker", 30), fill=WHT, anchor="ls")))
+                       d.text((292 * S, 1752 * S), L.tagline_text(br), font=F2("marker", 30), fill=WHT, anchor="ls")))
     if br.handle:
         fh_, _ = fit2("marker", 26, 300, br.handle, None, 14)
         chip = (700, 1795, 1040, 1845)
@@ -313,7 +313,7 @@ def frame_vhs(br: Brand):
                        d.text((62 * S, 1720 * S), "SP 0:00:00", font=F2("vt323", 44), fill=AMB, anchor="ls"),
                        d.ellipse(B((60, 1783, 84, 1807)), fill=RED),
                        d.text((100 * S, 1810 * S), "REC", font=F2("vt323", 44), fill=RED, anchor="ls"),
-                       d.text((62 * S, 1880 * S), br.tagline.upper(), font=F2("vt323", 36), fill=GREY, anchor="ls")))
+                       d.text((62 * S, 1880 * S), L.tagline_text(br), font=F2("vt323", 36), fill=GREY, anchor="ls")))
     if br.handle:
         cv.draw(lambda d: d.text((1020 * S, 1640 * S), br.handle, font=F2("vt323", 40), fill=WHT, anchor="rs"))
     cv.draw(lambda d: (d.ellipse(B((820, 48, 840, 68)), fill=RED),
@@ -345,7 +345,7 @@ def frame_redline(br: Brand):
                        d.text((cx * S, 1825 * S), "MPH", font=F2("chakra_sb", 22), fill=STEEL, anchor="ms")))
     fname, _ = fit2("chakra", 62, 560, br.name.upper(), None, 34)
     cv.draw(lambda d: (d.text((330 * S, 1680 * S), br.name.upper(), font=fname, fill=WHT, anchor="ls"),
-                       d.text((332 * S, 1745 * S), br.tagline.upper(), font=F2("chakra_sb", 26), fill=AMB, anchor="ls")))
+                       d.text((332 * S, 1745 * S), L.tagline_text(br), font=F2("chakra_sb", 26), fill=AMB, anchor="ls")))
     if br.handle:
         fh_, _ = fit2("chakra_sb", 24, 300, br.handle, None, 14)
         chip = (700, 1795, 1040, 1845)

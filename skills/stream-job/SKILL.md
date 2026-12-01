@@ -3,7 +3,7 @@ name: stream-job
 description: >-
   Use first, whenever you turn a creator's gaming stream VOD into Shorts and a long-form
   with PBE's GTA 6 Skill Pack. It sets the finish line, the story-first order, the Quick and
-  Custom paths, and the job sheet you fill in and read back. The craft lives in the Shorts
+  Walk-down paths, and the job sheet you fill in and read back. The craft lives in the Shorts
   and long-form skills; this skill decides what gets made and when you're done.
 ---
 # The stream job (start here)
@@ -20,18 +20,18 @@ An agent on an earlier version cut two good Shorts from a stream and stopped. It
 
 ## The order
 
-1. **Send the first message** (README, "First message to your human"): Quick or Custom. No answer means Quick, and you keep going.
-2. **Open the job sheet.** `python3 tools/job.py init --mode quick` (or `custom`). It writes `job/job.json` and a readable `job/JOB.md`. Branding and VOICE.md (README Steps 1 and 2) happen once per creator, before this if they're new. The outro is decided there too, and copied onto this job sheet.
+1. **Send the first message** (README, "First message to your human"): Quick or Walk-down. No answer means Quick, and you keep going.
+2. **Open the job sheet.** `python3 tools/job.py init --mode quick --vod URL` (or `walkdown`; `custom` still works). It writes `job/job.json` and a readable `job/JOB.md`. Branding and VOICE.md (README Steps 1 and 2) happen once per creator, before this if they're new. The outro is decided there too, and copied onto this job sheet.
 3. **Scan the whole stream.** `python3 tools/scan_stream.py vod/audio.m4a --out scan`. It works in chunks and saves as it goes, so a 6-hour stream can stop and pick up where it left off. Watch the top candidates; loud isn't the same as good.
-4. **Name the story spine. This is the gate before any cutting.** One sentence: the goal, complaint or running problem the stream keeps coming back to. Then a short paragraph: how it starts, what keeps getting in the way, how it ends. `python3 tools/job.py spine "..." --story "..."`. If the paragraph reads like a list of clips, keep looking. A model sentence, from a real stream, is in `examples/job-example/`. On Custom, offer three spine options when you can. (Long-form skill, section 3.)
+4. **Name the story spine. This is the gate before any cutting.** One sentence: the goal, complaint or running problem the stream keeps coming back to. Then a short paragraph: how it starts, what keeps getting in the way, how it ends. `python3 tools/job.py spine "..." --story "..."`. If the paragraph reads like a list of clips, keep looking. A model sentence, from a real stream, is in `examples/job-example/`. On Walk-down, offer three spine options when you can. (Long-form skill, section 3.)
 5. **Plan the long-form first, as 3 to 5 chapters with VOD times**, each one moving the spine forward. Then pick the Shorts **from inside the chapters**: each Short gets `from_chapter` and a `serves_spine` line. The long-form is the trunk; the Shorts are its best branches. This order is why the long-form doesn't get forgotten.
    - Shorts only is allowed when there's truly no story (a 20-minute stream of one moment, say). Write that down: `python3 tools/job.py mark LF skipped --reason "..."`.
 6. **Check the plan:** `python3 tools/job.py check --stage cut`. It fails, with the fix, until the spine, chapters and Shorts are there.
 7. **Pull, write cut lists, render.** Pull each window with `tools/pull_window.py`; `python3 tools/make_cutlist.py --dry-run` shows every beat with what's said in it and tells you which windows still need a pull; then run it without `--dry-run`; then `render_longform.py` / `render_short.py`. Both renderers run `tools/preflight.py` first and refuse to render a broken cut list.
 8. **Covers, packaging, touch-up list** (README Step 4 and the Shorts skill, section 10).
-9. **Close every item:** `python3 tools/job.py mark ID made --file PATH` (or `skipped --reason`, or `waiting --on`), then `python3 tools/job.py check --stage done`. Only a PASS here means the job is done.
+9. **Close every item:** `python3 tools/job.py mark ID made --file PATH` (or `skipped --reason`, or `waiting --on`), then `python3 tools/done_card.py` (it fails if anything is unaccounted for). A second agent that did not make the clips should then review them (`skills/fresh-eyes/SKILL.md`) before your human sees them. Only a PASS on the done card, plus that review, means the job is ready to hand over.
 
-## Quick and Custom make the same things
+## Quick and Walk-down make the same things
 
 The two paths differ only in **where your human weighs in**, never in what gets made. A Quick run is not a smaller job.
 
@@ -41,12 +41,13 @@ python3 tools/job.py spine "..." --story "..." --by agent --why "..." --cost "..
 python3 tools/job.py ruling --checkpoint clips --what "S1 = ..., S2 = ..." --why "..." --cost "..."
 python3 tools/job.py ruling --checkpoint look --what "house look in their colours" --why "..." --cost "..."
 python3 tools/job.py outro off --why "they don't end Shorts on one"
+# already have one:  python3 tools/job.py outro on --source existing --file brand/endscreen_9x16.png --why "from VOICE.md"
 ```
 Your human reads the rulings at the end and can undo any of them. A default they never hear about is one they can't reject, so the rulings go in your hand-off message too.
 
-**Custom (walked down).** Same steps, with a short stop at three checkpoints on each stream: the **spine**, the **clips**, and the **look**. At each one, offer **three options** when you can (three spines, three looks, three other ideas), show them plainly, and ask one question. If you only have two good ones, say so and offer those. Record the answer: `python3 tools/job.py checkpoint spine approved --note "they said ..."`. If your human goes quiet at a checkpoint, rule it yourself, mark it `ruled`, and keep going; show them when they're back.
+**Walk-down.** Same steps, with a short stop at three checkpoints on each stream: the **spine**, the **clips**, and the **look**. At each one, offer **three options** when you can (three spines, three looks, three other ideas), show them plainly, and ask one question. If you only have two good ones, say so and offer those. Record the answer: `python3 tools/job.py checkpoint spine approved --note "they said ..."`. If your human goes quiet at a checkpoint, rule it yourself, mark it `ruled`, and keep going; show them when they're back.
 
-**Outro (decided once, in setup).** This is not a per-stream checkpoint. You set it once while doing branding and VOICE.md (README, "Outro setup"), save it in VOICE.md, and copy it onto every job sheet (`job.py outro ...`). Don't ask again. Quick: if you two already end Shorts on one, keep that one (about 1.5 s); otherwise it's off. Custom: first ask whether they have an outro they want as the default. If not, ask whether they want to take time to set one up. If no, suggest a simple final frame (channel name, logo, tags). If yes, offer three ideas based on what you know about them, then walk it down. Length defaults to about 1.5 s; don't ask how long unless they bring it up. The cut lists follow the job sheet; preflight stops a cut list that disagrees.
+**Outro (decided once, in setup).** This is not a per-stream checkpoint. You set it once while doing branding and VOICE.md (README, "Outro setup"), save it in VOICE.md, and copy it onto every job sheet (`job.py outro ...`). Don't ask again. Quick: if you two already end Shorts on one, keep that one (about 1.5 s); otherwise it's off. Walk-down: first ask whether they have an outro they want as the default. If not, ask whether they want to take time to set one up. If no, suggest a simple final frame (channel name, logo, tags). If yes, offer three ideas based on what you know about them, then walk it down. Length defaults to about 1.5 s; don't ask how long unless they bring it up. The cut lists follow the job sheet; preflight stops a cut list that disagrees.
 
 ## The only reasons to stop
 
@@ -54,7 +55,7 @@ Stop and ask your human only for these:
 1. Footage you don't have the right to cut, or something the pack's limits rule out (README, "A few important limits").
 2. Anything that posts, sends, shares or spends. That always waits for your human's yes.
 3. A tool keeps failing after you've followed its FIX line, and there's no other way through (say what you tried).
-4. A Custom checkpoint, when your human is there to answer.
+4. A Walk-down checkpoint, when your human is there to answer.
 
 Everything else is a ruling: decide, write it down, keep going.
 
@@ -92,3 +93,5 @@ The first pass is a first pass. When you hand it over, include the rulings and a
 | Cut lists from the job sheet | `python3 tools/make_cutlist.py --help` |
 | Checks before any render | `python3 tools/preflight.py --help` |
 | Channel word fixes for captions | `python3 tools/wordfix.py --help` (brand/word_fixes.json) |
+| The done card | `python3 tools/done_card.py` |
+| A second agent reviews the clips | skills/fresh-eyes/SKILL.md |

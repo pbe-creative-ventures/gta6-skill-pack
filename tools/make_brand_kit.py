@@ -5,6 +5,8 @@ Use what the creator already has; build only what is missing. Every built piece 
 STARTER the creator can keep or walk down later. Output goes to a brand/ folder:
 
   logo_circle.png          logo on a transparent background (auto-cut if it has a flat bg)
+  avatar.png               square profile picture for the phone cover (optional, --avatar)
+  mascot.png               character or mascot, transparent PNG (optional, --mascot)
   band_frame_1080x1920.png Shorts frame: clear gameplay window on top, branded band below
                            (logo badge, channel name, tagline) — the branded bottom band
   tag_<platform>.png       handle tag (platform pill + @handle) for the top of a Short
@@ -21,7 +23,10 @@ Example (PBE as the creator):
      --primary "#1F4E5F" --accent "#D4A44A" --light "#F8F4EA" \\
      --handle instagram=@pbecreativeventures --handle tiktok=@pbecreativeventures --out brand/
 
-No logo yet? Leave out --logo and a simple initials badge is built (a starter to walk down).
+No logo, mascot or avatar yet? The kit will not silently fill in initials. Pass --allow-initials
+to build a starter badge, which is noted loudly. If a mascot is given, it is used; initials are
+never substituted for it. Taglines are drawn exactly as written (no forced uppercase).
+Extra colours: --secondary, --highlight, --ink, --surface, and --color name=#hex (repeat).
 Looks: --look house|neon|pixel|luxe|hazard|pastel (PBE) or a team look id (newsprint|clunker|odometer|dashcam|rovers|news|vhs|redline|comic|graffiti|noir|diner|deepsea|terminal|spraypray; see looks/menu.md) saves the pick in kit.json (render_short.py
 uses it); --preview-still FRAME also writes looks_preview.jpg with every look in this brand, to pick from.
 
@@ -181,7 +186,11 @@ def band_frame(logo, name, tagline, P, A, D, L, out, window_h=1450):
     uy = bb[3] + 16 * S
     d.rounded_rectangle([tx, uy, tx + 120 * S, uy + 6 * S], radius=3 * S, fill=A + (255,))
     f_tag = font(OSWALD, 34 * S, 500)
-    tracked(d, (tx, uy + 26 * S), tagline.upper(), f_tag, mix(A, L, 0.25) + (255,), tracking=7 * S)
+    # Taglines are kept exactly as written. Wide tracking only when the creator already wrote caps.
+    tag = tagline or ""
+    letters = [c for c in tag if c.isalpha()]
+    caps = bool(letters) and all(c.isupper() for c in letters)
+    tracked(d, (tx, uy + 26 * S), tag, f_tag, mix(A, L, 0.25) + (255,), tracking=(7 * S if caps else 1 * S))
     fr = fr.resize((W, H), Image.Resampling.LANCZOS)
     fr.save(out)
     return fr
@@ -306,10 +315,19 @@ def tag(platform, handle, out, accent_hex):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--name", required=True); ap.add_argument("--short-name")
-    ap.add_argument("--tagline", default="")
-    ap.add_argument("--logo", help="logo file; leave out to build an initials badge")
+    ap.add_argument("--tagline", default="", help="kept exactly as written; never forced to uppercase")
+    ap.add_argument("--logo", help="logo file, preferably a transparent PNG")
+    ap.add_argument("--avatar", help="square profile picture for the phone cover")
+    ap.add_argument("--mascot", help="character or mascot, transparent PNG; never replaced by initials")
+    ap.add_argument("--allow-initials", action="store_true",
+                    help="build a starter initials badge when no logo, mascot or avatar is given (noted loudly)")
     ap.add_argument("--primary", required=True); ap.add_argument("--accent", required=True)
     ap.add_argument("--light", default="#F8F4EA"); ap.add_argument("--dark")
+    ap.add_argument("--secondary", help="optional extra colour")
+    ap.add_argument("--highlight", help="optional extra colour (a pop colour, e.g. neon pink)")
+    ap.add_argument("--ink", help="optional text colour; default is light or dark, whichever reads")
+    ap.add_argument("--surface", help="optional background / surface colour")
+    ap.add_argument("--color", action="append", default=[], help="extra named colour, name=#hex (repeat)")
     ap.add_argument("--handle", action="append", default=[], help="platform=@handle (repeat)")
     ap.add_argument("--art", action="append", default=[], help="3D render / custom graphic (repeat)")
     ap.add_argument("--endcard-headline", default="Same chaos, next stream")
@@ -327,12 +345,43 @@ def main():
     P, A, L = hx(a.primary), hx(a.accent), hx(a.light)
     D = hx(a.dark) if a.dark else mix(P, (0, 0, 0), 0.55)
     built, found = [], []
+
+    mascot_im = None
+    if a.mascot:
+        if not os.path.isfile(a.mascot):
+            sys.exit(f"ERROR: --mascot {a.mascot}: file not found.")
+        shutil.copy(a.mascot, out / "mascot.png")
+        mascot_im = Image.open(out / "mascot.png").convert("RGBA")
+        found.append("mascot (transparent PNG kept)" if mascot_im.mode == "RGBA" else "mascot")
+    avatar_im = None
+    if a.avatar:
+        if not os.path.isfile(a.avatar):
+            sys.exit(f"ERROR: --avatar {a.avatar}: file not found.")
+        shutil.copy(a.avatar, out / "avatar.png")
+        avatar_im = Image.open(out / "avatar.png").convert("RGBA")
+        found.append("avatar")
+    logo = None
     if a.logo:
         logo, note = cut_logo(a.logo, str(out / "logo_circle.png"))
         found.append(f"logo ({note})")
-    else:
+    elif a.mascot:
+        # A mascot is a real mark. Never substitute initials for it.
+        logo, note = cut_logo(a.mascot, str(out / "logo_circle.png"))
+        found.append(f"logo_circle.png from mascot ({note})")
+    elif a.avatar:
+        logo, note = cut_logo(a.avatar, str(out / "logo_circle.png"))
+        found.append(f"logo_circle.png from avatar ({note})")
+    elif a.allow_initials:
         logo = initials_badge(LK.Brand(a.name, short_name=a.short_name).initials, P, A, L, str(out / "logo_circle.png"))
-        built.append("logo_circle.png (initials badge; no logo given)")
+        built.append("logo_circle.png (initials badge; --allow-initials)")
+        print("WARNING: no logo, mascot or avatar was given, so this kit uses an initials badge. "
+              "That is a starter, not their look. Pass --logo, --mascot or --avatar when you have one.",
+              file=sys.stderr)
+    else:
+        sys.exit("ERROR: no logo, mascot or avatar was given, so the kit was not built. "
+                 "FIX: pass --logo, --mascot or --avatar (a transparent PNG is best). "
+                 "If you really want a starter initials badge, pass --allow-initials; it will be noted loudly. "
+                 "Initials are never used when a mascot exists.")
     art = Image.open(a.art[0]).convert("RGBA") if a.art else None
     if art is not None:
         found.append(f"art: {', '.join(a.art)}")
@@ -389,8 +438,21 @@ def main():
         tag(plat, hd, str(out / f"tag_{plat.lower()}.png"), a.accent); built.append(f"tag_{plat.lower()}.png")
     # caption accent gradient from the accent colour (top lighter, bottom deeper)
     grad = [to_hex(mix(A, (255, 255, 255), 0.55)), to_hex(mix(A, (255, 255, 255), 0.12)), to_hex(mix(A, (0, 0, 0), 0.18))]
-    kit = {"name": a.name, "short_name": short, "tagline": a.tagline, "look": look, "logo_provided": bool(a.logo),
-           "colors": {"primary": a.primary, "accent": a.accent, "light": a.light, "dark": to_hex(D)},
+    colors = {"primary": a.primary, "accent": a.accent, "light": a.light, "dark": to_hex(D)}
+    for key in ("secondary", "highlight", "ink", "surface"):
+        val = getattr(a, key)
+        if val:
+            colors[key] = val
+    for item in (a.color or []):
+        if "=" not in item:
+            sys.exit(f"ERROR: --color {item} should look like name=#hex (for example --color glow=#FF4DB8).")
+        k, v = item.split("=", 1)
+        colors[k.strip()] = v.strip()
+    kit = {"name": a.name, "short_name": short, "tagline": a.tagline, "tagline_exact": True, "look": look,
+           "logo_provided": bool(a.logo), "avatar_provided": bool(a.avatar), "mascot_provided": bool(a.mascot),
+           "avatar": "avatar.png" if a.avatar else "",
+           "mascot": "mascot.png" if a.mascot else "",
+           "colors": colors,
            "caption_accent_gradient": grad, "caption_connector": "white",
            "fonts": {"captions": "Montserrat (OFL)", "band_and_cards": "Oswald (OFL)"},
            "handles": handles, "found": found, "built_starters": built,

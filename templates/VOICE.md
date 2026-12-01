@@ -28,7 +28,7 @@ Studied: (list the videos / Shorts / streams you watched, with dates)
     Source: existing / final_frame / custom
     Length: 1.5 s (default; only change if they ask)
     Quick: if they already use one, keep it; otherwise off.
-    Custom: (1) "Do you have an outro you want me to use as the default?" Yes = use it, done. (2) If no: "Do you want to take time to set one up?" No = suggest a simple final frame with their channel name, logo and tags. Yes = offer three ideas based on what you know about them, then walk it down.
+    Walk-down: (1) "Do you have an outro you want me to use as the default?" Yes = use it, done. (2) If no: "Do you want to take time to set one up?" No = suggest a simple final frame with their channel name, logo and tags. Yes = offer three ideas based on what you know about them, then walk it down.
     Saved on: ___
 
 Confirmed by the creator on: ___  (or the 3 questions they answered, if the channel is new)

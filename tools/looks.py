@@ -177,6 +177,11 @@ def brand_from_kit(brand_dir) -> Brand:
     return Brand(kit.get("name", "My Channel"), kit.get("tagline", ""), handle, logo, kit.get("short_name"))
 
 
+def tagline_text(br):
+    """Taglines are kept exactly as written. Never force uppercase."""
+    return (br.tagline or "").strip()
+
+
 def logo_in_mask(logo, size, mask_fn):
     """Fit logo into size (w,h) at 2x and cut it with mask_fn(draw, w, h)."""
     w, h = size
@@ -347,7 +352,7 @@ def frame_neon(br: Brand):
     # name + sub line
     name = br.name.upper()
     f1, s1 = fit_font("orbitron", 70, 560, name, 900, 44)
-    sub = br.tagline.upper()
+    sub = tagline_text(br)
     if f1.getlength(name) / S > 560 and " " in name:       # too long even at 44: first word big, rest small
         first, rest = name.split(" ", 1)
         f1, s1 = fit_font("orbitron", 70, 560, first, 900, 30)
@@ -442,7 +447,7 @@ def frame_pixel(br: Brand):
         l1, l2 = (words[0] if words else "MY CHANNEL"), ""
     longest = max([l1, l2], key=len)
     f1, s1 = fit_font("press", 56, maxw, longest, None, 24)
-    tag = br.tagline.upper()
+    tag = tagline_text(br)
     f2, _ = fit_font("press", 21, maxw, tag or " ", None, 12)
     f3 = F("press", 24)
 
@@ -544,7 +549,7 @@ def frame_luxe(br: Brand):
                         d.rectangle(B((cx - 44 + cc * sq, cy + 30 + rr * sq, cx - 44 + (cc + 1) * sq, cy + 30 + (rr + 1) * sq)), fill=GOLD)
         cv.draw(mono)
     fname, _ = fit_font("dm", 92, 960, br.name, None, 40)
-    tag = br.tagline.upper()
+    tag = tagline_text(br)
     ft = F("latol", 26)
     tr = 6
     while tag and tracked_len(ft, tag, tr) > 940 and tr > 1:
@@ -641,7 +646,7 @@ def frame_hazard(br: Brand):
     pl = [(330, 1535), (1030, 1535), (1030, 1725), (990, 1765), (330, 1765)]
     cv.draw(lambda d: d.polygon(P(pl), fill=YEL))
     fname, _ = fit_font("anton", 104, 640, br.name.upper(), None, 40)
-    tag = br.tagline.upper()
+    tag = tagline_text(br)
     ftag, _ = fit_font("oswald", 34, 640, tag or " ", 600, 16)
     cv.draw(lambda d: (d.text((358 * S, 1668 * S), br.name.upper(), font=fname, fill=BLK, anchor="ls"),
                        d.rectangle(B((358, 1692, 1000, 1700)), fill=BLK),

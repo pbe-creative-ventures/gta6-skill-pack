@@ -447,13 +447,13 @@ def find_avatar(args, data, brand_dir, preset_path):
             sys.exit(f"make_phone_cover: --avatar not found: {p}")
         return p
     candidates = []
-    for key in ("avatar", "pfp", "logo"):
+    for key in ("avatar", "pfp", "mascot", "logo"):
         if data.get(key):
             candidates.append(data[key])
     if brand_dir:
         for name in (
             "avatar.png", "avatar.jpg", "pfp.png", "pfp.jpg",
-            "logo_circle.png", "logo.png",
+            "mascot.png", "logo_circle.png", "logo.png",
         ):
             candidates.append(brand_dir / name)
     if preset_path:
@@ -904,13 +904,19 @@ def main(argv=None):
         sys.exit("make_phone_cover: pass --name / --short-name or a brand kit with a name")
 
     fonts = load_fonts(args.font_dir)
+    claimed = [k for k in ("avatar", "mascot") if data.get(k) or data.get(f"{k}_provided")]
     avatar_path = find_avatar(args, data, brand_dir, preset_path)
     if avatar_path:
         avatar = Image.open(avatar_path).convert("RGB")
+    elif claimed:
+        sys.exit("ERROR: the brand kit says a " + " or ".join(claimed) +
+                 " is part of this look, but the file was not found, so an initials badge was not used. "
+                 "FIX: put avatar.png or mascot.png in the brand folder, or pass --avatar / --mascot.")
     else:
         avatar = initials_avatar(short_name, colors)
-        print("NOTE: no avatar found; used an initials badge. Pass --avatar, or --brand with a "
-              "brand/ folder that has logo_circle.png (make_brand_kit.py --logo makes it).", file=sys.stderr)
+        print("WARNING: no avatar, mascot or logo was found, so this cover uses an initials badge. "
+              "That is a starter, not their look. Pass --avatar or --mascot, or a --brand folder with "
+              "avatar.png, mascot.png or logo_circle.png.", file=sys.stderr)
     badge = find_badge(args, data, brand_dir, preset_path)
     if not badge and not args.no_badge:
         print("NOTE: no corner badge found (brand/logo_circle.png or --badge); the corner is left empty.", file=sys.stderr)

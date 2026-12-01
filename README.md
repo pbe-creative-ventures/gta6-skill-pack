@@ -32,7 +32,7 @@ everything before anything is posted.
 
 ## What's new in v2.10
 
-Story first, and nothing fails quietly. Your agent now starts every stream with a short job sheet: it names the one story the stream keeps coming back to, plans the long-form around it, and picks the Shorts from inside that story, so the long-form is the main event, not an afterthought. Quick and Custom make the same set of videos; Quick writes down each choice it made so you can undo it, and Custom checks in with you on the story, the clips and the look, with three options at each when it can. The outro is set once, at the start: if you already have one, that's the default; if not, your agent can help you set one up, or use a simple final frame. A check runs before every render and stops with a plain fix when something's missing (like caption words), instead of making a Short with no captions. New tools write the cut lists from the plan, remember your channel's caption word fixes, and scan long streams in pieces that pick up where they left off.
+Story first, and nothing fails quietly. Your agent now starts every stream with a short job sheet: it names the one story the stream keeps coming back to, plans the long-form around it, and picks the Shorts from inside that story, so the long-form is the main event, not an afterthought. Quick and Walk-down make the same set of videos; Quick writes down each choice it made so you can undo it, and Walk-down checks in with you on the story, the clips and the look, with three options at each when it can. The outro is set once, at the start: if you already have one, that's the default; if not, your agent can help you set one up, or use a simple final frame. A check runs before every render and stops with a plain fix when something's missing (like caption words), instead of making a Short with no captions. New tools write the cut lists from the plan, remember your channel's caption word fixes, and scan long streams in pieces that pick up where they left off. The brand kit now takes an avatar or a mascot, extra colours, and your tagline exactly as you wrote it — it will not quietly fill in initials. A done card checks every output against the files on disk, and a second pair of eyes reviews the clips before you do. A human walk-down after the first pass is part of the craft.
 
 ## What's new in v2.9.2
 
@@ -83,7 +83,7 @@ A website-only chat box is not enough. The agent has to run commands on your com
 ## What you get
 
 <p align="center">
-  <img src="assets/brand/what-you-get.png" alt="Shorts: edited vertical Shorts. Long-form: an edited 16:9 story that ties those Shorts together. Your branding: the edits use your logo, colors, handles, and any 3D models or custom graphics. Packaging: titles, descriptions, hashtags and keywords, plus links to your other content. Two ways to start: a quick path with built-in picks and looks, or a custom path with a few questions first. Taste sheet (optional): three short questions that help your agent pick moments you'd actually clip. Eight sounds: free to use, even in monetized videos, with no credit needed. Already pay for editing, sound or music tools? Use them. The pack's free tools are the floor, not the ceiling." width="100%">
+  <img src="assets/brand/what-you-get.png" alt="Shorts: edited vertical Shorts. Long-form: an edited 16:9 story that ties those Shorts together. Your branding: the edits use your logo, colors, handles, and any 3D models or custom graphics. Packaging: titles, descriptions, hashtags and keywords, plus links to your other content. Two ways to start: a quick path with built-in picks and looks, or a walk-down path with a few questions first. Taste sheet (optional): three short questions that help your agent pick moments you'd actually clip. Eight sounds: free to use, even in monetized videos, with no credit needed. Already pay for editing, sound or music tools? Use them. The pack's free tools are the floor, not the ceiling." width="100%">
 </p>
 
 <details>
@@ -94,7 +94,7 @@ A website-only chat box is not enough. The agent has to run commands on your com
 - **Your branding.** The edits use your logo, colors, handles, and any 3D models or custom graphics already in your branding folders, or that you give it.
 - **Packaging.** Titles, descriptions, hashtags and keywords, plus links to your other content. You approve it all before anything posts.
 - **Phone-style covers.** A 9:16 cover for every Short and Reel: a mid-action frame inside a hand-held phone, with the channel handle, a short hook, and the creator's brand colors. You approve it before anything posts.
-- **Two ways to start.** A quick path with built-in picks and looks, or a custom path with a few questions first. Your agent offers both, and you can switch anytime.
+- **Two ways to start.** A quick path with built-in picks and looks, or a walk-down path with a few questions first. Your agent offers both, and you can switch anytime.
 - **Taste sheet (optional).** Three short questions that help your agent pick moments you’d actually clip. Skip it freely.
 - **Eight sounds.** Free to use, even in monetized videos, with no credit needed. Details are in `sounds/LICENSE.md`.
 
@@ -150,7 +150,7 @@ A scream isn’t a story. Your agent looks for what a stranger would actually wa
 Before it touches your stream, your agent offers you a choice. It isn’t a gate. If you don’t answer, it starts on the quick path.
 
 <p align="center">
-  <img src="assets/brand/two-ways.png" alt="Quick path: No questions. Your agent uses the pack's built-in picks and looks, made yours with your own name, logo and graphics. Custom path: A few questions up front, about 15 minutes of your time. Your agent uses a bit more usage, and the Shorts come out more like you. Your branding goes on either way, and you can switch anytime. Started quick? Say "let's do the questions now."" width="100%">
+  <img src="assets/brand/two-ways.png" alt="Quick path: No questions. Your agent uses the pack's built-in picks and looks, made yours with your own name, logo and graphics. Walk-down path: A few questions up front, about 15 minutes of your time. Your agent uses a bit more usage, and the Shorts come out more like you. On each stream the agent checks in at three points (the story, the clips and the look), with three options each time. Your branding goes on either way, and you can switch anytime. Started quick? Say "let's do the questions now."" width="100%">
 </p>
 
 **The honest part.** Neither path guarantees perfection on the first try. Your agent shows you the first pass, and you walk it down together. That back-and-forth is part of the craft.

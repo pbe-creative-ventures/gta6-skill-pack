@@ -426,7 +426,7 @@ def frame_newsprint(br: Brand):
     x0 = 372
     l1, l2 = _extra(br, "line1", None), _extra(br, "line2", None)
     if l1 is None:
-        l1, l2 = _balanced2(br.tagline.upper() if br.tagline else br.name.upper())
+        l1, l2 = _balanced2(L.tagline_text(br) if br.tagline else br.name.upper())
     c.text(x0, 1716, l1, F2("abril", fit2("abril", l1, 660, 56)), INK, anchor="ls")
     c.text(x0, 1778, l2, F2("abril", fit2("abril", l2 or " ", 660, 56)), RED, anchor="ls")
     c.rect((x0, 1806, 1032, 1808), fill=INK)
@@ -554,7 +554,7 @@ def frame_clunker(br: Brand):
     c.text(676, 1668, nm, F2("bangers", sz), INK, anchor="mm", tr=2)
     c.text(670, 1660, nm, F2("bangers", sz), YEL, anchor="mm", tr=2, stroke=7, sfill=INK)
     c.poly([(318, 1744), (1030, 1722), (1034, 1790), (322, 1812)], fill=INK)
-    tag = (br.tagline or br.name).upper().rstrip(".")
+    tag = (L.tagline_text(br) or br.name).rstrip(".")
     c.text(676, 1780, tag, F2("lilita", fit2("lilita", tag, 690, 36, tr=1)), WHITE, anchor="mm", tr=1)
     handle = br.handle or ""
     hw = max(322, c.tw(handle, F2("lilita", 36)) + 60)
@@ -627,7 +627,7 @@ def badge_odometer(size=1024, br=None):
         c.rect((x - 29, 478, x + 29, 562), fill=CREAM, r=8)
         c.text(x, 545, ch, F2("courierb", 80), COCOA, anchor="ms")
     top, bot = _words2(br.name)
-    top = top.upper(); bot = (bot or br.tagline.split(".")[0] if (bot or br.tagline) else "").upper()
+    top = top.upper(); bot = (bot or (br.tagline.split(".")[0] if br.tagline else "") or "")
     c.text(512, 300, top, F2("shrikhand", fit2("shrikhand", top, 560, 120)), COCOA, anchor="ms")
     c.text(512, 856, bot, F2("josefin", fit2("josefin", bot, 520, 58, 700, tr=12), 700), COCOA, anchor="ms", tr=12)
     im = c.out()
@@ -656,7 +656,7 @@ def frame_odometer(br: Brand):
         nsz = fit2("shrikhand", line1, 620, 170)
         c.text(nm_x + 5, 1670 + 6, line1, F2("shrikhand", nsz), ORANGE, anchor="ms")
         c.text(nm_x, 1670, line1, F2("shrikhand", nsz), CREAM, anchor="ms")
-    tag = (br.tagline or "").upper()
+    tag = L.tagline_text(br)
     c.text(nm_x, 1766, tag, F2("josefin", fit2("josefin", tag or " ", 640, 31, 700, tr=5), 700), MUST, anchor="ms", tr=5)
     handle = br.handle or ""
     c.rect((nm_x - 245, 1796, nm_x + 245, 1844), fill=TEAL, r=24)
@@ -740,7 +740,7 @@ def badge_dashcam(size=1024, br=None):
     c.ell((770, 150, 830, 210), fill=RED)
     c.text(744, 196, "REC", F2("chakrab", 58), WHITE, anchor="rs", tr=4)
     a, b = _words2(br.name)
-    a = a.upper(); b = (b or br.tagline.split(",")[0] if (b or br.tagline) else "").upper()
+    a = a.upper(); b = (b or (br.tagline.split(",")[0] if br.tagline else "") or "")
     c.text(512, 800, a, F2("chakrab", fit2("chakrab", a, 780, 112, tr=6)), WHITE, anchor="ms", tr=6)
     c.text(512, 900, b, F2("spacemonob", fit2("spacemonob", b or " ", 700, 62, tr=14)), AMB, anchor="ms", tr=14)
     im = c.out()
@@ -791,7 +791,7 @@ def frame_dashcam(br: Brand):
         c.rect((x0 + bw + 14, 1672, x0 + bw + 44, 1738), fill=MINT)
     handle = br.handle or ""
     c.text(x0, 1786, handle, F2("spacemonob", fit2("spacemonob", handle or " ", 640, 38, tr=1)), MINT, anchor="ls", tr=1)
-    tag = (br.tagline or "").lower()
+    tag = L.tagline_text(br)
     c.text(x0, 1832, tag, F2("spacemono", fit2("spacemono", tag or " ", 640, 28)), WHITE, anchor="ls")
     x = x0
     for t, col in [("REC", RED), ("MIC OFF", DIM), ("LOOP ON", MINT)]:
@@ -889,7 +889,7 @@ def frame_rovers(br: Brand):
     sz = fit2("barlowxb", nm, 640, 150)
     c.text(1006, 1648, nm, F2("barlowxb", sz), CHALK, anchor="rs")
     _para(c, 360, 1676, 1032, 1740, 14, CORAL)
-    tag = (br.tagline or "").upper().rstrip(".")
+    tag = L.tagline_text(br).rstrip(".")
     c.text(696 + 7, 1722, tag, F2("barlowbi", fit2("barlowbi", tag or " ", 620, 44, tr=5)), CHALK, anchor="mm", tr=5)
     handle = br.handle or ""
     _para(c, 380, 1792, 700, 1850, 14, CHALK)

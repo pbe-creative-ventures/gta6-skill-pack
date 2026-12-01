@@ -5,7 +5,8 @@ Why this exists: an agent on v2.9 cut two good Shorts and stopped. It had seen t
 step, but nothing in front of it said the job wasn't finished. This file is that something.
 It is written first, read back whenever you lose your place, and checked before any render.
 
-  python3 tools/job.py init --mode quick|custom [--creator NAME] [--vod URL] [--dir job]
+  python3 tools/job.py init --mode quick|walkdown|custom [--creator NAME] [--vod URL] [--dir job]
+                       (walkdown is the walk-down path; custom is the same alias)
   python3 tools/job.py status                      where am I, what's left, what's next (rewrites JOB.md)
   python3 tools/job.py spine "one sentence" --story "how it starts, what keeps getting in the way, how it ends"
                        [--by agent --why "..." --cost "..."]  (agent = a ruling; human = your human said it)
@@ -107,13 +108,26 @@ def deliverables(job):
 
 
 # ------------------------------------------------------------------ checks
+WALKDOWN_MODES = ("custom", "walkdown")  # both mean the walk-down path; --mode custom still works
+
+
+def is_walkdown(mode):
+    return mode in WALKDOWN_MODES
+
+
+def mode_label(mode):
+    if is_walkdown(mode):
+        return "walk-down"
+    return mode or "NOT SET"
+
+
 def check(job, stage="cut", base=None):
     """Return (errors, warnings). Each error says what is wrong and how to fix it."""
     E, W = [], []
     mode = job.get("mode")
-    if mode not in ("quick", "custom"):
-        E.append("mode is not set. FIX: quick if your human didn't answer the first message, custom if they chose "
-                 "the questions: python3 tools/job.py init --mode quick (or edit \"mode\").")
+    if mode not in ("quick",) + WALKDOWN_MODES:
+        E.append("mode is not set. FIX: quick if your human didn't answer the first message, walkdown if they chose "
+                 "the questions: python3 tools/job.py init --mode walkdown (or --mode custom; both are the walk-down path).")
     sp = job.get("spine") or {}
     if blank(sp.get("sentence")):
         E.append("the story spine is empty, and it is the gate before cutting. FIX: name the one thing this stream "
@@ -143,11 +157,11 @@ def check(job, stage="cut", base=None):
                 E.append(f"checkpoint '{c}' has no ruling. FIX: on the Quick path you decide it yourself and write it down: {fx}")
             else:
                 E.append(f"checkpoint '{c}' is still open. FIX: offer your human three options when you can "
-                         f"(skills/stream-job/SKILL.md, Custom checkpoints) and record it: "
+                         f"(skills/stream-job/SKILL.md, Walk-down checkpoints) and record it: "
                          f"python3 tools/job.py checkpoint {c} approved --note "
                          f"\"what they said\". If they are away, rule it and mark it 'ruled'; show them later.")
-        elif st == "ruled" and mode == "custom":
-            W.append(f"checkpoint '{c}' was ruled by you on the Custom path. Show it to your human when they're back.")
+        elif st == "ruled" and is_walkdown(mode):
+            W.append(f"checkpoint '{c}' was ruled by you on the Walk-down path. Show it to your human when they're back.")
         if st == "ruled" and not any(r.get("what", "").lower().startswith(c) for r in rul):
             W.append(f"checkpoint '{c}' is 'ruled' but no ruling starts with '{c}:'. Log what you decided and why, "
                      f"so your human can undo it.")
@@ -167,6 +181,8 @@ def check(job, stage="cut", base=None):
     chap_ids = set()
     for c in lf.get("chapters") or []:
         chap_ids.add(c.get("id"))
+        if lf.get("status") == "skipped":
+            continue  # leftover empty starter chapters don't fail a shorts-only job
         try:
             a, b = tsec(c.get("vod_in")), tsec(c.get("vod_out"))
             if a is None or b is None or b <= a:
@@ -246,7 +262,7 @@ def render_md(job, base=None):
     L = [f"# Job sheet: {job.get('creator', {}).get('name') or 'creator'} / {job.get('vod', {}).get('title') or job.get('vod', {}).get('url') or 'stream'}",
          "", f"Written by tools/job.py from job.json (pack v{job.get('pack_version', '?')}). Edit job.json, not this file.",
          "", *( [f"**{job['_example']}**", ""] if job.get("_example") else [] ),
-         f"**Mode:** {job.get('mode') or 'NOT SET'}  |  **Stage:** {job.get('stage', 'setup')}  |  **Updated:** {now()}", ""]
+         f"**Mode:** {mode_label(job.get('mode'))}  |  **Stage:** {job.get('stage', 'setup')}  |  **Updated:** {now()}", ""]
     sp = job.get("spine") or {}
     L += ["## Story spine (the gate before cutting)", "", f"> {sp.get('sentence') or '(empty: name it before any cut)'}", ""]
     if sp.get("story"):
@@ -295,7 +311,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="The job sheet: finish line, spine, rulings, your place.")
     ap.add_argument("--job", help="path to job.json (default: find job/job.json from here)")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("init"); p.add_argument("--mode", choices=["quick", "custom"], required=True)
+    p = sub.add_parser("init"); p.add_argument("--mode", choices=["quick", "custom", "walkdown"], required=True,
+                    help="quick, or walkdown (the walk-down path). --mode custom is kept as an alias of walkdown.")
     p.add_argument("--creator", default=""); p.add_argument("--vod", default=""); p.add_argument("--title", default="")
     p.add_argument("--dir", default="job")
     sub.add_parser("status")
@@ -308,7 +325,7 @@ def main(argv=None):
     p.add_argument("--note", default="")
     p = sub.add_parser("outro"); p.add_argument("decision", choices=["on", "off"]); p.add_argument("--source", default="", help="existing | final_frame | custom (brand_kit is kept as a name for final_frame)")
     p.add_argument("--file", default=""); p.add_argument("--dur", type=float); p.add_argument("--why", required=True)
-    p.add_argument("--by", choices=["agent", "human"], help="agent = your ruling (Quick default); human = they answered (Custom default)")
+    p.add_argument("--by", choices=["agent", "human"], help="agent = your ruling (Quick default); human = they answered (Walk-down default)")
     p = sub.add_parser("mark"); p.add_argument("id"); p.add_argument("status", choices=list(STATES) + ["planned"])
     p.add_argument("--file", default=""); p.add_argument("--reason", default=""); p.add_argument("--on", default="")
     p = sub.add_parser("log"); p.add_argument("event")
@@ -335,7 +352,7 @@ def main(argv=None):
     path = find_job(args.job)
     if not path:
         sys.exit("No job sheet found (looked for job/job.json here and in parent folders). "
-                 "FIX: python3 tools/job.py init --mode quick (or custom).")
+                 "FIX: python3 tools/job.py init --mode quick (or walkdown; custom still works).")
     job = load(path)
     job.setdefault("log", []); job.setdefault("rulings", []); job.setdefault("checkpoints", {})
     base = path.parent.parent if path.parent.name == "job" else path.parent
