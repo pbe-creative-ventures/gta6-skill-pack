@@ -145,11 +145,23 @@ def render_chunk(src, seg, win, band, fps, out, sw, game_y=0, win_h=WIN_H, blur=
     nfr = max(1, int(round((t1 - t0) / speed * fps)))
     dur_out = nfr / fps
     af += f",volume={gdb}dB,apad,atrim=end={dur_out:.6f}[a]"
+    # -t dur_out on the OUTPUT so ffmpeg does not stop at the last video frame and
+    # cut the padded audio short (that slip added up across chunks). Use .mov, not
+    # .mkv: Matroska only stores audio times to the millisecond, which hid the slip.
     cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.4f}", "-t", f"{t1 - t0:.4f}", "-i", src,
            "-loop", "1", "-i", band, "-filter_complex", vf + ";" + af, "-map", "[v]", "-map", "[a]",
-           "-frames:v", str(nfr), "-c:v", "libx264", "-crf", "14", "-preset", "veryfast",
+           "-frames:v", str(nfr), "-t", f"{dur_out:.6f}",
+           "-c:v", "libx264", "-crf", "14", "-preset", "veryfast",
            "-c:a", "pcm_s16le", "-ac", "2", out]
     subprocess.run(cmd, check=True)
+    # ffmpeg often stops when the last video frame is written and cuts the padded
+    # audio short by a few milliseconds. Remux and pad to the exact picture length
+    # so the slip cannot add up across chunks.
+    pad = out + ".pad.mov"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", out, "-c:v", "copy",
+                    "-af", f"apad,atrim=end={dur_out:.6f}", "-c:a", "pcm_s16le",
+                    "-t", f"{dur_out:.6f}", pad], check=True)
+    os.replace(pad, out)
     return dur_out
 
 
@@ -427,14 +439,14 @@ def main():
     chunk_files = []
     for i, seg in enumerate(cl["segments"]):
         seg_starts.append(t)
-        f = str(work / f"chunk_{i:02d}.mkv")
+        f = str(work / f"chunk_{i:02d}.mov")
         t += render_chunk(seg_src[i], seg, win, band, fps, f, probes[seg_src[i]]["v"]["width"], eff_y, win_h,
                           blur=blur_by_src.get(os.path.realpath(seg_src[i])))
         chunk_files.append(f)
     total = t
     lst = work / "chunks.txt"
     lst.write_text("".join(f"file '{f}'\n" for f in chunk_files))
-    basef = str(work / "base.mkv")
+    basef = str(work / "base.mov")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", basef], check=True)
 
     # 2) sync check on the base (before captions) against the source
@@ -679,12 +691,14 @@ def main():
     duck_end = min(first_word, 2.0)
     inputs = ["-i", capv, "-i", basef]
     flt = []
-    game = "[1:a]aresample=48000:async=1:first_pts=0"  # fill any timestamp gap instead of sliding audio early
+    # Rebuild audio times from the samples themselves, then pad/trim to the exact
+    # picture length (including a still outro). Do not use async or a 3-decimal -t
+    # as the only length control: that let sound and picture drift apart.
+    game = "[1:a]asetpts=PTS-STARTPTS,aresample=48000"
     if duck_end > 0.3:
         game += (f",volume='if(lt(t,{duck_end - 0.2:.3f}),0.55,if(lt(t,{duck_end:.3f}),"
                  f"0.55+0.45*(t-{duck_end - 0.2:.3f})/0.2,1))':eval=frame")
-    if outro_dur:
-        game += ",apad"
+    game += f",apad,atrim=end={total_av:.6f}"
     flt.append(game + "[g]")
     mix = ["[g]"]
     for k, s in enumerate(cl.get("sounds", [])):
@@ -702,7 +716,7 @@ def main():
     flt.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=first[a]")
     premix = str(work / "premix.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(flt), "-map", "0:v", "-map", "[a]",
-                    "-c:v", "copy", "-c:a", "pcm_s16le", "-t", f"{total_av:.3f}", str(work / "premix.mov")], check=True)
+                    "-c:v", "copy", "-c:a", "pcm_s16le", "-t", f"{total_av:.6f}", str(work / "premix.mov")], check=True)
     words_out = [{"start": w["t"], "end": w["end"]} for w in out_words]
     (work / "words_out.json").write_text(json.dumps(words_out))
     lrep = loudness_check.fix(str(work / "premix.mov"), str(out), float(cl.get("loudness_target", -16)), words=words_out)

@@ -20,6 +20,9 @@ A creator's agent ran v2.9 on a real stream, made two good Shorts, and stopped. 
 14. **Done card (`tools/done_card.py`).** Reads the job sheet, checks each deliverable against files on disk, and fails if anything is unaccounted for. Writes a readable `job/DONE.md`.
 15. **Fresh-eyes review (`skills/fresh-eyes/SKILL.md`).** After the done card passes, a second agent that did not make the clips reviews them before the human sees them.
 16. **Walk-down path (was Custom).** The human-facing name is now Walk-down, including the first message to your human, which also says the agent will check in on each stream at three points (the story, the clips and the look) with three options each time. `python3 tools/job.py init --mode custom` still works; `--mode walkdown` is the same path.
+17. **Walk-down looks and brand kit.** Offer three clearly different directions, and tell the human they can mix parts from each.
+18. **Sound and picture stay together** when a Short is built from several clips and a still end card is added. A rounding quirk in a temporary file had let the sound slip a little ahead of the picture by the end (about a twentieth of a second); the first check missed it. The tools now keep them lined up all the way through, and a test covers it.
+
 
 
 ## v2.9.2 (Dec 1, 2026) — fixes from a real test run

@@ -55,7 +55,7 @@ Every stream then starts with the job sheet: `python3 tools/job.py init --mode q
 2. Build or complete the kit: `python3 tools/make_brand_kit.py --name "..." --logo LOGO --avatar AVATAR --mascot MASCOT --primary "#..." --accent "#..." --tagline "their tagline, exactly as written" --handle tiktok=@... --out brand/` (add `--art FILE` for 3D renders or custom graphics, `--secondary` / `--highlight` / `--ink` / `--surface` or `--color name=#hex` for extra colours, and `--existing-intro16 FILE` etc. for pieces they already have, so those are used instead of built). Taglines stay exactly as written; the kit will not force them into capitals.
 3. If your human has little or no branding, the tool builds a complete starter kit in a clean, finished style: logo badge, Shorts brand band, 2 s intro (16:9 and 9:16), end screens (16:9 and 9:16), handle tags, and a caption accent in their colours. It is a starting point your human can keep as is or walk down with you later. Start from what you already know about them: their name, how they talk, the games they love, and their stream highlights. Use what you know as a filter when you search what's working right now. Look for GTA 6 content, formats and moments that fit who they are and what they enjoy, not just what's trending for other creators. Use it to shape how you package their look, never to replace who they are. Show them one example, then ask: "Would you like to brainstorm more personalized details here, or go ahead with this suggestion?" Follow their answer. Never copy another creator's name, logo or look.
 4. Show your human `brand/preview_kit.jpg` and get a yes (or changes) before the first render.
-5. Pick a look (below). No logo, mascot or avatar yet? Don't leave the slot blank and hope. The kit will not silently fill in initials. Pass `--allow-initials` for a starter badge, which is noted loudly, or better, find their mark. On Walk-down, offer three clearly different setup directions when you can (not three slight variations) and walk one down.
+5. Pick a look (below). No logo, mascot or avatar yet? Don't leave the slot blank and hope. The kit will not silently fill in initials. Pass `--allow-initials` for a starter badge, which is noted loudly, or better, find their mark. On Walk-down, offer three clearly different setup directions when you can (not three slight variations) and walk one down. Tell them they can mix parts from each.
 
 ### Pick a look
 
@@ -65,7 +65,7 @@ The looks are editable starting points, not fixed templates: each one is plain P
 
 **Walk-down: picking a look with your human**
 
-Use this when the human wants to pick a look themselves (the Walk-down path). On Walk-down, offer three options when you can (here: three looks). On Quick, pick one yourself and log a ruling.
+Use this when the human wants to pick a look themselves (the Walk-down path). On Walk-down, offer three options when you can (here: three looks), and tell them they can mix parts from each. On Quick, pick one yourself and log a ruling.
 Keep it light. Do not explain fonts, colors, or settings.
 
 1. **Ask their vibe.** One question, plain words: "What do you want your Shorts to feel like?" (funny, cinematic, retro, serious, cute, loud). Let them answer in their own words.
