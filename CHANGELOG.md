@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.9 (Nov 29, 2026) — phone-style covers
+
+1. **In-game phone-style cover** (`tools/make_phone_cover.py`, `tools/assets/phone_handset.png`): a 9:16 cover that places a mid-action frame, the creator's handle, a 3-5 word hook and an optional peek frame inside a hand-held phone, with a name chip and optional corner badge. Brand colours, handle, avatar and name come from `brand/` (or flags). Defaults are generic; no creator-specific names are baked in. Writes 1080x1920 JPG/PNG and 540x960 JPG.
+2. **Shorts skill, section 10**: the cover step is now "always make the phone-style cover by default" (Quick, for the cover = this tool + the brand kit; Custom = the creator's own style). Includes hook rules (no swearing), safe-zone checks, Instagram cover upload (Cover photo > Select from computer; desktop works), and an honest YouTube Shorts note: desktop Studio cannot set a custom Shorts thumbnail, so use the mobile app if it offers an upload, or pick the closest frame and keep frame one looking like the cover. Added to the QA checklist and the creator-approval line. A human walk-down after the first pass is part of the craft.
+3. **Fonts:** Poppins Bold and ExtraBold are bundled for the cover hook and handle (SIL OFL 1.1; `fonts/OFL-Poppins.txt`). Montserrat remains the fallback if Poppins is missing.
+4. **Brand kit sheet:** profile picture / avatar is now gathered in Step 1, because the phone cover uses it.
+5. Unchanged: the 21 looks (6 PBE plus 15 team), the looks menu and loop, the look-picking step, the house look as the default, loudness and true-peak rules, sync, flash and first-frame checks, mini-arcs, the taste sheet, and the two-path (Quick / Custom) start.
+
 ## README pack outro (prepared locally, not a new pack version)
 
 The README now shows a looping animation of the pack outro just below the existing mini-arc demo. The file is `assets/demo/pack-outro.gif`. The Payhip zip is unchanged.

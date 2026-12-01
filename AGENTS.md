@@ -37,6 +37,7 @@ Do steps 1 and 2 ONCE per creator, before any editing. Keep the results; every l
    3. Handles, spelled exactly as they are on each platform. Never guess a handle; mark it [CONFIRM].
    4. Intro / ident, end screen, overlays (16:9 and 9:16 if they have both). End screens are still images (PNG or JPG). If all they have is an end-screen video, the kit tool saves its last frame as the still and tells you; check it.
    5. Art: 3D models or renders, characters, custom graphics, thumbnails they like. Use these on the end card, title card and thumbnails.
+   6. Profile picture or a square avatar (for the in-game phone cover). A logo is fine if they have no pfp yet.
 2. Build or complete the kit: `python3 tools/make_brand_kit.py --name "..." --logo LOGO --primary "#..." --accent "#..." --handle tiktok=@... --out brand/` (add `--art FILE` for 3D renders or custom graphics, and `--existing-intro16 FILE` etc. for pieces they already have, so those are used instead of built).
 3. If your human has little or no branding, the tool builds a complete starter kit in a clean, finished style: logo badge, Shorts brand band, 2 s intro (16:9 and 9:16), end screens (16:9 and 9:16), handle tags, and a caption accent in their colours. It is a starting point your human can keep as is or walk down with you later. Start from what you already know about them: their name, how they talk, the games they love, and their stream highlights. Use what you know as a filter when you search what's working right now. Look for GTA 6 content, formats and moments that fit who they are and what they enjoy, not just what's trending for other creators. Use it to shape how you package their look, never to replace who they are. Show them one example, then ask: "Would you like to brainstorm more personalized details here, or go ahead with this suggestion?" Follow their answer. Never copy another creator's name, logo or look.
 4. Show your human `brand/preview_kit.jpg` and get a yes (or changes) before the first render.
@@ -115,8 +116,12 @@ If you and your human already use premium tools for editing, sound, or music, an
 2. Pull each window with `tools/pull_window.py`. It checks the clip is complete and in sync, shows progress while it works, doesn't repeat a retry that failed the same way, and falls back to a full download (`yt-dlp -N 8`). Never cut from a pull that didn't PASS. Time guide on a modest machine: a 140 s window from a local file takes about 1 to 3 minutes (about 30 s on a fast 8-core box), and a full-VOD fallback can take 10 to 60 minutes for a 2-hour stream. Listen for radio before you render: play each pulled window once, and if in-game radio or other music sits under the moment, pick a different window, mute it, or cut around it. If a planned ending window can't be pulled (the tool refuses a broken file, and the full-VOD fallback is too slow or also fails): don't use a partial file. Cut the story to the last complete, pulled moment, say so in the packaging notes, and try a shorter window around the payoff if you still need that ending.
 3. Write a cut list per Short (`templates/cutlist_example.json`; for a mini-arc, `templates/cutlist_miniarc_example.json`) and run `python3 tools/render_short.py cutlist.json` (add `--look NAME` for a look). Before you render, check the ending: "Does the last beat close the thread, or loop?" It renders in small chunks, adds the brand band, puts the handle tag and any thread label in a strip above the gameplay, captions (hook visible on frame one; mild swearing is masked unless you turn that off), pack sounds and safe loudness, and checks sync, the first frame, loudness and flashes. A skipped content-sync is a WARN, not a PASS. Only a PASS report is ready to show. If your transcript is in VOD seconds, set `"pull_start"` to the VOD start of this pull (or you'll get a clear error instead of a Short with no captions).
 4. Cut the long-form with `python3 tools/render_longform.py cutlist.json` (`templates/cutlist_longform_example.json`, and the 16:9 recipes in the long-form skill, section 11, if you ever need to do a step by hand). It uses the same frame-snap, sync, loudness and flash checks as the Shorts tool.
-5. Come back with the Shorts, the long-form, and a packaging set: title options, description, keywords and hashtags, chapters, thumbnail ideas, a pinned-comment draft, and how each Short links to the long-form and the creator's other content.
-6. Nothing gets posted, sent or shared until your human approves the files and the text. The human walk-down (your human, with you) is part of the craft: show the cuts, take their notes, make new versions, keep the old ones.
+5. Come back with the Shorts, the long-form, and a packaging set: title options, description, keywords and hashtags, chapters, a phone-style cover for each Short (see below), a pinned-comment draft, and how each Short links to the long-form and the creator's other content.
+6. Nothing gets posted, sent or shared until your human approves the files and the text, including each cover. The human walk-down (your human, with you) is part of the craft: show the cuts, take their notes, make new versions, keep the old ones.
+
+### Phone-style covers (default for every Short and Reel)
+
+Always build the in-game phone cover unless the creator already has their own cover style. Use `python3 tools/make_phone_cover.py --still FRAME.jpg --hook "3 to 5 words" --highlight WORD --brand brand/ --out work/cover`. Pick a mid-action readable frame, keep the hook clean (no swearing), and show the 1080x1920 and 540x960 files with the cut. Instagram: Cover photo > Select from computer (desktop works). YouTube Shorts: desktop Studio cannot set a custom Shorts thumbnail; set it from the mobile app if it offers an upload, or pick the closest frame and keep frame one looking like the cover. Details are in the Shorts skill, section 10.
 
 ## What's in this pack
 
@@ -147,10 +152,12 @@ tools/
   loudness_check.py        Loudness check and fix, with the loud-game-sound guard
   flash_check.py           Camera-flash / strobe luma-jump check
   make_brand_kit.py        Builds or completes the creator's brand kit (--look, --preview-still)
+  make_phone_cover.py      In-game phone-style cover (1080x1920 and 540x960) from a frame + brand kit
   looks.py                 The 21 Shorts looks (6 PBE, 15 team; ids in looks/menu.md), and a preview of all of them in one brand
   looks_team_1.py          The 15 team looks (three files, looks_team_1 to looks_team_3; loaded by looks.py)
   captions.py              Word-by-word caption builder (auto-fit, line breaks, frame-one hook, caption masking). `--demo` takes an output folder, not a file (`python3 tools/captions.py --demo caption_demo`)
   media.py                 Shared helpers
+  assets/phone_handset.png Handset template used by make_phone_cover.py
 looks/                     One thumbnail per PBE look (real render_short.py output), plus the 21-look menu:
                            menu.png (the picture), menu.md (one line per number), loop.mp4 and loop.gif (all 21 moving)
 fonts/                     Montserrat, Oswald and the look fonts (SIL Open Font License, two Apache 2.0; see FONTS-LICENSES.md)
@@ -169,7 +176,7 @@ sounds/                    8 free sounds (WAV + MP3), README and LICENSE
 
 ## Fonts and sounds
 
-Bundled fonts are under the SIL Open Font License 1.1, except Special Elite and Permanent Marker (Apache License 2.0). The built-in looks use: Montserrat and Oswald (house look), Orbitron (neon), Press Start 2P (pixel), DM Serif Display and Lato (luxe), Anton (hazard), Fredoka (pastel); the team looks add more (listed in `fonts/FONTS-LICENSES.md`). The list and each license file are in `fonts/FONTS-LICENSES.md`.
+Bundled fonts are under the SIL Open Font License 1.1, except Special Elite and Permanent Marker (Apache License 2.0). The built-in looks use: Montserrat and Oswald (house look), Orbitron (neon), Press Start 2P (pixel), DM Serif Display and Lato (luxe), Anton (hazard), Fredoka (pastel); the team looks add more (listed in `fonts/FONTS-LICENSES.md`). Poppins Bold and ExtraBold are used for the phone-style cover hook and handle. The list and each license file are in `fonts/FONTS-LICENSES.md`.
 
 The 8 sounds are free to use, even in monetized videos, with no credit required. Details are in `sounds/LICENSE.md`.
 
