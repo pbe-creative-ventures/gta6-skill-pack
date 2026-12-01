@@ -22,6 +22,7 @@ A creator's agent ran v2.9 on a real stream, made two good Shorts, and stopped. 
 16. **Walk-down path (was Custom).** The human-facing name is now Walk-down, including the first message to your human, which also says the agent will check in on each stream at three points (the story, the clips and the look) with three options each time. `python3 tools/job.py init --mode custom` still works; `--mode walkdown` is the same path.
 17. **Walk-down looks and brand kit.** Offer three clearly different directions, and tell the human they can mix parts from each.
 18. **Sound and picture stay together** when a Short is built from several clips and a still end card is added. A rounding quirk in a temporary file had let the sound slip a little ahead of the picture by the end (about a twentieth of a second); the first check missed it. The tools now keep them lined up all the way through, and a test covers it.
+19. The "What's new in v2.10" note on the pack's front page is now a short numbered list. The two-ways picture says Walk-down path, not Custom path.
 
 
 

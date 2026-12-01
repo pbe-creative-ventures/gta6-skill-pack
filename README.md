@@ -32,7 +32,18 @@ everything before anything is posted.
 
 ## What's new in v2.10
 
-Story first, and nothing fails quietly. Your agent now starts every stream with a short job sheet: it names the one story the stream keeps coming back to, plans the long-form around it, and picks the Shorts from inside that story, so the long-form is the main event, not an afterthought. Quick and Walk-down make the same set of videos; Quick writes down each choice it made so you can undo it, and Walk-down checks in with you on the story, the clips and the look, with three options at each when it can. You can mix parts from the three look directions. A Short built from several clips with a still end card keeps the sound and the picture lined up. The outro is set once, at the start: if you already have one, that's the default; if not, your agent can help you set one up, or use a simple final frame. A check runs before every render and stops with a plain fix when something's missing (like caption words), instead of making a Short with no captions. New tools write the cut lists from the plan, remember your channel's caption word fixes, and scan long streams in pieces that pick up where they left off. The brand kit now takes an avatar or a mascot, extra colours, and your tagline exactly as you wrote it — it will not quietly fill in initials. A done card checks every output against the files on disk, and a second pair of eyes reviews the clips before you do. A human walk-down after the first pass is part of the craft.
+Story first, and nothing fails quietly.
+
+1. Your agent starts every stream with a short job sheet. It names the one story the stream keeps coming back to, plans the long-form around it, and picks the Shorts from inside that story.
+2. Quick and Walk-down make the same set of videos. Quick writes down every choice so you can undo it. Walk-down checks in with you on the story, the clips and the look, with three options each time, and you can mix parts from all three looks.
+3. The outro is set once, at the start. If you have one, it's the default; if not, your agent can help you set one up or use a simple final frame.
+4. A check runs before every render and stops with a plain fix when something's missing, so you'll never get a Short without captions by accident.
+5. Sound and picture now stay lined up when a Short ends on a still end card.
+6. New tools write the cut lists from the plan, remember your channel's caption word fixes, and scan long streams in pieces that pick up where they left off.
+7. The brand kit takes an avatar or a mascot, extra colors, and your tagline exactly as you wrote it.
+8. A done card checks every output against the actual files, and a second agent reviews the clips before you see them.
+
+A human walk-down after the first pass is part of the craft.
 
 ## What's new in v2.9.2
 
