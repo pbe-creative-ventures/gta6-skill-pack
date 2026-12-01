@@ -14,7 +14,7 @@ v2.9.2: how a URL is pulled (--method auto, the default), in this order, stoppin
 first pull that passes every check:
   1. PIECES: read the stream's playlist (HLS, which Twitch uses) and download ONLY the
      ~10 s pieces that cover the window (plus a little padding), several at once, each
-     with its own timeout and retries. Join them, turn them into an .mp4 (a raw .ts gave a
+     with its own timeout and retries; a stalled piece resumes where it stopped (HTTP Range). Join them, turn them into an .mp4 (a raw .ts gave a
      0.9 s sync error in testing), then cut the window locally. A 140 s window is about
      15 small files, not the whole stream.
   2. STREAM: the older direct pull (ffmpeg reads the stream URL). If a try fails it retries
@@ -182,6 +182,34 @@ def fetch(url, timeout):
     return data
 
 
+def fetch_resume(url, part, timeout):
+    """Download url into part, continuing from the bytes already in part (HTTP Range).
+    Raises on a stall (no bytes for `timeout` s) or a short body; what arrived is kept."""
+    have = os.path.getsize(part) if os.path.exists(part) else 0
+    hdr = dict(UA)
+    if have:
+        hdr["Range"] = f"bytes={have}-"
+    req = urllib.request.Request(url, headers=hdr)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        if have and r.status != 206:      # server ignored the range: start over
+            have = 0
+        total = None
+        cr = r.headers.get("Content-Range")
+        if cr and "/" in cr and cr.split("/")[-1].isdigit():
+            total = int(cr.split("/")[-1])
+        elif r.headers.get("Content-Length"):
+            total = have + int(r.headers["Content-Length"])
+        with open(part, "ab" if have else "wb") as f:
+            while True:
+                chunk = r.read(256 * 1024)
+                if not chunk:
+                    break
+                f.write(chunk)
+    size = os.path.getsize(part)
+    if total is not None and size < total:
+        raise IOError(f"short read ({size} of {total} bytes)")
+
+
 def media_playlist(source, timeout):
     """(playlist URL, text) of the media playlist for this source, or raise."""
     if re.search(r"\.m3u8(\?|$)", source):
@@ -251,20 +279,20 @@ def pull_pieces(source, start, dur, out_mp4, work, pad=2.0, timeout=30, tries=6,
             done["n"] += 1
             return dest
         last = None
+        part = dest + ".tmp"
         for n in range(1, tries + 1):
             try:
-                data = fetch(pu, timeout)
-                if len(data) < 188:
+                fetch_resume(pu, part, timeout)    # keeps what already arrived (HTTP Range) on a retry
+                if os.path.getsize(part) < 188:
                     raise IOError("empty piece")
-                with open(dest + ".tmp", "wb") as f:
-                    f.write(data)
-                os.replace(dest + ".tmp", dest)
+                os.replace(part, dest)
                 done["n"] += 1
                 say(f"pieces: {done['n']}/{len(want)} done, {int(time.time() - t0)} s elapsed")
                 return dest
             except Exception as e:
                 last = e
-                say(f"pieces: piece {k + 1} try {n} failed ({str(e)[:80]}); retrying")
+                got = os.path.getsize(part) if os.path.exists(part) else 0
+                say(f"pieces: piece {k + 1} try {n} stopped ({str(e)[:70]}); {got // 1024} KB kept, resuming")
                 time.sleep(min(8, 1.5 * n))
         raise IOError(f"piece {k + 1} failed {tries} times: {last}")
 
@@ -330,7 +358,7 @@ def real_main():
     ap.add_argument("--stall-timeout", type=int, default=90,
                     help="stop a pull that makes no progress for this many seconds (then retry or fall back)")
     ap.add_argument("--piece-timeout", type=int, default=30, help="seconds before one stalled piece is retried")
-    ap.add_argument("--piece-tries", type=int, default=6)
+    ap.add_argument("--piece-tries", type=int, default=12, help="tries per piece; each try keeps what already arrived")
     ap.add_argument("--allow-full-download", action="store_true",
                     help="last resort: download the WHOLE VOD (about 2.4 GB for 2 hours). Off by default.")
     ap.add_argument("--full-vod-cache", default="vod/full_vod.mp4",
