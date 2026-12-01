@@ -1,0 +1,238 @@
+{
+ "pack_version": "2.10",
+ "created": "2026-12-01 12:07",
+ "mode": "quick",
+ "stage": "plan",
+ "creator": {
+  "name": "Slimspen",
+  "brand_dir": "brand",
+  "voice": "templates/VOICE.md",
+  "taste": ""
+ },
+ "vod": {
+  "url": "VOD_URL",
+  "title": "Slim's Nov 28 stream (save the whale)",
+  "length": "1:38:18",
+  "scan_dir": "scan",
+  "words": "scan/words.json"
+ },
+ "spine": {
+  "sentence": "Slim tries to do one good deed, and Florida makes him pay for it all night.",
+  "story": "A crystal lady talks Slim into breaking an orca out of the oceanarium. He pulls it off, and the whale eats her. After that, Florida pushes back: a deer, a gator, a grandma, a hammerhead that ignores him, the cops. By the end he gives up on being good, starts a no-weapons knockout spree, gets BUSTED, and tells the kids to stay out of trouble.",
+  "decided_by": "agent",
+  "at": "2026-12-01 12:08"
+ },
+ "longform": {
+  "id": "LF",
+  "status": "planned",
+  "title_working": "We Saved a Whale in GTA 6 (It Ate Her)",
+  "reason": "",
+  "chapters": [
+   {
+    "id": "C1",
+    "name": "The Crazy Lady",
+    "vod_in": "0:38:11",
+    "vod_out": "0:45:23",
+    "serves_spine": "the setup: a stranger asks Slim to do a good deed (free the orca)"
+   },
+   {
+    "id": "C2",
+    "name": "The Break-In",
+    "vod_in": "0:46:10",
+    "vod_out": "0:59:13",
+    "serves_spine": "the good deed goes wrong: fence, crystals, MISSION FAILED"
+   },
+   {
+    "id": "C3",
+    "name": "Save the Whale",
+    "vod_in": "0:59:44",
+    "vod_out": "1:08:03",
+    "serves_spine": "he pulls it off, and the whale eats her"
+   },
+   {
+    "id": "C4",
+    "name": "Florida Man",
+    "vod_in": "1:11:10",
+    "vod_out": "1:30:07",
+    "serves_spine": "the good guy is done; Florida (deer, gator, grandma, sharks, cops) pushes back"
+   },
+   {
+    "id": "C5",
+    "name": "No Weapons",
+    "vod_in": "1:30:27",
+    "vod_out": "1:37:33",
+    "serves_spine": "he gives up being good: KO spree, BUSTED, 'stay out of trouble'"
+   }
+  ],
+  "file": ""
+ },
+ "shorts": [
+  {
+   "id": "S1",
+   "title_working": "I Went Looking for Sharks in GTA 6",
+   "type": "single",
+   "from_chapter": "C4",
+   "serves_spine": "right after he saves a whale, the ocean ignores him: a hammerhead swims past like he isn't there",
+   "hook": "where are the sharks?",
+   "punch_words": [
+    "sharks",
+    "hammerhead",
+    "shark",
+    "disappointing",
+    "boring",
+    "disappointed",
+    "move"
+   ],
+   "beats": [
+    {
+     "vod_in": 4527.0,
+     "vod_out": 4532.6,
+     "x": 580
+    },
+    {
+     "vod_in": 4589.9,
+     "vod_out": 4596.9,
+     "x": 580
+    },
+    {
+     "vod_in": 4609.7,
+     "vod_out": 4613.7,
+     "x": 580
+    },
+    {
+     "vod_in": 4660.2,
+     "vod_out": 4668.4,
+     "x": 580,
+     "replay": {
+      "vod_in": 4661.6,
+      "vod_out": 4664.8
+     }
+    },
+    {
+     "vod_in": 4671.8,
+     "vod_out": 4679.0,
+     "x": 580
+    }
+   ],
+   "sounds": [
+    {
+     "file": "sounds/wav/PBE_05_dun-dun-dun-sting.wav",
+     "at": 16.4,
+     "db": -16
+    },
+    {
+     "file": "sounds/wav/PBE_03_slow-mo-sub-drop.wav",
+     "at": 24.8,
+     "db": -15
+    },
+    {
+     "file": "sounds/wav/PBE_02_sad-trombone.wav",
+     "at": 35.3,
+     "db": -17
+    }
+   ],
+   "status": "planned",
+   "file": ""
+  }
+ ],
+ "pulls": [
+  {
+   "file": "work/pull_C4.mp4",
+   "vod_start": 4470
+  }
+ ],
+ "covers": {
+  "status": "planned",
+  "files": []
+ },
+ "packaging": {
+  "status": "planned",
+  "file": ""
+ },
+ "touch_up_list": {
+  "status": "planned",
+  "file": ""
+ },
+ "outro": {
+  "decision": "on",
+  "source": "existing",
+  "file": "brand/endscreen_9x16.png",
+  "dur": 1.5,
+  "why": "Slim's earlier Shorts already end on the PBE pack outro, so the Quick rule keeps it",
+  "at": "2026-12-01 12:08"
+ },
+ "checkpoints": {
+  "spine": {
+   "status": "ruled",
+   "note": "agent ruling"
+  },
+  "clips": {
+   "status": "ruled",
+   "note": "agent ruling",
+   "at": "2026-12-01 12:08"
+  },
+  "look": {
+   "status": "ruled",
+   "note": "agent ruling",
+   "at": "2026-12-01 12:08"
+  },
+  "outro": {
+   "status": "ruled",
+   "note": "agent ruling",
+   "at": "2026-12-01 12:08"
+  }
+ },
+ "rulings": [
+  {
+   "at": "2026-12-01 12:08",
+   "what": "spine: Slim tries to do one good deed, and Florida makes him pay for it all night.",
+   "why": "the whale mission is the longest stretch with the most talk, and the stream ends on 'stay out of trouble', which answers it",
+   "cost_if_wrong": "the long-form tells a 'good deed' story the creator doesn't see; re-plan chapters (about 10 minutes)",
+   "undo": "job.py spine \"...\" --by human"
+  },
+  {
+   "at": "2026-12-01 12:08",
+   "what": "clips: S1 = the shark moment (1:15:27-1:17:59), 5 beats",
+   "why": "irony a stranger gets in 3 s, the shark is on screen, and it sits inside chapter C4",
+   "cost_if_wrong": "a weaker Short gets posted; swap it for another C4 moment",
+   "undo": ""
+  },
+  {
+   "at": "2026-12-01 12:08",
+   "what": "look: house look with Slim's existing Look B band",
+   "why": "it's what his Shorts already use",
+   "cost_if_wrong": "a look he didn't pick; switch with --look and re-render",
+   "undo": ""
+  },
+  {
+   "at": "2026-12-01 12:08",
+   "what": "outro: on (brand/endscreen_9x16.png, 1.5 s)",
+   "why": "Slim's earlier Shorts already end on the PBE pack outro, so the Quick rule keeps it",
+   "cost_if_wrong": "Shorts end differently from the creator's other Shorts; re-render without/with the outro (about 1 minute each)",
+   "undo": "job.py outro on|off ... --by human, then re-render"
+  }
+ ],
+ "log": [
+  {
+   "at": "2026-12-01 12:07",
+   "event": "job sheet created, mode quick"
+  },
+  {
+   "at": "2026-12-01 12:08",
+   "event": "spine set by agent"
+  },
+  {
+   "at": "2026-12-01 12:08",
+   "event": "ruling: clips: S1 = the shark moment (1:15:27-1:17:59), 5 beats"
+  },
+  {
+   "at": "2026-12-01 12:08",
+   "event": "ruling: look: house look with Slim's existing Look B band"
+  },
+  {
+   "at": "2026-12-01 12:08",
+   "event": "outro on (agent): Slim's earlier Shorts already end on the PBE pack outro, so the Quick rule keeps it"
+  }
+ ],
+ "_example": "SAMPLE: a real stream (Slim's Nov 28 GTA 6 stream), planned the v2.10 way after the fact, at the 'plan checked, ready to cut' stage. Chapter times are the real ones; S1 is the real shark Short's beats. The real stream also gave more Shorts (whale, KO spree, grandma, gator, lose the cops, deer and grenade, car insurance, two crazy-lady cuts, where's my car); a full sheet would list each with its beats."
+}

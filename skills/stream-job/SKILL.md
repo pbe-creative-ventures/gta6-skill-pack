@@ -1,0 +1,94 @@
+---
+name: stream-job
+description: >-
+  Use first, whenever you turn a creator's gaming stream VOD into Shorts and a long-form
+  with PBE's GTA 6 Skill Pack. It sets the finish line, the story-first order, the Quick and
+  Custom paths, and the job sheet you fill in and read back. The craft lives in the Shorts
+  and long-form skills; this skill decides what gets made and when you're done.
+---
+# The stream job (start here)
+
+Pack v2.10. This is the short front page. It tells you what the job is, in what order, and when it's finished. The how-to for each piece lives in deeper files (the table at the end).
+
+## Why this page exists
+
+An agent on an earlier version cut two good Shorts from a stream and stopped. It had read the long-form step. It even noticed both clips came from the same story. But nothing in front of it said the job wasn't finished, so the Shorts looked like the finish line. Its own suggestion was to name the story before cutting anything. That's what this page does, and the job sheet holds you to it on disk so you don't have to remember.
+
+## The job, in one line
+
+**One stream in → Shorts plus one long-form that ties them together, each with a cover and packaging, plus a touch-up list for your human.** Any piece you don't make is skipped *with a written reason* or *waiting on your human*. Nothing just goes missing.
+
+## The order
+
+1. **Send the first message** (README, "First message to your human"): Quick or Custom. No answer means Quick, and you keep going.
+2. **Open the job sheet.** `python3 tools/job.py init --mode quick` (or `custom`). It writes `job/job.json` and a readable `job/JOB.md`. Branding and VOICE.md (README Steps 1 and 2) happen once per creator, before this if they're new.
+3. **Scan the whole stream.** `python3 tools/scan_stream.py vod/audio.m4a --out scan`. It works in chunks and saves as it goes, so a 6-hour stream can stop and pick up where it left off. Watch the top candidates; loud isn't the same as good.
+4. **Name the story spine. This is the gate before any cutting.** One sentence: the goal, complaint or running problem the stream keeps coming back to. Then a short paragraph: how it starts, what keeps getting in the way, how it ends. `python3 tools/job.py spine "..." --story "..."`. If the paragraph reads like a list of clips, keep looking. (Long-form skill, section 3.)
+5. **Plan the long-form first, as 3 to 5 chapters with VOD times**, each one moving the spine forward. Then pick the Shorts **from inside the chapters**: each Short gets `from_chapter` and a `serves_spine` line. The long-form is the trunk; the Shorts are its best branches. This order is why the long-form doesn't get forgotten.
+   - Shorts only is allowed when there's truly no story (a 20-minute stream of one moment, say). Write that down: `python3 tools/job.py mark LF skipped --reason "..."`.
+6. **Check the plan:** `python3 tools/job.py check --stage cut`. It fails, with the fix, until the spine, chapters and Shorts are there.
+7. **Pull, write cut lists, render.** Pull each window with `tools/pull_window.py`; `python3 tools/make_cutlist.py --dry-run` shows every beat with what's said in it and tells you which windows still need a pull; then run it without `--dry-run`; then `render_longform.py` / `render_short.py`. Both renderers run `tools/preflight.py` first and refuse to render a broken cut list.
+8. **Covers, packaging, touch-up list** (README Step 4 and the Shorts skill, section 10).
+9. **Close every item:** `python3 tools/job.py mark ID made --file PATH` (or `skipped --reason`, or `waiting --on`), then `python3 tools/job.py check --stage done`. Only a PASS here means the job is done.
+
+## Quick and Custom make the same things
+
+The two paths differ only in **where your human weighs in**, never in what gets made. A Quick run is not a smaller job.
+
+**Quick (no questions).** You decide everything yourself and keep going. Each decision a human might want to change is written as a **ruling**: what you decided, why, and what it costs if you're wrong.
+```
+python3 tools/job.py spine "..." --story "..." --by agent --why "..." --cost "..."
+python3 tools/job.py ruling --checkpoint clips --what "S1 = ..., S2 = ..." --why "..." --cost "..."
+python3 tools/job.py ruling --checkpoint look --what "house look in their colours" --why "..." --cost "..."
+python3 tools/job.py outro off --why "they don't end Shorts on one"
+```
+Your human reads the rulings at the end and can undo any of them. A default they never hear about is one they can't reject, so the rulings go in your hand-off message too.
+
+**Custom (walked down).** Same steps, with a short stop at four checkpoints: the **spine**, the **clips**, the **look**, and the **outro**. At each one, show the thing (one sentence, a list, a picture) and ask one plain question. Record the answer: `python3 tools/job.py checkpoint spine approved --note "they said ..."`. If your human goes quiet at a checkpoint, rule it yourself, mark it `ruled`, and keep going; show them when they're back.
+
+**Outro rule (both paths).** Quick: use an outro only if you and your human already end Shorts on one; otherwise it's off. Custom: ask the three outro questions (README, Outro rule) at the outro checkpoint. Either way, the decision goes on the job sheet (`job.py outro ...`) and the cut lists follow it; preflight stops a cut list that disagrees.
+
+## The only reasons to stop
+
+Stop and ask your human only for these:
+1. Footage you don't have the right to cut, or something the pack's limits rule out (README, "A few important limits").
+2. Anything that posts, sends, shares or spends. That always waits for your human's yes.
+3. A tool keeps failing after you've followed its FIX line, and there's no other way through (say what you tried).
+4. A Custom checkpoint, when your human is there to answer.
+
+Everything else is a ruling: decide, write it down, keep going.
+
+## When you feel like stopping early
+
+| What it sounds like | The answer |
+|---|---|
+| "Two Shorts is enough." | The job is Shorts plus a long-form, or a written reason why there isn't one. |
+| "The long-form is optional." | It's skippable, with a reason on the job sheet. It isn't forgettable. |
+| "I'll find the story after I cut the Shorts." | Story first. The Shorts come from inside the chapters. |
+| "There isn't a story in this stream." | Look for the complaint or goal your creator keeps coming back to. If there truly isn't one, write that down as the reason. |
+| "My human didn't answer, so I'll wait." | No answer means Quick: rule it, log it, keep going. |
+| "The render finished, so it's done." | Done is a PASS report and a `made` line with the file. A finished render with a WARN isn't done. |
+| "Captions are missing, but it rendered." | It won't render now. Fix the words file, or say `--no-captions` on purpose. |
+| "I lost track of where I was." | `python3 tools/job.py status` and `scan/progress.json`. Trust the files over your memory. |
+
+## If you lose your place
+
+Read `job/JOB.md` (or run `python3 tools/job.py status`). It lists what's made, what's left, every ruling, and the next action. A long scan keeps its own place in `scan/progress.json`; run the same scan command again to continue.
+
+## A human walk-down is part of the craft
+
+The first pass is a first pass. When you hand it over, include the rulings and a short "still needs a human touch" list (anything you couldn't check yourself: listening on a phone, words you fixed by hand, a crop that needs their eye). Your human's notes make the second pass. That's the normal shape of the work, not a sign the first pass failed.
+
+## Where things are
+
+| You need | Read or run |
+|---|---|
+| The first message, branding, voice, looks, install | README.md (or AGENTS.md), Steps 1 to 3 |
+| Finding moments, cutting Shorts, captions, covers | skills/gaming-stream-shorts/SKILL.md |
+| The spine, chapters, long-form structure | skills/gaming-stream-longform/SKILL.md, sections 3 and 4 |
+| A filled-in job sheet from a real stream | examples/job-example/ (JOB.md and job.json) |
+| Job sheet commands | `python3 tools/job.py --help` |
+| Whole-stream scan that can resume | `python3 tools/scan_stream.py --help` |
+| Cut lists from the job sheet | `python3 tools/make_cutlist.py --help` |
+| Checks before any render | `python3 tools/preflight.py --help` |
+| Channel word fixes for captions | `python3 tools/wordfix.py --help` (brand/word_fixes.json) |

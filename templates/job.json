@@ -1,0 +1,39 @@
+{
+ "_help": "Job sheet template (v2.10). Create yours with: python3 tools/job.py init --mode quick|custom. Times can be seconds (4527.3) or H:MM:SS (1:15:27). Status of every deliverable ends as made (with file), skipped (with reason) or waiting (on what). See skills/stream-job/SKILL.md.",
+ "pack_version": "2.10",
+ "created": "",
+ "mode": null,
+ "stage": "setup",
+ "creator": {"name": "", "brand_dir": "brand", "voice": "templates/VOICE.md", "taste": ""},
+ "vod": {"url": "", "title": "", "length": "", "scan_dir": "scan", "words": "scan/words.json"},
+ "spine": {"sentence": "", "story": "", "decided_by": ""},
+ "longform": {
+  "id": "LF",
+  "status": "planned",
+  "title_working": "",
+  "reason": "",
+  "chapters": [
+   {"id": "C1", "name": "", "vod_in": "", "vod_out": "", "serves_spine": "", "clips": []}
+  ],
+  "file": ""
+ },
+ "shorts": [
+  {"id": "S1", "title_working": "", "type": "single", "from_chapter": "C1", "serves_spine": "",
+   "hook": "", "beats": [{"vod_in": "", "vod_out": ""}], "punch_words": [], "status": "planned", "file": ""}
+ ],
+ "pulls": [
+  {"file": "work/pull_C1.mp4", "vod_start": ""}
+ ],
+ "covers": {"status": "planned", "files": []},
+ "packaging": {"status": "planned", "file": ""},
+ "touch_up_list": {"status": "planned", "file": ""},
+ "outro": {"decision": null, "source": "", "file": "", "dur": null, "why": ""},
+ "checkpoints": {
+  "spine": {"status": "todo"},
+  "clips": {"status": "todo"},
+  "look": {"status": "todo"},
+  "outro": {"status": "todo"}
+ },
+ "rulings": [],
+ "log": []
+}

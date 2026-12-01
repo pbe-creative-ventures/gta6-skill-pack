@@ -11,7 +11,7 @@ description: >-
 
 This skill is the long-form half of the pack. Use it together with `gaming-stream-shorts`. One VOD goes in. You get a set of Shorts, based on how good and long the stream was, and one long-form story that ties them together.
 
-Pack v2.9.2 (Dec 1, 2026): do README steps 1 and 2 once first (brand/ folder and VOICE.md). The Taste setup (Step 2b, TASTE.md) is optional. If your human has no direction yet, use the fallback in those steps. If your human can't answer right now, proceed with that fallback, log the gates as skipped, and show your human the results before anything is posted. The long-form uses the same brand kit and voice as the Shorts, so the channel looks and sounds like one creator. Prefer `python3 tools/render_longform.py cutlist.json` (see `templates/cutlist_longform_example.json`); the recipes below are the manual fallback.
+Pack v2.10 (Dec 2026). Start with `skills/stream-job/SKILL.md`. Since v2.10 the long-form is planned FIRST: you name the story spine, lay out the chapters with VOD times on the job sheet, and then pick the Shorts from inside those chapters. That's what keeps the long-form from becoming an afterthought. Do README steps 1 and 2 once first (brand/ folder and VOICE.md). The Taste setup (Step 2b, TASTE.md) is optional. If your human has no direction yet, use the fallback in those steps. If your human can't answer right now, proceed with that fallback, log the gates as skipped, and show your human the results before anything is posted. The long-form uses the same brand kit and voice as the Shorts, so the channel looks and sounds like one creator. Prefer `python3 tools/make_cutlist.py --only LF` (it writes the long-form cut list from the chapters) and then `python3 tools/render_longform.py cutlists/LF.json` (fields: `templates/cutlist_longform_example.json`); the recipes below are the manual fallback.
 
 ## 0. Ground rules (read first)
 
@@ -43,13 +43,16 @@ Pack v2.9.2 (Dec 1, 2026): do README steps 1 and 2 once first (brand/ folder and
 
 ## 3. Find the story, then the Shorts
 
+The order matters. Name the spine (step 4 below) before you cut anything; it's a gate, and the tools check for it. Then plan the chapters, then choose the Shorts from inside them. Write each step on the job sheet (`tools/job.py`), so the plan survives a lost context and your human can see it.
+
 1. Scan the VOD the same way the Shorts skill does (section 3): loudness spikes, transcript, repeats, chat velocity, and any moments the streamer marked. Those signals FIND candidates; story value decides which ones matter. If your human did the optional Taste setup, read TASTE.md first and let it weight your picks. If not, nothing is missing.
 2. Watch every candidate, don't just read it, and score it the way the Shorts skill does (3.4): setup and payoff, a plan going wrong, fail then redemption, callbacks and running jokes, the creator's reaction to their own plan, in-character reactions and skits, irony, and a payoff a stranger gets. Penalize "loud but nothing visible" (3.5): in the long-form a great line over a menu can still work as a bridge, but it can't carry a chapter.
 3. Count Shorts by quality, not by a quota. A strong, long stream yields more Shorts. A quiet or short stream yields fewer. Each Short is either a single moment or a mini-arc of 2 to 4 beats on one thread (Shorts skill, 3.6). Two great moments make two Shorts. Every Short you mark must end on a punchline, a line that wraps the thread, or a loop back to the start (Shorts skill, 3.6.3.3 and 4.4).
 4. Then find the story spine: one complaint, goal, or running problem that the stream actually keeps coming back to. Examples: "I just want to do one mission," "we are only here for this heist," "I am trying to get home." The spine is what ties the Shorts together. If you cannot name it in one sentence, keep looking. A mini-arc's thread is often a small version of the spine; when it is, the long-form tells the full version.
 5. List the biggest moments in stream order. Mark which ones are Shorts (single or mini-arc), which are smaller gems that only belong in the long-form (setups that pay off later, callbacks), and which are noise.
 6. Write a one-paragraph story in plain language: how it starts, what keeps getting in the way, and how it ends. If that paragraph is only a list of clips, you do not have a story yet.
-7. Before cutting, show your human the spine and your top picks with one-line reasons if they're around; if not, proceed and keep the list in your packaging notes.
+7. Put it on the job sheet: `python3 tools/job.py spine "one sentence" --story "the paragraph"`, then the chapters (3 to 5, each with `vod_in`, `vod_out`, a `serves_spine` line, and the `clips` you keep), then the Shorts with `from_chapter`. On Custom, show your human the spine and your picks with one-line reasons and record their answer (`job.py checkpoint spine approved`). On Quick, choose it yourself and log it as a ruling (`--by agent --why ... --cost ...`), then keep going.
+8. Only if the stream has no story at all (for example, 20 minutes of one moment), skip the long-form with a written reason: `python3 tools/job.py mark LF skipped --reason "..."`. "The Shorts are enough" is not a reason.
 
 ## 4. Structure
 
@@ -120,7 +123,7 @@ Offer the creator a short package they can accept, change or reject. Do not uplo
 
 ## 10. How this pairs with Shorts
 
-1. Do the scan once. Pick Shorts and the long-form spine from the same pass.
+1. Do the scan once (`tools/scan_stream.py`). Name the spine and plan the long-form chapters first, then pick the Shorts from inside them, all from the same pass.
 2. Cut the Shorts with `gaming-stream-shorts`. Cut the long-form with this skill.
 3. The number of Shorts follows the stream: more good moments and a longer VOD mean more Shorts. The long-form is always one story, not one video per moment.
 4. After the creator posts the long-form, go back and attach the same-VOD links to the Shorts and Reels, as in the Shorts skill, section 16.

@@ -50,6 +50,9 @@ sys.path.insert(0, str(TOOLS))
 import captions as C  # noqa: E402
 from media import probe, media_duration  # noqa: E402
 import sync_check, loudness_check, flash_check  # noqa: E402
+import preflight as PF  # noqa: E402
+import wordfix as WF  # noqa: E402
+APPLIED = {}
 
 W, H = 1920, 1080
 CAP_CX, CAP_Y, CAP_MAX_W = 960, 880, 1500
@@ -325,7 +328,9 @@ def build_captions(words, timeline, fixes, punch, accent, mask=True):
         for w in words:
             st = w["start"] - ps
             if a <= st < b - 0.05:
-                txt = fixes.get(w["w"], w["w"])
+                txt, hit = WF.apply(w["w"], fixes)
+                if hit:
+                    APPLIED[norm(w["w"])] = APPLIED.get(norm(w["w"]), 0) + 1
                 if mask:
                     txt = C.mask_swear_token(txt)
                 if not norm(txt):
@@ -383,10 +388,14 @@ def main():
                                  "(template: templates/cutlist_longform_example.json).",
                                  epilog="Exit 0 only if every check passes. Report: <out>.report.json")
     ap.add_argument("cutlist", help="the long-form cut list (JSON)")
+    ap.add_argument("--no-captions", action="store_true", help="no captions ON PURPOSE (otherwise missing words is an error)")
+    ap.add_argument("--no-job", action="store_true", help="render without a job sheet on purpose (one-off test)")
     args = ap.parse_args()
     cl_path = Path(args.cutlist).resolve()
     base = cl_path.parent
+    pf_warn, _ = PF.run_or_exit(cl_path, no_captions=args.no_captions, no_job=args.no_job)   # v2.10: fail loud first
     cl = json.loads(cl_path.read_text())
+    captions_off = bool(args.no_captions or cl.get("captions") is False)
     brand = Path(resolve(base, cl.get("brand", "brand")))
     kit = json.loads((brand / "kit.json").read_text()) if (brand / "kit.json").exists() else {}
     colors = kit_colors(kit)
@@ -403,7 +412,7 @@ def main():
     if not fps:
         fps = 30.0
     work = Path(tempfile.mkdtemp(prefix="render_lf_", dir=str(out.parent)))
-    report = {"out": str(out), "checks": {}, "warnings": []}
+    report = {"out": str(out), "checks": {}, "warnings": list(pf_warn), "captions_off_on_purpose": captions_off}
 
     seg_starts, t = [], 0.0
     chunk_files = []
@@ -449,11 +458,13 @@ def main():
         sync_res = sync_check.check_ref(basef, sync_pick[1], sync_pick[0], sync_pick[2], sync_pick[3])
     report["checks"]["sync_content_base"] = sync_res or "skipped (needs a normal-speed video segment >= 4 s)"
 
-    words = json.loads(Path(resolve(base, cl["words"])).read_text()) if cl.get("words") else []
+    words = json.loads(Path(resolve(base, cl["words"])).read_text()) if (cl.get("words") and not captions_off) else []
     words = shift_words(words, segs, cl)
     punch = {norm(p) for p in cl.get("punch_words", [])}
     mask = bool(cl.get("mask_captions", True))
-    out_words, pages = build_captions(words, caption_timeline, cl.get("word_fixes") or {}, punch, accent, mask=mask)
+    fixes = WF.load(brand, cl.get("word_fixes") or {})   # v2.10: channel fixes + this cut list's
+    out_words, pages = build_captions(words, caption_timeline, fixes, punch, accent, mask=mask)
+    report["word_fixes_applied"] = dict(APPLIED)
 
     capv = str(work / "captioned.mp4")
     if pages:
@@ -525,7 +536,7 @@ def main():
     report["checks"]["flash"] = flash_rep
     report["duration_s"] = round(total, 3)
     report["captions"] = [{"t": round(w["t"], 2), "w": w["w"]} for w in out_words]
-    warnings = []
+    warnings = list(pf_warn)
     if sync_skipped:
         warnings.append("content-sync was skipped (needs a normal-speed video segment of at least 4 s). This is not a pass.")
     if flash_rep.get("warn"):

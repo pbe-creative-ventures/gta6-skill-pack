@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.10 (Dec 2026) — story first, a job sheet, and no quiet failures
+
+A creator's agent ran v2.9 on a real stream, made two good Shorts, and stopped. It had seen the long-form step and even noticed both clips came from the same story, but nothing in front of it said the job wasn't finished. It also hit captions that silently went missing, a cut list of about 20 hand-typed fields per Short, and a 6-hour stream scan with no way to resume. Its own suggestion was to name the story before cutting. v2.10 does that, and puts the plan on disk where the tools can check it.
+
+1. **New front skill: `skills/stream-job/SKILL.md`.** One short page: the job (Shorts plus a long-form that ties them together, covers, packaging and a touch-up list), the order, Quick vs Custom, the only reasons to stop, a table of the usual reasons agents stop early with the answer to each, and where everything else lives.
+2. **The job sheet (`tools/job.py`, `templates/job.json`).** Filled in first, read back whenever the agent loses its place (`job.py status` writes a readable `job/JOB.md` with the next action). Every deliverable ends as made (with the file and a PASS report), skipped with a written reason, or waiting on the human. `job.py check --stage cut|render|done` names each gap and its fix. The log and rulings only grow.
+3. **Story first.** Naming the one-sentence spine is a gate: the cut-list tool and both renderers refuse to run without it. The long-form is planned first as 3 to 5 chapters with VOD times, and the Shorts are picked from inside those chapters. Shorts only is still allowed, with a written reason.
+4. **Same outputs on both paths.** Quick asks nothing: the agent decides and logs each decision as a ruling (what, why, what it costs if wrong) the human can undo. Custom stops at four checkpoints: the spine, the clips, the look and the outro. The outro rule is unchanged (Quick: only if you already use one; Custom: the three questions), and the decision now lives on the job sheet, which the cut lists follow.
+5. **Preflight (`tools/preflight.py`), run by both renderers before anything renders.** Missing or empty words file, words that land in no segment, a beat from another pull with no words or `pull_start`, times outside the pull (with the corrected numbers when they look like VOD seconds), out before in, a missing brand, band, tag, sound, blur or outro file, an unknown look, or an outro that disagrees with the job sheet: each one is an ERROR with its fix, and nothing renders.
+6. **Fixed: a Short could render with no captions and no warning** when the words file was left off, or a beat came from another pull. Now that's an error. No captions on purpose needs `--no-captions` (or `"captions": false`, or `"no_captions": true` on one segment) and is noted in the report.
+7. **Cut lists from the plan (`tools/make_cutlist.py`).** Reads the Shorts and chapters from the job sheet and writes `cutlists/S1.json`, `cutlists/LF.json` and the rest: VOD times turned into pull times, defaults from the brand kit and job (tag, outro, words, window), beat edges snapped off half-words, and the exact `pull_window.py` command for any beat that isn't pulled yet. `--dry-run` prints each beat with the words said in it. It never overwrites a cut list (S1_v2.json, ...).
+8. **Channel word fixes (`tools/wordfix.py`, `brand/word_fixes.json`).** Fix a name or slang word once; both renderers apply it to every caption (case and punctuation aware) and list what they changed in the report.
+9. **Whole-stream scan that resumes (`tools/scan_stream.py`).** Loudness for every second and a transcript (around the top candidates, or the whole stream with `--transcribe all`), in chunks, each saved the moment it's done, with `scan/progress.json` as the place-keeper. Run the same command again to continue. Writes `candidates.json`, `words.json` (VOD seconds) and a readable `SCAN.md`.
+10. **Docs fix:** `loudness_check.py` said true peak fails above -1.0 dBTP; the code (and the skills) use -1.5. The docstring now says -1.5.
+11. **Example:** `examples/job-example/` is a filled-in job sheet from a real stream (Slim's Nov 28 stream: spine, five chapters, the shark Short inside chapter 4, the Quick rulings).
+12. Unchanged: the looks, captions style, covers, blur, pull tool, sounds, loudness targets and every render check. Old cut lists still render; they now need a job sheet nearby, or `--no-job` for a one-off test.
+
 ## v2.9.2 (Dec 1, 2026) — fixes from a real test run
 
 A new agent ran the pack on a real stream and made one Short (notes in `examples/PROOF-RUN.md`). These are the fixes from that run.
@@ -28,21 +45,13 @@ A new agent ran the pack on a real stream and made one Short (notes in `examples
 4. **Brand kit sheet:** profile picture / avatar is now gathered in Step 1, because the phone cover uses it.
 5. Unchanged: the 21 looks (6 PBE plus 15 team), the looks menu and loop, the look-picking step, the house look as the default, loudness and true-peak rules, sync, flash and first-frame checks, mini-arcs, the taste sheet, and the two-path (Quick / Custom) start.
 
-## README pack outro (prepared locally, not a new pack version)
-
-The README now shows a looping animation of the pack outro just below the existing mini-arc demo. The file is `assets/demo/pack-outro.gif`. The Payhip zip is unchanged.
-
-## License files (prepared locally, not a new pack version)
-
-The terms of the pack have not changed. The root file is now `LICENSE` (the MIT License, for the tools in `tools/`), so GitHub can detect it. The official CC BY 4.0 legal code is in `docs/CC-BY-4.0.md`. The earlier combined license note is kept at `docs/LICENSE-dual-original.md`.
-
 
 ## v2.8 (Nov 29, 2026): 21 looks, a looks menu, and a look-picking step
 
 1. **15 new looks (21 in all).** Six PBE looks plus 15 more made by the PBE team: The Wreckage Times, Captain Clunker, Dusty Odometer, Backseat Footage, Rear-End Rovers FC, The Night Desk, Tape Deck TV, Redline Radio, Panel Punch, Spray Lane, The Case File, The Getaway Grill, Low Tide, sudo drive and Spray & Pray. Pick one with `--look NAME` (ids are in `looks/menu.md`), `"look"` in a cut list, or `--look` on `make_brand_kit.py`. The team looks load from `tools/looks_team_1.py`, `looks_team_2.py` and `looks_team_3.py`. Every look was tested on the same real clip with the full render, sync, loudness, flash and first-frame checks.
 2. **Looks menu and silent loop.** `looks/menu.png` is one numbered picture of all 21 looks (1 to 6 are the PBE looks, 7 to 21 the team looks). `looks/menu.md` is one plain line per number: how it feels and who it suits. `looks/loop.mp4` (and `looks/loop.gif`) is a silent loop of all 21.
 3. **Look-picking step.** When your human wants to choose a look themselves, the README and the Shorts skill now give a short walk-down: ask their vibe, suggest 3 numbers, show `menu.png`, optionally show the loop, render a 5-second sample in their pick with their branding, and confirm before the full edit.
-4. **Font licenses fixed.** Every font in the team looks has its license text in `tools/fonts/` (and `fonts/`). Special Elite and Permanent Marker are under the Apache License 2.0, not the OFL; the Apache text is included and the README, `LICENSE.md` (now kept at `docs/LICENSE-dual-original.md`) and `fonts/FONTS-LICENSES.md` now say so. All other bundled fonts stay under the OFL.
+4. **Font licenses fixed.** Every font in the team looks has its license text in `tools/fonts/` (and `fonts/`). Special Elite and Permanent Marker are under the Apache License 2.0, not the OFL; the Apache text is included and the README, `LICENSE.md` and `fonts/FONTS-LICENSES.md` now say so. All other bundled fonts stay under the OFL.
 5. **Safe box.** Caption plates and text of the team looks now stay inside the safe box (x 48 to 888, y 288 to 1248).
 6. **Sync check.** `tools/sync_check.py` no longer raises a false alarm on looks that tilt, tint or dress the game window. If the plain picture search fails, it tries a second search on motion only. A real delay still fails.
 7. **Look counts.** The README, AGENTS.md and the Shorts skill now say 21 looks (6 PBE plus 15 team) instead of "6 built-in looks", and `--look` help lists every id.
@@ -50,7 +59,7 @@ The terms of the pack have not changed. The root file is now `LICENSE` (the MIT 
 
 ## v2.7.1 (Nov 28, 2026) — added license
 
-v2.7.1: added license. The pack now includes `LICENSE.md` (CC BY 4.0 for guides, skills, templates and pack-made art, credit PBE Creative Ventures; MIT for the tools; fonts stay OFL; sounds stay CC0; demo footage is not licensed) and `tools/LICENSE`. Those terms have not changed. The files are now `LICENSE` (MIT), `docs/CC-BY-4.0.md`, and `docs/LICENSE-dual-original.md`.
+v2.7.1: added license. The pack now includes `LICENSE.md` (CC BY 4.0 for guides, skills, templates and pack-made art, credit PBE Creative Ventures; MIT for the tools; fonts stay OFL; sounds stay CC0; demo footage is not licensed) and `tools/LICENSE`.
 
 ## v2.7 (Nov 28, 2026) — smarter moment-picking, mini-arcs, optional taste, tester fixes
 1. **Smarter moment-picking for every agent** (Shorts skill section 3, rewritten; long-form section 3 aligned). Loudness, transcript and chat now FIND candidates; they don't define a good moment. Candidates are scored for story value: setup and payoff, a plan going wrong, fail then redemption, callbacks and running jokes, the creator's reaction to their own plan, in-character reactions and skits, irony, and a payoff a stranger gets. "Loud but nothing visible" is penalized. "Watch it, don't just read it" stays.

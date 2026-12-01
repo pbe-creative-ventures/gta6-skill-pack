@@ -23,7 +23,8 @@ Jump flags in `measure`:
   momentary loudness while someone talks.
   JUMP_OPENING  (fail) in 0-2 s, game sound with nobody talking is louder than the voice
                 (a siren, crash or alarm at full level before the hook lands)
-  PEAK          (fail) true peak above -1.0 dBTP
+  PEAK          (fail) true peak above -1.5 dBTP, the same limit the fix step and both skills use
+                (v2.10: this line used to say -1.0; the code has checked -1.5 since v2.4)
   JUMP_ANYWHERE (warning) after 2 s, game sound > voice + 4 LU; listen there
   Without --words the check falls back to overall loudness and cannot tell a siren from a
   voice, so listen to the opening yourself.

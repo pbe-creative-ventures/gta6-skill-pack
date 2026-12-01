@@ -1,0 +1,424 @@
+#!/usr/bin/env python3
+"""The job sheet (v2.10): the finish line, the story spine, the rulings and your place, on disk.
+
+Why this exists: an agent on v2.9 cut two good Shorts and stopped. It had seen the long-form
+step, but nothing in front of it said the job wasn't finished. This file is that something.
+It is written first, read back whenever you lose your place, and checked before any render.
+
+  python3 tools/job.py init --mode quick|custom [--creator NAME] [--vod URL] [--dir job]
+  python3 tools/job.py status                      where am I, what's left, what's next (rewrites JOB.md)
+  python3 tools/job.py spine "one sentence" --story "how it starts, what keeps getting in the way, how it ends"
+                       [--by agent --why "..." --cost "..."]  (agent = a ruling; human = your human said it)
+  python3 tools/job.py ruling --what "..." --why "..." --cost "what it costs if wrong" [--undo "..."] [--checkpoint clips|look]
+  python3 tools/job.py checkpoint spine|clips|look|outro approved|ruled [--note "..."]
+  python3 tools/job.py outro off|on [--source existing|brand_kit] [--file F] [--dur 1.5] --why "..." [--by agent|human]
+  python3 tools/job.py mark ID made --file PATH | skipped --reason "..." | waiting --on "..."
+  python3 tools/job.py log "what just happened"
+  python3 tools/job.py check --stage cut|render|done   exit 1 with each problem and its fix
+                       cut = spine set, long-form planned (or skipped with a reason), Shorts listed
+                       render = cut + all four checkpoints decided (spine, clips, look, outro); preflight runs this
+                       done = render + every deliverable made (file exists, PASS report), skipped (reason) or waiting (on what)
+
+Every command looks for job/job.json from the current folder (or pass --job PATH).
+Nothing is ever removed: rulings and the log only grow, and a status change keeps the old one in the log.
+Chapters and Shorts are edited in job.json directly (the template shows the shape); `check` validates them.
+"""
+import json, re, sys, time
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parent
+PACK = TOOLS.parent
+TEMPLATE = PACK / "templates" / "job.json"
+STATES = ("made", "skipped", "waiting")
+CHECKPOINTS = ("spine", "clips", "look", "outro")
+PLACEHOLDER = re.compile(r"^\s*$|^(todo|tbd|\?+|n/?a|none|\.\.\.)\.?$|<[^>]+>", re.I)
+
+
+def now():
+    return time.strftime("%Y-%m-%d %H:%M")
+
+
+def tsec(v):
+    """Seconds from 4527, 4527.3, "1:15:27", "1:15:27.5" or "75:27". None stays None."""
+    if v is None or v == "":
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    s = str(v).strip()
+    if re.fullmatch(r"-?\d+(\.\d+)?", s):
+        return float(s)
+    parts = s.split(":")
+    if not all(re.fullmatch(r"\d+(\.\d+)?", p) for p in parts) or len(parts) > 3:
+        raise ValueError(f"not a time: {v!r} (use seconds like 4527.3 or H:MM:SS like 1:15:27)")
+    t = 0.0
+    for p in parts:
+        t = t * 60 + float(p)
+    return t
+
+
+def hms(t):
+    if t is None:
+        return "?"
+    t = float(t)
+    h, r = divmod(t, 3600)
+    m, s = divmod(r, 60)
+    return f"{int(h)}:{int(m):02d}:{s:04.1f}" if h else f"{int(m)}:{s:04.1f}"
+
+
+def find_job(path=None, start=None):
+    if path:
+        p = Path(path)
+        return p if p.exists() else None
+    d = Path(start or ".").resolve()
+    for cand in [d] + list(d.parents):
+        for rel in ("job/job.json", "job.json"):
+            if (cand / rel).exists():
+                return cand / rel
+    return None
+
+
+def load(path):
+    return json.loads(Path(path).read_text())
+
+
+def save(path, job):
+    path = Path(path)
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(job, indent=1, ensure_ascii=False))
+    tmp.replace(path)                      # atomic: a crash never leaves half a job sheet
+    (path.parent / "JOB.md").write_text(render_md(job))
+
+
+def blank(v):
+    return v is None or (isinstance(v, str) and bool(PLACEHOLDER.search(v)))
+
+
+def deliverables(job):
+    """Every deliverable the job promises, as (id, kind, dict)."""
+    out = []
+    lf = job.get("longform") or {}
+    out.append(("LF", "long-form", lf))
+    for s in job.get("shorts") or []:
+        out.append((s.get("id", "?"), "short", s))
+    for k in ("covers", "packaging", "touch_up_list"):
+        if k in job:
+            out.append((k.upper(), k, job[k]))
+    return out
+
+
+# ------------------------------------------------------------------ checks
+def check(job, stage="cut", base=None):
+    """Return (errors, warnings). Each error says what is wrong and how to fix it."""
+    E, W = [], []
+    mode = job.get("mode")
+    if mode not in ("quick", "custom"):
+        E.append("mode is not set. FIX: quick if your human didn't answer the first message, custom if they chose "
+                 "the questions: python3 tools/job.py init --mode quick (or edit \"mode\").")
+    sp = job.get("spine") or {}
+    if blank(sp.get("sentence")):
+        E.append("the story spine is empty, and it is the gate before cutting. FIX: name the one thing this stream "
+                 "keeps coming back to, in one sentence: python3 tools/job.py spine \"...\" --story \"...\" "
+                 "(skills/stream-job/SKILL.md, step 2).")
+    elif len(re.findall(r"[.!?](\s|$)", sp["sentence"].strip())) > 1:
+        W.append("the spine is more than one sentence. If you need two, you may have two stories; pick the one "
+                 "the stream returns to most.")
+    if not blank(sp.get("sentence")) and blank(sp.get("story")):
+        W.append("no story paragraph under the spine. Write how it starts, what keeps getting in the way, and how "
+                 "it ends. If it reads like a list of clips, it isn't a story yet.")
+    cps = job.get("checkpoints") or {}
+    rul = job.get("rulings") or []
+    need_cp = ["spine"] if stage == "cut" else list(CHECKPOINTS)
+    for c in need_cp:
+        st = (cps.get(c) or {}).get("status", "todo")
+        if st == "todo" and c == "spine" and blank(sp.get("sentence")):
+            continue                      # already reported above, with the one command that fixes both
+        if st == "todo":
+            if mode == "quick":
+                fx = (f"python3 tools/job.py outro off --why \"...\" (or on --file ... if you two already use one)" if c == "outro"
+                      else f"python3 tools/job.py ruling --checkpoint {c} --what \"...\" --why \"...\" --cost \"...\"")
+                E.append(f"checkpoint '{c}' has no ruling. FIX: on the Quick path you decide it yourself and write it down: {fx}")
+            else:
+                E.append(f"checkpoint '{c}' is still open. FIX: ask your human (skills/stream-job/SKILL.md, "
+                         f"Custom checkpoints) and record it: python3 tools/job.py checkpoint {c} approved --note "
+                         f"\"what they said\". If they are away, rule it and mark it 'ruled'; show them later.")
+        elif st == "ruled" and mode == "custom":
+            W.append(f"checkpoint '{c}' was ruled by you on the Custom path. Show it to your human when they're back.")
+        if st == "ruled" and not any(r.get("what", "").lower().startswith(c) for r in rul):
+            W.append(f"checkpoint '{c}' is 'ruled' but no ruling starts with '{c}:'. Log what you decided and why, "
+                     f"so your human can undo it.")
+    ou = job.get("outro") or {}
+    if stage in ("render", "done") or (cps.get("outro") or {}).get("status", "todo") != "todo":
+        if ou.get("decision") not in ("on", "off"):
+            E.append("the outro decision is empty. FIX: Quick path: off, unless you and your human already end Shorts "
+                     "on one: python3 tools/job.py outro off --why \"...\". Custom path: ask the 3 outro questions "
+                     "(README, Outro rule).")
+        elif ou.get("decision") == "on" and blank(ou.get("file")):
+            E.append("outro is on but has no file. FIX: --file brand/endscreen_9x16.png or their own end card/clip.")
+    lf = job.get("longform") or {}
+    shorts = job.get("shorts") or []
+    if not shorts and lf.get("status") != "skipped":
+        E.append("no Shorts are planned. FIX: list the Shorts in job.json (shorts: [...]); each serves the spine "
+                 "or is a stand-alone moment you say is stand-alone.")
+    chap_ids = set()
+    for c in lf.get("chapters") or []:
+        chap_ids.add(c.get("id"))
+        try:
+            a, b = tsec(c.get("vod_in")), tsec(c.get("vod_out"))
+            if a is None or b is None or b <= a:
+                E.append(f"chapter {c.get('id')}: vod_in/vod_out missing or out <= in. FIX: give VOD times like 1:15:27.")
+        except ValueError as e:
+            E.append(f"chapter {c.get('id')}: {e}")
+    if lf.get("status") == "skipped":
+        if blank(lf.get("reason")):
+            E.append("the long-form is skipped with no written reason. FIX: python3 tools/job.py mark LF skipped "
+                     "--reason \"...\" (for example: 'the stream is 25 minutes of one moment; nothing to tie together'). "
+                     "'Two Shorts is enough' is not a reason: the job is Shorts plus a long-form.")
+    elif not (lf.get("chapters") or []):
+        (E if stage == "cut" else W).append(
+            "the long-form has no chapters. FIX: plan it first: 3 to 5 chapters with VOD times that tell the spine "
+            "(long-form skill, section 4), then pick Shorts from inside them. Or skip it with a written reason.")
+    for s in shorts:
+        sid = s.get("id", "?")
+        if blank(s.get("serves_spine")) and not s.get("standalone"):
+            W.append(f"{sid}: no 'serves_spine' line. Say how it serves the spine, or set \"standalone\": true and "
+                     f"say why it's still worth posting.")
+        if s.get("from_chapter") and chap_ids and s["from_chapter"] not in chap_ids:
+            E.append(f"{sid}: from_chapter {s['from_chapter']!r} isn't a chapter id ({', '.join(sorted(map(str, chap_ids)))}).")
+        if not s.get("beats"):
+            (E if stage == "cut" else W).append(f"{sid}: no beats. FIX: add beats with VOD times: "
+                                                 f"\"beats\": [{{\"vod_in\": \"1:15:27\", \"vod_out\": \"1:15:33\"}}].")
+        for k, bt in enumerate(s.get("beats") or [], 1):
+            try:
+                a, b = tsec(bt.get("vod_in")), tsec(bt.get("vod_out"))
+                if a is None or b is None:
+                    E.append(f"{sid} beat {k}: vod_in or vod_out missing.")
+                elif b - a < 0.5:
+                    E.append(f"{sid} beat {k}: out ({hms(b)}) is not after in ({hms(a)}). Bad times are errors, not "
+                             f"silent drops. FIX: check the transcript times.")
+            except ValueError as e:
+                E.append(f"{sid} beat {k}: {e}")
+    if stage == "done":
+        for did, kind, d in deliverables(job):
+            st = d.get("status", "planned")
+            if st not in STATES:
+                E.append(f"{did} ({kind}) is '{st}'. Each deliverable ends made, skipped with a reason, or waiting on "
+                         f"your human. FIX: finish it, or python3 tools/job.py mark {did} skipped --reason \"...\".")
+            elif st == "made":
+                f = d.get("file")
+                fp = (Path(base) / f) if (f and base and not Path(f).is_absolute()) else (Path(f) if f else None)
+                if blank(f):
+                    E.append(f"{did} is 'made' but has no file. FIX: mark {did} made --file PATH.")
+                elif fp is not None and not fp.exists():
+                    E.append(f"{did} is 'made' but {f} doesn't exist. Don't claim a file you can't open.")
+                elif kind in ("short", "long-form") and fp is not None and not Path(str(fp) + ".report.json").exists():
+                    W.append(f"{did}: no render report next to {f}. Only a PASS report is ready to show.")
+                elif kind in ("short", "long-form") and fp is not None:
+                    rep = json.loads(Path(str(fp) + ".report.json").read_text())
+                    if not rep.get("pass"):
+                        E.append(f"{did}: the render report for {f} is not a PASS. Fix it, or mark it waiting and say why.")
+            elif st == "skipped" and blank(d.get("reason")):
+                E.append(f"{did} is skipped with no reason. FIX: mark {did} skipped --reason \"...\".")
+            elif st == "waiting" and blank(d.get("on")):
+                E.append(f"{did} is waiting with nothing named. FIX: mark {did} waiting --on \"what your human needs to do\".")
+    return E, W
+
+
+# ------------------------------------------------------------------ readable view
+def next_action(job, base=None):
+    E, _ = check(job, "cut", base)
+    if E:
+        return "Finish the plan (spine, long-form chapters, Shorts, rulings) so `job.py check --stage cut` passes."
+    for did, kind, d in deliverables(job):
+        if d.get("status", "planned") not in STATES:
+            return f"Make {did} ({kind}): python3 tools/make_cutlist.py --job job/job.json --only {did} --dry-run, then render it."
+    E, _ = check(job, "done", base)
+    if E:
+        return "Close the open items `job.py check --stage done` lists."
+    return "Everything is made, skipped with a reason, or waiting. Hand your human the files, the rulings and the touch-up list."
+
+
+def render_md(job, base=None):
+    L = [f"# Job sheet: {job.get('creator', {}).get('name') or 'creator'} / {job.get('vod', {}).get('title') or job.get('vod', {}).get('url') or 'stream'}",
+         "", f"Written by tools/job.py from job.json (pack v{job.get('pack_version', '?')}). Edit job.json, not this file.",
+         "", *( [f"**{job['_example']}**", ""] if job.get("_example") else [] ),
+         f"**Mode:** {job.get('mode') or 'NOT SET'}  |  **Stage:** {job.get('stage', 'setup')}  |  **Updated:** {now()}", ""]
+    sp = job.get("spine") or {}
+    L += ["## Story spine (the gate before cutting)", "", f"> {sp.get('sentence') or '(empty: name it before any cut)'}", ""]
+    if sp.get("story"):
+        L += [sp["story"], ""]
+    L += [f"Decided by: {sp.get('decided_by') or '-'}", "", "## What this job delivers", "",
+          "| ID | What | Status | File / reason / waiting on |", "|---|---|---|---|"]
+    for did, kind, d in deliverables(job):
+        st = d.get("status", "planned")
+        detail = d.get("file") or d.get("reason") or d.get("on") or d.get("title_working") or ""
+        L.append(f"| {did} | {kind} | {st} | {detail} |")
+    lf = job.get("longform") or {}
+    if lf.get("chapters"):
+        L += ["", "## Long-form chapters (Shorts come from inside these)", ""]
+        for c in lf["chapters"]:
+            L.append(f"1. **{c.get('id')} {c.get('name', '')}** ({c.get('vod_in')} to {c.get('vod_out')}): {c.get('serves_spine', '')}")
+    if job.get("shorts"):
+        L += ["", "## Shorts", ""]
+        for s in job["shorts"]:
+            def _h(v):
+                try:
+                    return hms(tsec(v))
+                except ValueError:
+                    return str(v)
+            beats = ", ".join(f"{_h(b.get('vod_in'))}-{_h(b.get('vod_out'))}" for b in s.get("beats") or [])
+            L.append(f"1. **{s.get('id')}** {s.get('title_working', '')} [{s.get('type', 'single')}, from {s.get('from_chapter', '-')}] beats {beats or '-'}: {s.get('serves_spine', '')}")
+    ou = job.get("outro") or {}
+    L += ["", "## Outro", "", f"{ou.get('decision') or 'not decided'}" + (f": {ou.get('file')} ({ou.get('dur')} s)" if ou.get('decision') == 'on' else "") + (f". Why: {ou.get('why')}" if ou.get('why') else ""), "",
+          "## Checkpoints", ""]
+    for c in CHECKPOINTS:
+        cp = (job.get("checkpoints") or {}).get(c) or {}
+        L.append(f"1. {c}: {cp.get('status', 'todo')}" + (f" ({cp.get('note')})" if cp.get("note") else ""))
+    L += ["", "## Rulings (decided without asking; each can be undone)", ""]
+    for r in job.get("rulings") or []:
+        L.append(f"1. Ruling: {r.get('what')} | why: {r.get('why')} | cost if wrong: {r.get('cost_if_wrong')}" + (f" | undo: {r['undo']}" if r.get("undo") else ""))
+    if not job.get("rulings"):
+        L.append("(none yet)")
+    L += ["", "## Next", "", next_action(job, base), "", "## Log (newest last)", ""]
+    for e in (job.get("log") or [])[-15:]:
+        L.append(f"1. {e.get('at')}: {e.get('event')}")
+    return "\n".join(L) + "\n"
+
+
+# ------------------------------------------------------------------ commands
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description="The job sheet: finish line, spine, rulings, your place.")
+    ap.add_argument("--job", help="path to job.json (default: find job/job.json from here)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("init"); p.add_argument("--mode", choices=["quick", "custom"], required=True)
+    p.add_argument("--creator", default=""); p.add_argument("--vod", default=""); p.add_argument("--title", default="")
+    p.add_argument("--dir", default="job")
+    sub.add_parser("status")
+    p = sub.add_parser("spine"); p.add_argument("sentence"); p.add_argument("--story", default="")
+    p.add_argument("--by", choices=["agent", "human"], default="agent"); p.add_argument("--why", default=""); p.add_argument("--cost", default="")
+    p = sub.add_parser("ruling"); p.add_argument("--what", required=True); p.add_argument("--why", required=True)
+    p.add_argument("--cost", required=True); p.add_argument("--undo", default="")
+    p.add_argument("--checkpoint", choices=CHECKPOINTS, help="this ruling decides that checkpoint (marks it 'ruled')")
+    p = sub.add_parser("checkpoint"); p.add_argument("name", choices=CHECKPOINTS); p.add_argument("status", choices=["approved", "ruled", "todo"])
+    p.add_argument("--note", default="")
+    p = sub.add_parser("outro"); p.add_argument("decision", choices=["on", "off"]); p.add_argument("--source", default="")
+    p.add_argument("--file", default=""); p.add_argument("--dur", type=float); p.add_argument("--why", required=True)
+    p.add_argument("--by", choices=["agent", "human"], help="agent = your ruling (Quick default); human = they answered (Custom default)")
+    p = sub.add_parser("mark"); p.add_argument("id"); p.add_argument("status", choices=list(STATES) + ["planned"])
+    p.add_argument("--file", default=""); p.add_argument("--reason", default=""); p.add_argument("--on", default="")
+    p = sub.add_parser("log"); p.add_argument("event")
+    p = sub.add_parser("stage"); p.add_argument("name", choices=["setup", "story", "plan", "cut", "render", "package", "done"])
+    p = sub.add_parser("check"); p.add_argument("--stage", choices=["cut", "render", "done"], default="cut")
+    args = ap.parse_args(argv)
+
+    if args.cmd == "init":
+        d = Path(args.dir); path = d / "job.json"
+        if path.exists():
+            sys.exit(f"{path} already exists. Nothing changed. Read it back with: python3 tools/job.py status")
+        job = json.loads(TEMPLATE.read_text())
+        job.pop("_help", None)
+        job["mode"] = args.mode
+        job["created"] = now()
+        job["creator"]["name"] = args.creator
+        job["vod"]["url"] = args.vod; job["vod"]["title"] = args.title
+        job["log"] = [{"at": now(), "event": f"job sheet created, mode {args.mode}"}]
+        d.mkdir(parents=True, exist_ok=True)
+        save(path, job)
+        print(f"created {path} and {d / 'JOB.md'} (mode {args.mode}).")
+        print("Next: scan the stream (tools/scan_stream.py), then name the spine (job.py spine ...) before any cut.")
+        return
+    path = find_job(args.job)
+    if not path:
+        sys.exit("No job sheet found (looked for job/job.json here and in parent folders). "
+                 "FIX: python3 tools/job.py init --mode quick (or custom).")
+    job = load(path)
+    job.setdefault("log", []); job.setdefault("rulings", []); job.setdefault("checkpoints", {})
+    base = path.parent.parent if path.parent.name == "job" else path.parent
+
+    def log(ev):
+        job["log"].append({"at": now(), "event": ev})
+
+    if args.cmd == "status":
+        save(path, job)
+        print(render_md(job, base))
+        return
+    if args.cmd == "check":
+        E, W = check(job, args.stage, base)
+        for w in W:
+            print("WARN:", w)
+        for e in E:
+            print("ERROR:", e)
+        print(("PASS" if not E else "FAIL") + f": job sheet, stage '{args.stage}' ({len(E)} error(s), {len(W)} warning(s))")
+        sys.exit(0 if not E else 1)
+    if args.cmd == "spine":
+        old = (job.get("spine") or {}).get("sentence")
+        job["spine"] = {"sentence": args.sentence, "story": args.story or (job.get("spine") or {}).get("story", ""),
+                        "decided_by": args.by, "at": now()}
+        if args.by == "agent":
+            if not args.why:
+                sys.exit("A spine you chose yourself is a ruling: add --why (what in the stream points to it) "
+                         "and --cost (what it costs if wrong).")
+            job["rulings"].append({"at": now(), "what": f"spine: {args.sentence}", "why": args.why,
+                                   "cost_if_wrong": args.cost or "the long-form tells the wrong story; re-plan chapters",
+                                   "undo": "job.py spine \"...\" --by human"})
+            job["checkpoints"]["spine"] = {"status": "ruled", "note": "agent ruling"}
+        else:
+            job["checkpoints"]["spine"] = {"status": "approved", "note": "named or approved by the human"}
+        log(f"spine set by {args.by}" + (f" (was: {old})" if old else ""))
+        job["stage"] = "plan"
+    elif args.cmd == "ruling":
+        what = args.what
+        if args.checkpoint and not what.lower().startswith(args.checkpoint):
+            what = f"{args.checkpoint}: {what}"
+        job["rulings"].append({"at": now(), "what": what, "why": args.why, "cost_if_wrong": args.cost, "undo": args.undo})
+        log(f"ruling: {what}")
+        if args.checkpoint:
+            job["checkpoints"][args.checkpoint] = {"status": "ruled", "note": "agent ruling", "at": now()}
+    elif args.cmd == "checkpoint":
+        old = (job["checkpoints"].get(args.name) or {}).get("status", "todo")
+        job["checkpoints"][args.name] = {"status": args.status, "note": args.note, "at": now()}
+        log(f"checkpoint {args.name}: {old} -> {args.status}" + (f" ({args.note})" if args.note else ""))
+    elif args.cmd == "outro":
+        if args.decision == "on" and not args.file:
+            sys.exit("outro on needs --file (their own end card/clip, or brand/endscreen_9x16.png) and --dur.")
+        job["outro"] = {"decision": args.decision, "source": args.source or ("none" if args.decision == "off" else ""),
+                        "file": args.file, "dur": args.dur, "why": args.why, "at": now()}
+        by = args.by or ("agent" if job.get("mode") == "quick" else "human")
+        if by == "agent":
+            job["rulings"].append({"at": now(), "what": f"outro: {args.decision}" + (f" ({args.file}, {args.dur} s)" if args.decision == "on" else ""),
+                                   "why": args.why, "cost_if_wrong": "Shorts end differently from the creator's other Shorts; re-render without/with the outro (about 1 minute each)",
+                                   "undo": "job.py outro on|off ... --by human, then re-render"})
+            job["checkpoints"]["outro"] = {"status": "ruled", "note": "agent ruling", "at": now()}
+        else:
+            job["checkpoints"]["outro"] = {"status": "approved", "note": "the human answered the outro questions", "at": now()}
+        log(f"outro {args.decision} ({by}): {args.why}")
+    elif args.cmd == "mark":
+        target = None
+        for did, kind, d in deliverables(job):
+            if did.lower() == args.id.lower():
+                target = d
+        if target is None:
+            sys.exit(f"no deliverable {args.id!r}. IDs: " + ", ".join(did for did, _, _ in deliverables(job)))
+        if args.status == "made" and not args.file:
+            sys.exit("made needs --file PATH (the finished file).")
+        if args.status == "skipped" and blank(args.reason):
+            sys.exit("skipped needs --reason \"...\" in plain words. 'Two Shorts is enough' is not a reason.")
+        if args.status == "waiting" and blank(args.on):
+            sys.exit("waiting needs --on \"what your human needs to do or decide\".")
+        old = target.get("status", "planned")
+        target["status"] = args.status
+        for k in ("file", "reason", "on"):
+            if getattr(args, k):
+                target[k] = getattr(args, k)
+        log(f"{args.id}: {old} -> {args.status}" + "".join(f" {k}={getattr(args, k)!r}" for k in ("file", "reason", "on") if getattr(args, k)))
+    elif args.cmd == "log":
+        log(args.event)
+    elif args.cmd == "stage":
+        log(f"stage {job.get('stage')} -> {args.name}")
+        job["stage"] = args.name
+    save(path, job)
+    print(f"saved {path} (JOB.md updated). Next: {next_action(job, base)}")
+
+
+if __name__ == "__main__":
+    main()

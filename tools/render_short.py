@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """Render a finished vertical Short from a JSON cut list. Low memory, self-checking.
 
-  python3 tools/render_short.py cutlist.json [--look NAME]   NAME = house|neon|pixel|luxe|hazard|pastel (PBE) or a team look: newsprint|clunker|odometer|dashcam|rovers|news|vhs|redline|comic|graffiti|noir|diner|deepsea|terminal|spraypray (ids in looks/menu.md)
+  python3 tools/render_short.py cutlist.json [--look NAME] [--no-captions] [--no-job]   NAME = house|neon|pixel|luxe|hazard|pastel (PBE) or a team look: newsprint|clunker|odometer|dashcam|rovers|news|vhs|redline|comic|graffiti|noir|diner|deepsea|terminal|spraypray (ids in looks/menu.md)
 
 What it does (so the agent doesn't write glue code):
+  0. (v2.10) Runs tools/preflight.py first and refuses to render if anything is wrong: no job sheet
+     (or no story spine), a missing or empty words file, a time outside its pull, a missing brand,
+     tag, sound or outro file. Each error names its fix. --no-captions = no captions ON PURPOSE;
+     --no-job = a one-off test without a job sheet. Both are noted in the report.
+     Channel word fixes in brand/word_fixes.json (tools/wordfix.py) are applied to every caption.
   1. Renders each segment as its own small chunk (accurate seek, re-encoded): gameplay
      window -> 1080x1450 on top, the creator's brand band underneath (brand/band_frame...),
      optional 0.5x replay with a 1.15x punch-in. One chunk at a time = low memory.
@@ -68,6 +73,8 @@ import looks as LK                        # noqa: E402
 from media import probe, media_duration, prepare_transcript_words  # noqa: E402
 import sync_check, loudness_check, flash_check  # noqa: E402
 import blur_privates as BL                # noqa: E402
+import preflight as PF                    # noqa: E402
+import wordfix as WF                      # noqa: E402
 
 W, H, WIN_H = 1080, 1920, 1450
 
@@ -191,6 +198,9 @@ def paginate_look(out, style):
     return pages
 
 
+APPLIED = {}   # word fixes used in this render (for the report)
+
+
 def build_captions(words, segs, seg_starts, fixes, punch, accent, mask=True, style=None):
     """Map source words into output time (normal-speed segments only) and group into pages.
     words is one list for every segment, or (mini-arcs from several pulls) one list per segment."""
@@ -202,7 +212,9 @@ def build_captions(words, segs, seg_starts, fixes, punch, accent, mask=True, sty
         a, b = float(seg["in"]), float(seg["out"])
         for w in (words[i] if per_seg else words):
             if a <= w["start"] < b - 0.05:
-                txt = fixes.get(w["w"], w["w"])
+                txt, hit = WF.apply(w["w"], fixes)
+                if hit:
+                    APPLIED[norm(w["w"])] = APPLIED.get(norm(w["w"]), 0) + 1
                 if mask:
                     txt = C.mask_swear_token(txt)
                 if not norm(txt):
@@ -334,10 +346,16 @@ def main():
     ap = argparse.ArgumentParser(description="Render a finished vertical Short from a cut list.")
     ap.add_argument("cutlist")
     ap.add_argument("--look", help="look: " + ", ".join(LK.LOOKS) + " (default: cut list 'look', kit.json 'look', else house)")
+    ap.add_argument("--no-captions", action="store_true",
+                    help="render with no captions ON PURPOSE (v2.10: a missing words file is otherwise an error)")
+    ap.add_argument("--no-job", action="store_true", help="render without a job sheet on purpose (one-off test)")
     args = ap.parse_args()
     cl_path = Path(args.cutlist).resolve()
     base = cl_path.parent
+    # v2.10: preflight first. Any missing words file, bad time or missing brand file stops here, loudly.
+    pf_warn, pf_info = PF.run_or_exit(cl_path, no_captions=args.no_captions, no_job=args.no_job)
     cl = json.loads(cl_path.read_text())
+    captions_off = bool(args.no_captions or cl.get("captions") is False)
     src = resolve(base, cl["source"])
     seg_src = [resolve(base, s["source"]) if s.get("source") else src for s in cl["segments"]]
     brand = Path(resolve(base, cl.get("brand", "brand")))
@@ -358,7 +376,8 @@ def main():
                 raise SystemExit(f"ERROR: {sp} is {probes[sp]['v']['width']}x{probes[sp]['v']['height']}, but the main source is "
                                  f"{sw}x{pr['v']['height']}. Pull every beat at the same resolution.")
     work = Path(tempfile.mkdtemp(prefix="render_", dir=str(out.parent)))
-    report = {"source": src, "out": str(out), "look": look, "checks": {}}
+    report = {"source": src, "out": str(out), "look": look, "checks": {}, "preflight": {"pass": True, "warnings": pf_warn},
+              "captions_off_on_purpose": captions_off}
     if look != "house":
         ov, geom, style = LK.build(look, LK.brand_from_kit(brand))
         game_y = geom["game_y"]
@@ -437,10 +456,12 @@ def main():
     report["checks"]["sync_content_base"] = sync_res or "skipped (needs a fixed-x normal-speed segment >= 4 s)"
 
     # 3) captions, streamed frame by frame
-    words = json.loads(Path(resolve(base, cl["words"])).read_text()) if cl.get("words") else []
+    words = json.loads(Path(resolve(base, cl["words"])).read_text()) if (cl.get("words") and not captions_off) else []
     pull_start = cl.get("pull_start", cl.get("source_start", cl.get("vod_start")))
     pull_dur = (pr.get("duration") or 0) or media_duration(src)
-    if any(s.get("source") or s.get("words") for s in cl["segments"]):
+    if captions_off:
+        words = []
+    elif any(s.get("source") or s.get("words") for s in cl["segments"]):
         # beats from several pulls: each segment gets the words of its own pull
         per, cache = [], {}
         for s, sp in zip(cl["segments"], seg_src):
@@ -449,9 +470,9 @@ def main():
             wf = s.get("words") or (cl.get("words") if (sp == src or s.get("pull_start") is not None) else None)
             ps = s.get("pull_start", pull_start if sp == src else None)
             if not wf:
-                if cl.get("words"):
-                    print(f"note: no captions for the beat from {sp}: give it \"words\" or a \"pull_start\" "
-                          f"(VOD seconds of that pull's t=0)", file=sys.stderr)
+                if not s.get("no_captions"):     # preflight stops this case; never a quiet note again
+                    raise SystemExit(f"ERROR: no captions for the beat from {sp}: give it \"words\" or a \"pull_start\" "
+                                     f"(VOD seconds of that pull's t=0), or \"no_captions\": true on purpose.")
                 per.append([]); continue
             key = (wf, sp, ps)
             if key not in cache:
@@ -465,7 +486,12 @@ def main():
         words = prepare_transcript_words(words, pull_dur, pull_start, ranges)
     punch = {norm(p) for p in cl.get("punch_words", [])}
     mask = bool(cl.get("mask_captions", True))
-    out_words, pages = build_captions(words, cl["segments"], seg_starts, cl.get("word_fixes", {}), punch, accent, mask=mask, style=style)
+    fixes = WF.load(brand, cl.get("word_fixes") or {})     # v2.10: channel fixes (brand/word_fixes.json) + this cut list's
+    out_words, pages = build_captions(words, cl["segments"], seg_starts, fixes, punch, accent, mask=mask, style=style)
+    report["word_fixes_applied"] = dict(APPLIED)
+    if not captions_off and not out_words:
+        raise SystemExit("ERROR: no caption words made it into the Short (all beats are replays, or no words fit). "
+                         "Nothing was finished. Check the segments, or use --no-captions on purpose.")
     hook = cl.get("hook")
     hook_m = C.make_hook(hook["text"], accent) if (hook and style is None) else None
     cap_default = cl.get("caption_y")
@@ -699,7 +725,9 @@ def main():
         report["caption_boxes"] = cap_boxes   # check these against faces / the payoff on the frames listed
         report["notes"] = report.get("notes", []) + [f"look '{look}': default caption centre y {int(style.cy_default)}. Check caption_boxes against faces and the payoff; "
                            "use \"caption_y\": \"low\" (or a number) on the cut list or a segment to move a page."]
-    warnings = []
+    warnings = list(pf_warn)
+    if captions_off:
+        warnings.append("captions are off on purpose (--no-captions / \"captions\": false). Say so in the packaging notes.")
     if sync_skipped:
         warnings.append("content-sync was skipped (needs a fixed-x normal-speed segment of at least 4 s). This is not a pass. Pick such a segment, or run sync_check.py by hand.")
     if flash_rep.get("warn"):

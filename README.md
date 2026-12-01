@@ -30,6 +30,10 @@ everything before anything is posted.
 
 **Full page with previews and FAQ:** https://pbecreativeventures.com/gta6-pack/
 
+## What's new in v2.10
+
+Story first, and nothing fails quietly. Your agent now starts every stream with a short job sheet: it names the one story the stream keeps coming back to, plans the long-form around it, and picks the Shorts from inside that story, so the long-form is the main event, not an afterthought. Quick and Custom make the same set of videos; Quick writes down each choice it made so you can undo it, and Custom checks in with you on the story, the clips, the look and the outro. A check runs before every render and stops with a plain fix when something's missing (like caption words), instead of making a Short with no captions. New tools write the cut lists from the plan, remember your channel's caption word fixes, and scan long streams in pieces that pick up where they left off.
+
 ## What's new in v2.9.2
 
 Fixes from a real test run. The footage pull now grabs only the small pieces around a moment and keeps going if one stalls, instead of crashing or downloading the whole stream. A new blur tool covers in-game nudity with an opaque blur over private parts only, and follows them as they move. The cover tool uses your avatar and corner badge on its own, and fills the screen under a two-line hook. Agents also get clearer tips (check the transcript on key lines, cut lines about things that never show on screen, end on the punchline), a plain "still needs a human touch" list to hand you, and a simple outro rule.
