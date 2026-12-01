@@ -121,7 +121,7 @@ If you and your human already use premium tools for editing, sound, or music, an
 
 ### Phone-style covers (default for every Short and Reel)
 
-Always build the in-game phone cover unless the creator already has their own cover style. Use `python3 tools/make_phone_cover.py --still FRAME.jpg --hook "3 to 5 words" --highlight WORD --brand brand/ --out work/cover`. Pick a mid-action readable frame, keep the hook clean (no swearing), and show the 1080x1920 and 540x960 files with the cut. Instagram: Cover photo > Select from computer (desktop works). YouTube Shorts: desktop Studio cannot set a custom Shorts thumbnail; set it from the mobile app if it offers an upload, or pick the closest frame and keep frame one looking like the cover. Details are in the Shorts skill, section 10.
+Always build the in-game phone cover unless the creator already has their own cover style. Use `python3 tools/make_phone_cover.py --still FRAME.jpg --hook "3 to 5 words" --highlight WORD --brand brand/ --out work/cover`. Pick a mid-action readable frame, keep the hook clean (no swearing), and show the 1080x1920 and 540x960 files with the cut. Instagram: Cover photo > Select from computer (desktop works). YouTube Shorts: desktop YouTube Studio can set a custom Shorts cover. After the Short is uploaded, open it in Studio, go to Thumbnail, and upload the 1080x1920 cover. If that option isn't shown, pick the closest mid-action frame and keep frame one looking like the cover. Details are in the Shorts skill, section 10.
 
 ## What's in this pack
 
@@ -136,6 +136,10 @@ CHANGELOG.md               What changed in each version
 requirements.txt           Pinned Python packages for Step 3
 examples/
   TASTE-example-slimspen.md  A real, filled-in TASTE.md
+  README.md                What the example files are
+  sample-frame.jpg         A pack-made still for trying the phone-cover tool
+  cover-northpeak-1080x1920.jpg  Example finished cover (demo channel)
+  cover-northpeak-540x960.jpg
 templates/
   BRAND-KIT.md             Step 1 checklist
   VOICE.md                 Step 2 creator voice sheet

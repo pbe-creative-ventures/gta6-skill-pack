@@ -1,4 +1,4 @@
-# PBE GTA 6 Stream Skill Pack v2.9 — Step 3 install: pip install -r requirements.txt
+# PBE GTA 6 Stream Skill Pack v2.9.1 — Step 3 install: pip install -r requirements.txt
 numpy
 pillow
 opencv-python-headless

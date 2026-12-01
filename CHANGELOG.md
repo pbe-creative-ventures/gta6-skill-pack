@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.9.1 (Nov 30, 2026)
+
+1. **YouTube Shorts cover:** desktop YouTube Studio can set a custom Shorts cover. After the Short is uploaded, open it in Studio, go to Thumbnail, and upload the 1080x1920 cover. If that option isn't shown, pick the closest mid-action frame and keep frame one looking like the cover.
+2. **AGENTS.md** now ships in the Payhip zip, matching GitHub.
+3. **make_phone_cover.py** uses only the fonts bundled in the pack. If those fonts are missing, it exits with a clear error. It no longer looks for fonts outside the pack.
+4. **Examples:** `examples/sample-frame.jpg` is a pack-made still for trying the cover tool (it is not stream footage). `examples/cover-northpeak-1080x1920.jpg` and `examples/cover-northpeak-540x960.jpg` are a finished demo cover. NORTHPEAK is a placeholder channel name, not a real creator.
+
+
 ## v2.9 (Nov 29, 2026) — phone-style covers
 
 1. **In-game phone-style cover** (`tools/make_phone_cover.py`, `tools/assets/phone_handset.png`): a 9:16 cover that places a mid-action frame, the creator's handle, a 3-5 word hook and an optional peek frame inside a hand-held phone, with a name chip and optional corner badge. Brand colours, handle, avatar and name come from `brand/` (or flags). Defaults are generic; no creator-specific names are baked in. Writes 1080x1920 JPG/PNG and 540x960 JPG.

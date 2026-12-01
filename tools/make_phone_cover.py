@@ -151,10 +151,8 @@ def _font_dirs(extra):
             dirs.append(Path(d))
     dirs.extend([
         TOOLS / "fonts",
-        TOOLS,  # Ridge skill tools keep fonts next to the script
+        TOOLS,  # fonts next to the script, if the pack is laid out that way
         ROOT / "fonts",
-        Path("/usr/share/fonts/truetype/sand-box/google/Poppins"),
-        Path("/usr/share/fonts/truetype/sand-box/google"),
     ])
     return [d for d in dirs if d.is_dir()]
 
@@ -180,7 +178,7 @@ def load_fonts(font_dir=None):
     mont_black = _pick(dirs, ["Montserrat-Black.ttf"])
     oswald = _pick(dirs, ["Oswald-VariableFont_wght.ttf", "Oswald-700.ttf", "Oswald-Bold.ttf"])
     if not (pop_ex or mont_black or mont_var):
-        sys.exit("make_phone_cover: need Poppins ExtraBold or Montserrat in fonts/")
+        sys.exit("make_phone_cover: need Poppins ExtraBold or Montserrat in the pack fonts/ folder (fonts/Poppins-ExtraBold.ttf or fonts/Montserrat-Black.ttf / Montserrat-VariableFont_wght.ttf). Pass --font-dir if you moved them.")
     if not oswald:
         # fall back to Montserrat / Poppins for the name chip
         oswald = pop_bd or mont_var or mont_black or pop_ex

@@ -30,9 +30,19 @@ everything before anything is posted.
 
 **Full page with previews and FAQ:** https://pbecreativeventures.com/gta6-pack/
 
+## What's new in v2.9.1
+
+Desktop YouTube Studio can set a custom Shorts cover (upload the image under Thumbnail; if that option isn't shown, pick a mid-action frame). The zip now includes AGENTS.md, a pack-made sample frame, and the example cover below.
+
 ## What's new in v2.9
 
 Phone-style covers for every Short. The pack builds a 9:16 cover from a mid-action frame, the channel handle, a short hook, and the creator's brand colors. You approve it before anything posts.
+
+<p align="center">
+  <img src="assets/demo/cover-northpeak-540x960.jpg" width="270" height="480" alt="Example phone-style cover: a mid-action frame inside a hand-held phone, with a short hook and a placeholder channel name.">
+  <br>
+  An example cover the pack builds. The name you see is a demo channel. Your name and look go here.
+</p>
 
 [Quick start](#quick-start) · [What you get](#what-you-get) · [How it works](#how-it-works) · [Two ways to begin](#two-ways-to-begin) · [Set up (Mac, Windows, Linux)](#set-up-on-your-computer) · [For agents](AGENTS.md)
 

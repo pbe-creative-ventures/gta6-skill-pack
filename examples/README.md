@@ -1,0 +1,15 @@
+# Examples
+
+These files are here so an agent can try the phone-cover tool and show a human what a finished cover looks like.
+
+1. `sample-frame.jpg` — a pack-made still, not stream footage. Use it to try `tools/make_phone_cover.py`. It has no on-screen type. For a real Short, use a mid-action frame from a VOD the creator owns or has permission to cut.
+
+2. `cover-northpeak-1080x1920.jpg` and `cover-northpeak-540x960.jpg` — an example cover the pack builds. The name you see is a demo channel (NORTHPEAK), not a real creator. Your name and look go here.
+
+Try the tool from the pack root, with the creator's handle (this is only a demo handle):
+
+```text
+python3 tools/make_phone_cover.py --still examples/sample-frame.jpg --hook "cut the engine" --highlight engine --handle @yourhandle --name "Your Name" --out work/cover-test
+```
+
+Show the 1080x1920 and 540x960 files to your human before anything is posted.
