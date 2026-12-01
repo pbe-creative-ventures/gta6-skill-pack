@@ -8,6 +8,8 @@ These files are here so an agent can try the phone-cover tool and show a human w
 
 3. `PROOF-RUN.md` and `proof-run-cover-sharks-540x960.jpg` — honest notes from a real first run of the pack (one Short, on Slim's own stream), and the phone-style cover it made. Use them to see what a first pass looks like and what a human still touches up.
 
+4. `job-example/` — a filled-in job sheet (`JOB.md` to read, `job.json` to copy the shape from). It's Slim's real Nov 28 stream planned the v2.10 way: the story spine, five long-form chapters with their real VOD times, the shark Short placed inside chapter C4 with its beats, and the Quick-path rulings (spine, clips, look, outro). Read it before you fill in your own (`python3 tools/job.py init`).
+
 Try the tool from the pack root, with the creator's handle (this is only a demo handle):
 
 ```text
