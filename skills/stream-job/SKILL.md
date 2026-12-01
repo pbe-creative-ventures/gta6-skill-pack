@@ -21,9 +21,9 @@ An agent on an earlier version cut two good Shorts from a stream and stopped. It
 ## The order
 
 1. **Send the first message** (README, "First message to your human"): Quick or Custom. No answer means Quick, and you keep going.
-2. **Open the job sheet.** `python3 tools/job.py init --mode quick` (or `custom`). It writes `job/job.json` and a readable `job/JOB.md`. Branding and VOICE.md (README Steps 1 and 2) happen once per creator, before this if they're new.
+2. **Open the job sheet.** `python3 tools/job.py init --mode quick` (or `custom`). It writes `job/job.json` and a readable `job/JOB.md`. Branding and VOICE.md (README Steps 1 and 2) happen once per creator, before this if they're new. The outro is decided there too, and copied onto this job sheet.
 3. **Scan the whole stream.** `python3 tools/scan_stream.py vod/audio.m4a --out scan`. It works in chunks and saves as it goes, so a 6-hour stream can stop and pick up where it left off. Watch the top candidates; loud isn't the same as good.
-4. **Name the story spine. This is the gate before any cutting.** One sentence: the goal, complaint or running problem the stream keeps coming back to. Then a short paragraph: how it starts, what keeps getting in the way, how it ends. `python3 tools/job.py spine "..." --story "..."`. If the paragraph reads like a list of clips, keep looking. (Long-form skill, section 3.)
+4. **Name the story spine. This is the gate before any cutting.** One sentence: the goal, complaint or running problem the stream keeps coming back to. Then a short paragraph: how it starts, what keeps getting in the way, how it ends. `python3 tools/job.py spine "..." --story "..."`. If the paragraph reads like a list of clips, keep looking. A model sentence, from a real stream, is in `examples/job-example/`. On Custom, offer three spine options when you can. (Long-form skill, section 3.)
 5. **Plan the long-form first, as 3 to 5 chapters with VOD times**, each one moving the spine forward. Then pick the Shorts **from inside the chapters**: each Short gets `from_chapter` and a `serves_spine` line. The long-form is the trunk; the Shorts are its best branches. This order is why the long-form doesn't get forgotten.
    - Shorts only is allowed when there's truly no story (a 20-minute stream of one moment, say). Write that down: `python3 tools/job.py mark LF skipped --reason "..."`.
 6. **Check the plan:** `python3 tools/job.py check --stage cut`. It fails, with the fix, until the spine, chapters and Shorts are there.
@@ -44,9 +44,9 @@ python3 tools/job.py outro off --why "they don't end Shorts on one"
 ```
 Your human reads the rulings at the end and can undo any of them. A default they never hear about is one they can't reject, so the rulings go in your hand-off message too.
 
-**Custom (walked down).** Same steps, with a short stop at four checkpoints: the **spine**, the **clips**, the **look**, and the **outro**. At each one, show the thing (one sentence, a list, a picture) and ask one plain question. Record the answer: `python3 tools/job.py checkpoint spine approved --note "they said ..."`. If your human goes quiet at a checkpoint, rule it yourself, mark it `ruled`, and keep going; show them when they're back.
+**Custom (walked down).** Same steps, with a short stop at three checkpoints on each stream: the **spine**, the **clips**, and the **look**. At each one, offer **three options** when you can (three spines, three looks, three other ideas), show them plainly, and ask one question. If you only have two good ones, say so and offer those. Record the answer: `python3 tools/job.py checkpoint spine approved --note "they said ..."`. If your human goes quiet at a checkpoint, rule it yourself, mark it `ruled`, and keep going; show them when they're back.
 
-**Outro rule (both paths).** Quick: use an outro only if you and your human already end Shorts on one; otherwise it's off. Custom: ask the three outro questions (README, Outro rule) at the outro checkpoint. Either way, the decision goes on the job sheet (`job.py outro ...`) and the cut lists follow it; preflight stops a cut list that disagrees.
+**Outro (decided once, in setup).** This is not a per-stream checkpoint. You set it once while doing branding and VOICE.md (README, "Outro setup"), save it in VOICE.md, and copy it onto every job sheet (`job.py outro ...`). Don't ask again. Quick: if you two already end Shorts on one, keep that one (about 1.5 s); otherwise it's off. Custom: first ask whether they have an outro they want as the default. If not, ask whether they want to take time to set one up. If no, suggest a simple final frame (channel name, logo, tags). If yes, offer three ideas based on what you know about them, then walk it down. Length defaults to about 1.5 s; don't ask how long unless they bring it up. The cut lists follow the job sheet; preflight stops a cut list that disagrees.
 
 ## The only reasons to stop
 
@@ -83,7 +83,7 @@ The first pass is a first pass. When you hand it over, include the rulings and a
 
 | You need | Read or run |
 |---|---|
-| The first message, branding, voice, looks, install | README.md (or AGENTS.md), Steps 1 to 3 |
+| The first message, branding, voice, outro setup, looks, install | README.md (or AGENTS.md), Steps 1 to 3 and "Outro setup" |
 | Finding moments, cutting Shorts, captions, covers | skills/gaming-stream-shorts/SKILL.md |
 | The spine, chapters, long-form structure | skills/gaming-stream-longform/SKILL.md, sections 3 and 4 |
 | A filled-in job sheet from a real stream | examples/job-example/ (JOB.md and job.json) |

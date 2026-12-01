@@ -15,7 +15,7 @@ Exit 0 = no errors (warnings are printed and also land in the render report). Ex
 
 What it checks (Short and long-form cut lists; the long-form is detected by segment "kind"):
   1. The job sheet: job/job.json exists and passes `job.py check --stage render` (spine named,
-     long-form planned or skipped with a reason, all four checkpoints decided). Found from the
+     long-form planned or skipped with a reason, spine/clips/look decided, outro copied from setup). Found from the
      cut list's "job" field or by looking up from the cut list's folder.
      --no-job: render without a job sheet on purpose (a one-off test). It's noted in the report.
   2. Source files exist and open; every segment's in/out are numbers, out > in, and both sit inside

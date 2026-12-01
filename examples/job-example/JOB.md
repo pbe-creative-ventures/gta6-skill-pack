@@ -2,9 +2,9 @@
 
 Written by tools/job.py from job.json (pack v2.10). Edit job.json, not this file.
 
-**SAMPLE: a real stream (Slim's Nov 28 GTA 6 stream), planned the v2.10 way after the fact, at the 'plan checked, ready to cut' stage. Chapter times are the real ones; S1 is the real shark Short's beats. The real stream also gave more Shorts (whale, KO spree, grandma, gator, lose the cops, deer and grenade, car insurance, two crazy-lady cuts, where's my car); a full sheet would list each with its beats.**
+**SAMPLE: a real stream (Slim's Nov 28 GTA 6 stream), planned the v2.10 way after the fact, at the 'plan checked, ready to cut' stage. Chapter times are the real ones; S1 is the real shark Short's beats. The real stream also gave more Shorts (whale, KO spree, grandma, gator, lose the cops, deer and grenade, car insurance, two crazy-lady cuts, where's my car); a full sheet would list each with its beats. The spine sentence is the pack's model example. The PBE pack outro stays on because Slim's Shorts already use it (Slim's setup, not a rule for every creator).**
 
-**Mode:** quick  |  **Stage:** plan  |  **Updated:** 2026-12-01 12:12
+**Mode:** quick  |  **Stage:** plan  |  **Updated:** 2026-12-01 13:15
 
 ## Story spine (the gate before cutting)
 

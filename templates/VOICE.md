@@ -23,6 +23,12 @@ Studied: (list the videos / Shorts / streams you watched, with dates)
    3.
 10. Keywords people would search to find them (game, modes, series names, their name):
 11. Their other content to link to (series, playlists, best long-forms):
-12. Outro on Shorts: none (default) / their own end card or clip: ___ / the brand-kit end card (brand/endscreen_9x16.png). Length: ___ s (about 1 to 2). Quick path: only if they already use one. Custom path: from the outro questions.
+12. Outro on Shorts (set once in setup; don't re-ask):
+    Decision: off / their own end card or clip: ___ / a simple final frame (brand/endscreen_9x16.png) / a custom outro you walked down: ___
+    Source: existing / final_frame / custom
+    Length: 1.5 s (default; only change if they ask)
+    Quick: if they already use one, keep it; otherwise off.
+    Custom: (1) "Do you have an outro you want me to use as the default?" Yes = use it, done. (2) If no: "Do you want to take time to set one up?" No = suggest a simple final frame with their channel name, logo and tags. Yes = offer three ideas based on what you know about them, then walk it down.
+    Saved on: ___
 
 Confirmed by the creator on: ___  (or the 3 questions they answered, if the channel is new)

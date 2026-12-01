@@ -11,12 +11,12 @@ It is written first, read back whenever you lose your place, and checked before 
                        [--by agent --why "..." --cost "..."]  (agent = a ruling; human = your human said it)
   python3 tools/job.py ruling --what "..." --why "..." --cost "what it costs if wrong" [--undo "..."] [--checkpoint clips|look]
   python3 tools/job.py checkpoint spine|clips|look|outro approved|ruled [--note "..."]
-  python3 tools/job.py outro off|on [--source existing|brand_kit] [--file F] [--dur 1.5] --why "..." [--by agent|human]
+  python3 tools/job.py outro off|on [--source existing|final_frame|custom] [--file F] [--dur 1.5] --why "..." [--by agent|human]
   python3 tools/job.py mark ID made --file PATH | skipped --reason "..." | waiting --on "..."
   python3 tools/job.py log "what just happened"
   python3 tools/job.py check --stage cut|render|done   exit 1 with each problem and its fix
                        cut = spine set, long-form planned (or skipped with a reason), Shorts listed
-                       render = cut + all four checkpoints decided (spine, clips, look, outro); preflight runs this
+                       render = cut + spine, clips and look decided, and the outro copied from setup (VOICE.md); preflight runs this
                        done = render + every deliverable made (file exists, PASS report), skipped (reason) or waiting (on what)
 
 Every command looks for job/job.json from the current folder (or pass --job PATH).
@@ -133,13 +133,18 @@ def check(job, stage="cut", base=None):
         if st == "todo" and c == "spine" and blank(sp.get("sentence")):
             continue                      # already reported above, with the one command that fixes both
         if st == "todo":
-            if mode == "quick":
-                fx = (f"python3 tools/job.py outro off --why \"...\" (or on --file ... if you two already use one)" if c == "outro"
-                      else f"python3 tools/job.py ruling --checkpoint {c} --what \"...\" --why \"...\" --cost \"...\"")
+            if c == "outro":
+                E.append("the outro isn't decided yet. FIX: the outro is set once in setup (README, Outro setup), "
+                         "saved in VOICE.md, and copied here. Don't ask again on this stream. "
+                         "python3 tools/job.py outro off --why \"...\" (or on --file ... --source existing|final_frame|custom). "
+                         "Quick: keep the one you already use, otherwise off.")
+            elif mode == "quick":
+                fx = f"python3 tools/job.py ruling --checkpoint {c} --what \"...\" --why \"...\" --cost \"...\""
                 E.append(f"checkpoint '{c}' has no ruling. FIX: on the Quick path you decide it yourself and write it down: {fx}")
             else:
-                E.append(f"checkpoint '{c}' is still open. FIX: ask your human (skills/stream-job/SKILL.md, "
-                         f"Custom checkpoints) and record it: python3 tools/job.py checkpoint {c} approved --note "
+                E.append(f"checkpoint '{c}' is still open. FIX: offer your human three options when you can "
+                         f"(skills/stream-job/SKILL.md, Custom checkpoints) and record it: "
+                         f"python3 tools/job.py checkpoint {c} approved --note "
                          f"\"what they said\". If they are away, rule it and mark it 'ruled'; show them later.")
         elif st == "ruled" and mode == "custom":
             W.append(f"checkpoint '{c}' was ruled by you on the Custom path. Show it to your human when they're back.")
@@ -149,9 +154,9 @@ def check(job, stage="cut", base=None):
     ou = job.get("outro") or {}
     if stage in ("render", "done") or (cps.get("outro") or {}).get("status", "todo") != "todo":
         if ou.get("decision") not in ("on", "off"):
-            E.append("the outro decision is empty. FIX: Quick path: off, unless you and your human already end Shorts "
-                     "on one: python3 tools/job.py outro off --why \"...\". Custom path: ask the 3 outro questions "
-                     "(README, Outro rule).")
+            E.append("the outro decision is empty. FIX: copy it from VOICE.md (set once in setup; README, Outro setup): "
+                     "python3 tools/job.py outro off --why \"...\" or on --file ... --dur 1.5 "
+                     "--source existing|final_frame|custom.")
         elif ou.get("decision") == "on" and blank(ou.get("file")):
             E.append("outro is on but has no file. FIX: --file brand/endscreen_9x16.png or their own end card/clip.")
     lf = job.get("longform") or {}
@@ -301,7 +306,7 @@ def main(argv=None):
     p.add_argument("--checkpoint", choices=CHECKPOINTS, help="this ruling decides that checkpoint (marks it 'ruled')")
     p = sub.add_parser("checkpoint"); p.add_argument("name", choices=CHECKPOINTS); p.add_argument("status", choices=["approved", "ruled", "todo"])
     p.add_argument("--note", default="")
-    p = sub.add_parser("outro"); p.add_argument("decision", choices=["on", "off"]); p.add_argument("--source", default="")
+    p = sub.add_parser("outro"); p.add_argument("decision", choices=["on", "off"]); p.add_argument("--source", default="", help="existing | final_frame | custom (brand_kit is kept as a name for final_frame)")
     p.add_argument("--file", default=""); p.add_argument("--dur", type=float); p.add_argument("--why", required=True)
     p.add_argument("--by", choices=["agent", "human"], help="agent = your ruling (Quick default); human = they answered (Custom default)")
     p = sub.add_parser("mark"); p.add_argument("id"); p.add_argument("status", choices=list(STATES) + ["planned"])
@@ -380,17 +385,21 @@ def main(argv=None):
         log(f"checkpoint {args.name}: {old} -> {args.status}" + (f" ({args.note})" if args.note else ""))
     elif args.cmd == "outro":
         if args.decision == "on" and not args.file:
-            sys.exit("outro on needs --file (their own end card/clip, or brand/endscreen_9x16.png) and --dur.")
-        job["outro"] = {"decision": args.decision, "source": args.source or ("none" if args.decision == "off" else ""),
-                        "file": args.file, "dur": args.dur, "why": args.why, "at": now()}
+            sys.exit("outro on needs --file (their own end card/clip, or brand/endscreen_9x16.png). Length defaults to 1.5 s.")
+        src = args.source or ("none" if args.decision == "off" else "")
+        if src == "brand_kit":
+            src = "final_frame"
+        dur = 1.5 if args.decision == "on" and args.dur is None else args.dur
+        job["outro"] = {"decision": args.decision, "source": src,
+                        "file": args.file, "dur": dur, "why": args.why, "at": now()}
         by = args.by or ("agent" if job.get("mode") == "quick" else "human")
         if by == "agent":
-            job["rulings"].append({"at": now(), "what": f"outro: {args.decision}" + (f" ({args.file}, {args.dur} s)" if args.decision == "on" else ""),
+            job["rulings"].append({"at": now(), "what": f"outro: {args.decision}" + (f" ({args.file}, {dur} s)" if args.decision == "on" else ""),
                                    "why": args.why, "cost_if_wrong": "Shorts end differently from the creator's other Shorts; re-render without/with the outro (about 1 minute each)",
                                    "undo": "job.py outro on|off ... --by human, then re-render"})
             job["checkpoints"]["outro"] = {"status": "ruled", "note": "agent ruling", "at": now()}
         else:
-            job["checkpoints"]["outro"] = {"status": "approved", "note": "the human answered the outro questions", "at": now()}
+            job["checkpoints"]["outro"] = {"status": "approved", "note": "the human set the outro in setup", "at": now()}
         log(f"outro {args.decision} ({by}): {args.why}")
     elif args.cmd == "mark":
         target = None

@@ -10,7 +10,7 @@ A note for the agent: open with this choice, in your own words if you like. It a
 
 > Hi! Before I start on your stream, there are two ways we can do this, for finding the clips and for editing them:
 >
-> 1. **Custom path.** I ask you a few quick questions first: a couple of moments you'd clip, one you'd never post, your branding and voice, and whether you want an outro at the end of your Shorts. It takes about 15 minutes of your time and a bit more usage, and the Shorts come out more like you.
+> 1. **Custom path.** I ask you a few quick questions first: a couple of moments you'd clip, one you'd never post, your branding and voice, and your Shorts outro (whether you already have one, or want to set one up). It takes about 15 minutes of your time and a bit more usage, and the Shorts come out more like you.
 > 2. **Quick path.** We skip the questions. I use the pack's built-in picks and looks, made yours with your own name, logo and the graphics you already use. No outro, unless you already end your Shorts on one.
 >
 > Either way you get the Shorts plus a longer video that ties them into one story, with your branding on all of it. Neither path is perfect on the first try: I'll show you the first pass and we can walk it down together. If we start quick, you can say "let's do the questions now" anytime and I'll switch.
@@ -22,14 +22,17 @@ Guardrails for the agent:
 2. Be honest about time. The custom path takes about 15 minutes and a bit more usage; say so.
 3. Don't oversell it. Either way, the first pass still gets a human walk-down.
 4. Your human can switch to the custom path anytime ("let's do the questions now"). Then do Step 2b (Taste) and walk down the branding and VOICE.md with them.
-5. Keep the two paths clear in your own head: **Quick** = no questions, start now. **Custom** = the questions first (moments, branding and voice, outro). No answer means Quick.
-6. Both paths make the same things: Shorts, a long-form, covers, packaging and a touch-up list. The path only changes where your human weighs in. On Quick you decide and write each decision down as a ruling they can undo; on Custom you stop at four checkpoints (the story spine, the clips, the look, the outro). Details: `skills/stream-job/SKILL.md`.
+5. Keep the two paths clear in your own head: **Quick** = no questions, start now. **Custom** = the questions first (moments, branding and voice, and the outro setup). No answer means Quick.
+6. Both paths make the same things: Shorts, a long-form, covers, packaging and a touch-up list. The path only changes where your human weighs in. On Quick you decide and write each decision down as a ruling they can undo; on Custom you stop at three checkpoints on each stream (the story spine, the clips, the look), and offer three options at each when you can. The outro is decided once in setup, not on every stream. Details: `skills/stream-job/SKILL.md`.
 
-**Outro rule (both paths).** Quick path: use an outro only if you and your human already end Shorts on one (their own end card or outro clip); keep using that same one. Otherwise the outro is off. Custom path: ask these outro questions, in plain words, as part of the questions:
-1. "Do you want a short outro at the end of your Shorts? Most Shorts do better without one, because people swipe when they see an ending."
-2. If yes: "Which one? Your own end card or clip, or the end card I built in your brand kit?" (`brand/endscreen_9x16.png`).
-3. "How long? I'd keep it to about 1 to 2 seconds."
-Save the answer in VOICE.md so you don't ask again, and on the job sheet (`python3 tools/job.py outro on|off --why "..."`). `tools/make_cutlist.py` adds it to every Short's cut list, and preflight stops a cut list that disagrees. The cut-list line is in the Shorts skill, section 9.2.4.
+**Outro setup (once per creator, both paths).** The outro is decided during setup (Steps 1 and 2), saved in VOICE.md, and copied onto every job sheet (`python3 tools/job.py outro on|off --why "..."`). Don't ask again on later streams. Length defaults to about 1.5 seconds; don't ask how long unless they bring it up. `tools/make_cutlist.py` adds it to every Short's cut list, and preflight stops a cut list that disagrees. The cut-list line is in the Shorts skill, section 9.2.4.
+
+1. **Quick path.** If you and your human already end Shorts on one (their own end card or outro clip), keep using that same one. Otherwise the outro is off. Write the ruling and move on.
+2. **Custom path (walk it down in setup).** Ask in this order, in plain words:
+   1. "Do you have an outro you want me to use as the default?" If yes, use that one, save it, and you're done.
+   2. If no: "Do you want to take time to set one up?" If no, suggest a simple final frame with their channel name, logo or graphics, and tags (the brand-kit end card, `brand/endscreen_9x16.png`, about 1.5 s). If they accept it, that's the default.
+   3. If yes, offer **three** outro ideas based on what you already know about them (their brand, channel, personality and likes), then walk the pick down with them.
+3. Save the answer in two places: VOICE.md (so you never re-ask) and the job sheet. On later streams, just copy it: `python3 tools/job.py outro on --source existing --file ... --why "from VOICE.md"` (or `off`, or `--source final_frame` / `custom`).
 
 Branding (Step 1) happens on both paths. The custom path adds Step 2b (Taste) and a fuller branding and voice talk; the quick path uses the Step 2 fallback.
 
@@ -61,7 +64,7 @@ The looks are editable starting points, not fixed templates: each one is plain P
 
 **Walk-down: picking a look with your human**
 
-Use this when the human wants to pick a look themselves (the "walk it down" path).
+Use this when the human wants to pick a look themselves (the Custom path). On Custom, offer three options when you can (here: three looks). On Quick, pick one yourself and log a ruling.
 Keep it light. Do not explain fonts, colors, or settings.
 
 1. **Ask their vibe.** One question, plain words: "What do you want your Shorts to feel like?" (funny, cinematic, retro, serious, cute, loud). Let them answer in their own words.
@@ -96,6 +99,7 @@ Shorts come in 21 looks: 6 PBE looks plus 15 looks made by the PBE team (see `lo
    3. Pick a direction that's true to them and show them one example. Then ask: "Would you like to brainstorm more personalized details here, or go ahead with this suggestion?" Follow their answer.
    4. Never copy another creator's name, logo or look.
 6. VOICE.md decides which moments become Shorts, the hook wording, caption energy, whether to use replays, which sounds, titles and keywords.
+7. Set the outro here, once, as part of this setup (see "Outro setup" above). Copy the saved answer onto every later job sheet; don't ask again.
 
 ### Step 2b. Taste setup (optional, about 5 minutes; skip it freely)
 
@@ -125,7 +129,7 @@ If you and your human already use premium tools for editing, sound, or music, an
 1. Scan the stream once (the whole audio): `python3 tools/scan_stream.py vod/audio.m4a --out scan`. It finds loudness spikes over the whole stream and transcribes around the best ones (`--transcribe all` for the full talk), in chunks, saving as it goes; a long stream that stops picks up where it left off (`scan/progress.json`). Those signals find candidates; story decides. Watch each one and score it for story value (Shorts skill, section 3).
    1. **Name the story spine before any cut** (`python3 tools/job.py spine "..." --story "..."`): the one goal, complaint or running problem the stream keeps coming back to. This is a gate: `make_cutlist.py` and the renderers won't run without it.
    2. **Plan the long-form first**: 3 to 5 chapters with VOD times, each moving the spine forward (long-form skill, sections 3 and 4). Then pick the Shorts from inside those chapters, each a single moment or a mini-arc (2 to 4 short beats on one thread), each with a line on how it serves the spine. Pick Shorts by quality, not by a quota.
-   3. On Custom, show your human the spine and your picks with one-line reasons. On Quick, log them as rulings and keep going.
+   3. On Custom, offer three spine options when you can, then three ideas for the clips, each with a one-line reason, and record the answer. On Quick, pick one and log it as a ruling, then keep going.
 2. Pull each window with `tools/pull_window.py`. It downloads only the small stream pieces around the window (with timeouts and retries on each piece), checks the clip is complete and in sync, shows progress while it works, and moves to the next method if one stalls or fails: the direct stream pull, then a yt-dlp section download. It does not download the whole VOD unless you add `--allow-full-download` (about 2.4 GB for a 2-hour stream). Never cut from a pull that didn't PASS. Time guide on a modest machine: a 140 s window from a local file takes about 1 to 3 minutes (about 30 s on a fast 8-core box); the pieces method takes about 1 to 5 minutes on a slow link. Listen for radio before you render: play each pulled window once, and if in-game radio or other music sits under the moment, pick a different window, mute it, or cut around it. If a planned ending window can't be pulled (the tool refuses a broken file, and every method fails): don't use a partial file. Cut the story to the last complete, pulled moment, say so in the packaging notes, and try a shorter window around the payoff if you still need that ending.
 3. Write the cut lists from the job sheet: `python3 tools/make_cutlist.py --dry-run` shows every beat with the words said in it, snaps edges off half-words, and names any window still to pull; run it again without `--dry-run` to write `cutlists/S1.json` and the rest (the templates `templates/cutlist_example.json` and `templates/cutlist_miniarc_example.json` show every field if you edit by hand). Then `python3 tools/render_short.py cutlists/S1.json` (add `--look NAME` for a look). It runs `tools/preflight.py` first: a missing words file, a time outside the pull or a missing brand file stops it with the fix, before anything renders. No speech on purpose? Say so with `--no-captions`. Before you render, check the ending: "Does the last beat close the thread, or loop?" It renders in small chunks, adds the brand band, puts the handle tag and any thread label in a strip above the gameplay, captions (hook visible on frame one; mild swearing is masked unless you turn that off), pack sounds and safe loudness, and checks sync, the first frame, loudness and flashes. A skipped content-sync is a WARN, not a PASS. Only a PASS report is ready to show. If your transcript is in VOD seconds, set `"pull_start"` to the VOD start of this pull (or you'll get a clear error instead of a Short with no captions).
 4. Cut the long-form with `python3 tools/render_longform.py cutlists/LF.json` (written by make_cutlist.py from the chapters; `templates/cutlist_longform_example.json` shows the fields, and the 16:9 recipes in the long-form skill, section 11, if you ever need to do a step by hand). It uses the same frame-snap, sync, loudness and flash checks as the Shorts tool.
