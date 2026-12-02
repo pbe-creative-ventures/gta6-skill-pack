@@ -208,7 +208,7 @@ tools/
   captions.py              Word-by-word caption builder (auto-fit, line breaks, frame-one hook, caption masking). `--demo` takes an output folder, not a file (`python3 tools/captions.py --demo caption_demo`)
   media.py                 Shared helpers
   assets/phone_handset.png Handset template used by make_phone_cover.py
-looks/                     One thumbnail per PBE look (real render_short.py output), plus the 21-look menu:
+looks/                     One thumbnail per PBE look (real render_short.py output), plus the 18-look menu:
                            menu.png (the picture), menu.md (one line per number), loop.mp4 and loop.gif (all 18 moving)
 fonts/                     Montserrat, Oswald and the look fonts (SIL Open Font License, two Apache 2.0; see FONTS-LICENSES.md)
 skills/

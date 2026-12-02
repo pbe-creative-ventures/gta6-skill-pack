@@ -37,22 +37,13 @@ In this pack, **Slim** and **Slimspen** are a filled-in example stand-in for *yo
 
 ## What's new in v2.10.1
 
-The pack now has 18 looks. House and Neon stay as they were. 16 looks were polished by the PBE team (Ren, Tyson), with your tagline drawn exactly as you write it. Three looks were retired. The look menu and thumbs were remade so you can compare every look on the same channel.
+1. **18 looks. Pick one and post.** Sixteen got a fresh polish from the PBE team, and the two classics stay just as they were.
+2. **Clips that tell a story.** Your agent finds the story of your stream first, then pulls Shorts that actually fit it.
+3. **Long videos, done for you.** You get a title, scene breaks and an ending card, with two other styles if you want a different feel.
+4. **It doesn't quit halfway.** Every Short, video and cover gets finished, skipped for a reason, or handed back to you. Nothing gets lost.
+5. **Your brand, your call.** Add your face, your mascot, your colors and your exact tagline. Go hands-off with Quick, or check in at the big moments with Walk-down.
 
-## What's new in v2.10
-
-Story first, and nothing fails quietly.
-
-1. Your agent starts every stream with a short job sheet. It names the one story the stream keeps coming back to, plans the long-form around it, and picks the Shorts from inside that story.
-2. Quick and Walk-down make the same set of videos. Quick writes down every choice so you can undo it. Walk-down checks in with you on the story, the clips and the look, with three options each time, and you can mix parts from all three looks.
-3. The outro is set once, at the start. If you have one, it's the default; if not, your agent can help you set one up or use a simple final frame.
-4. A check runs before every render and stops with a plain fix when something's missing, so you'll never get a Short without captions by accident.
-5. Sound and picture now stay lined up when a Short ends on a still end card.
-6. New tools write the cut lists from the plan, remember your channel's caption word fixes, and scan long streams in pieces that pick up where they left off.
-7. The brand kit takes an avatar or a mascot, extra colors, and your tagline exactly as you wrote it.
-8. A done card checks every output against the actual files, and a second agent reviews the clips before you see them.
-
-A human walk-down after the first pass is part of the craft.
+The complete list is in [CHANGELOG.md](CHANGELOG.md).
 
 ## What's new in v2.9.2
 
@@ -133,7 +124,7 @@ After the first pass, you look the cuts over — with your agent if you want —
 
 ## One clip. Your brand.
 
-**6 PBE looks + 15 made by the PBE team. Pick by number.** They give your agent a real starting point, so it isn’t guessing when you don’t want to decide. Pick one and it carries your channel name, handle and logo. They’re editable, and meant to help, not chain you.
+**18 looks: 6 PBE looks, plus 12 made by the PBE team. Pick by number.** They give your agent a real starting point, so it isn’t guessing when you don’t want to decide. Pick one and it carries your channel name, handle and logo. They’re editable, and meant to help, not chain you.
 
 <p align="center">
   <img src="assets/brand/your-look-phones.png" alt="Test Channel in plum and gold beside Slimspen in teal and coral, the same Short in two looks. Your name and look go here." width="720">
