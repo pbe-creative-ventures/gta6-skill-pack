@@ -15,6 +15,9 @@ to pull when a beat isn't covered yet.
 Then: python3 tools/preflight.py cutlists/S1.json, and render it (render_short.py / render_longform.py).
 The cut lists are ordinary JSON: edit x positions, sounds or the hook by hand after this if you like.
 An existing cut list is never overwritten: a second run writes S1_v2.json, S1_v3.json, ...
+and prints a loud NOTE so you render the new file, not the one you just edited.
+Chapter clips must be [in, out] time pairs (for example ["1:15:27", "1:15:40"]), not Short IDs like "S1".
+vod.parts lets a split local VOD (two files, no public URL) sit on one timeline.
 
 What it reads from job.json (see templates/job.json):
   shorts[].beats       [{"vod_in": "1:15:27", "vod_out": "1:15:33", "x": 580, "replay": {"vod_in": .., "vod_out": ..}}]
@@ -38,8 +41,102 @@ STOP = set("a an the to of and or in on at is it i me my we you your this that a
 DEFAULT_WINDOW = {"w": 760, "h": 1020, "y": 60}
 
 
+
+SNAP_OUT_PAD = 0.08
+SNAP_IN_PAD = 0.04
+SNAP_OUT_MAX = 0.40
+SNAP_IN_MAX = 0.15
+MAX_WORD_S = 1.5
+
+
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "_", (s or "").lower()).strip("_")[:28] or "cut"
+
+
+def snap_edges(a, b, words):
+    """Move in/out off a half-word, once, with caps. words: list of {start,end,w}."""
+    notes = []
+    orig_a, orig_b = a, b
+    for w in words:
+        ws, we = float(w["start"]), float(w["end"])
+        if we - ws > MAX_WORD_S:
+            continue
+        if ws < orig_b < we - 0.02:
+            nb = we + SNAP_OUT_PAD
+            if nb - orig_b > SNAP_OUT_MAX:
+                notes.append(
+                    f"out left at {orig_b:.2f}s (finishing '{w.get('w', '')}' would move it "
+                    f"{nb - orig_b:+.2f}s, over the {SNAP_OUT_MAX:.2f}s cap)"
+                )
+            else:
+                notes.append(f"out moved {nb - orig_b:+.2f}s to finish the word '{w.get('w', '')}'")
+                b = nb
+            break
+    for w in words:
+        ws, we = float(w["start"]), float(w["end"])
+        if we - ws > MAX_WORD_S:
+            continue
+        if ws + 0.02 < orig_a < we:
+            na = ws - SNAP_IN_PAD
+            if orig_a - na > SNAP_IN_MAX:
+                notes.append(
+                    f"in left at {orig_a:.2f}s (start of '{w.get('w', '')}' is {orig_a - ws:.2f}s earlier, "
+                    f"over the {SNAP_IN_MAX:.2f}s cap; a long pull-back can land on a brightness jump)"
+                )
+            else:
+                notes.append(f"in moved {na - orig_a:+.2f}s to the start of '{w.get('w', '')}'")
+                a = na
+            break
+    if a >= b:
+        return orig_a, orig_b, notes + ["snap would have reversed the beat; original times kept"]
+    return a, b, notes
+
+
+def said_range(words, a, b):
+    return " ".join(w["w"] for w in words if a <= w["start"] < b)
+
+
+def looks_like_time(s):
+    s = str(s).strip()
+    return bool(re.fullmatch(r"-?\d+(\.\d+)?", s) or (
+        ":" in s and all(re.fullmatch(r"\d+(\.\d+)?", p) for p in s.split(":"))
+    ))
+
+
+def parse_clip_pair(raw, shorts, chapter_id, ci):
+    """Return (vod_in, vod_out) or raise ValueError with a clear fix."""
+    example = '["1:15:27", "1:15:40"]'
+    if isinstance(raw, str) or (
+        isinstance(raw, list) and len(raw) == 1 and isinstance(raw[0], str) and not looks_like_time(raw[0])
+    ):
+        token = raw if isinstance(raw, str) else raw[0]
+        hint = ""
+        sid = str(token).strip()
+        match = next((s for s in shorts if str(s.get("id", "")).upper() == sid.upper()), None)
+        if match:
+            beats = match.get("beats") or []
+            if beats:
+                hint = (
+                    f" If you meant Short {sid}'s footage, copy its beat times by hand as "
+                    f"[in, out] pairs (first beat is {beats[0].get('vod_in')} to {beats[0].get('vod_out')})."
+                )
+        raise ValueError(
+            f"{chapter_id} clip {ci}: {token!r} is a label, not a time pair. "
+            f"clips must be [in, out] pairs like {example}, not Short IDs.{hint}"
+        )
+    if not isinstance(raw, (list, tuple)) or len(raw) != 2:
+        raise ValueError(
+            f"{chapter_id} clip {ci}: {raw!r} is not an [in, out] pair. "
+            f"Use two VOD times, e.g. {example}."
+        )
+    return raw[0], raw[1]
+
+
+def pack_sounds(pack=PACK):
+    wav = pack / "sounds" / "wav"
+    if not wav.exists():
+        return []
+    return sorted(p.name for p in wav.glob("*.wav"))
 
 
 def main():
@@ -72,8 +169,19 @@ def main():
         W.append(f"no transcript at {words_p}: beats can't be snapped and the cut lists will fail preflight "
                  f"until it exists (scan_stream.py --transcribe ...).")
     win = job.get("window") or DEFAULT_WINDOW
+    vod = job.get("vod") or {}
+    vod_url = vod.get("url") or ""
+    vod_parts = list(vod.get("parts") or [])
 
-    # pulls and their lengths
+    def _pull_entry(f, vs):
+        fp = None
+        if f:
+            fp = Path(f) if Path(str(f)).is_absolute() else (root / f)
+        dur = media_duration(str(fp)) if (fp and fp.exists()) else 0.0
+        pw = _width(str(fp))[0] if (fp and fp.exists()) else None
+        return {"file": f, "vod_start": vs, "dur": dur, "exists": bool(fp and fp.exists()), "w": pw or 1920}
+
+    # pulls and their lengths (job.pulls first, then vod.parts so a split local VOD is usable)
     pulls = []
     for p in job.get("pulls") or []:
         f = p.get("file")
@@ -81,10 +189,16 @@ def main():
             vs = JOB.tsec(p.get("vod_start"))
         except ValueError:
             vs = None
-        fp = root / f if f else None
-        dur = media_duration(str(fp)) if (fp and fp.exists()) else 0.0
-        pw = _width(str(fp))[0] if (fp and fp.exists()) else None
-        pulls.append({"file": f, "vod_start": vs, "dur": dur, "exists": bool(fp and fp.exists()), "w": pw or 1920})
+        pulls.append(_pull_entry(f, vs))
+    known = {(pl["file"], pl["vod_start"]) for pl in pulls}
+    for pt in vod_parts:
+        f = pt.get("file")
+        try:
+            vs = JOB.tsec(pt.get("vod_start"))
+        except ValueError:
+            vs = None
+        if (f, vs) not in known:
+            pulls.append(_pull_entry(f, vs))
 
     def find_pull(a, b):
         for p in pulls:
@@ -93,26 +207,41 @@ def main():
         return None
 
     def snap(a, b):
-        notes = []
-        for w in words:
-            if w["start"] < b < w["end"] - 0.02:
-                notes.append(f"out moved {w['end'] + 0.12 - b:+.2f}s to finish the word '{w['w']}'")
-                b = w["end"] + 0.12
-            if w["start"] + 0.02 < a < w["end"]:
-                notes.append(f"in moved {w['start'] - 0.05 - a:+.2f}s to the start of '{w['w']}'")
-                a = w["start"] - 0.05
-        return a, b, notes
+        return snap_edges(a, b, words)
 
     def said(a, b):
-        return " ".join(w["w"] for w in words if a <= w["start"] < b)
+        return said_range(words, a, b)
 
-    vod_url = (job.get("vod") or {}).get("url") or "VOD_URL"
     missing_pulls = []
 
     def need_pull(cid, a, b):
         st = max(0, int(a) - 60)
         dur = int(b - a) + 120
-        cmd = f"python3 tools/pull_window.py {vod_url} --start {st} --dur {dur} --out work/pull_{cid}.mp4"
+        if vod_parts:
+            for pt in vod_parts:
+                try:
+                    vs = JOB.tsec(pt.get("vod_start"))
+                except ValueError:
+                    vs = None
+                raw = pt.get("file") or ""
+                fp = Path(raw) if Path(raw).is_absolute() else (root / raw)
+                pd = media_duration(str(fp)) if fp.exists() else 0
+                if vs is not None and vs - 0.01 <= a and (not pd or b <= vs + pd + 0.01):
+                    local_start = max(0, a - vs - 60)
+                    local_dur = int(b - a) + 120
+                    cmd = (f"python3 tools/pull_window.py {raw} --start {int(local_start)} --dur {local_dur} "
+                           f"--out work/pull_{cid}.mp4")
+                    missing_pulls.append((cid, cmd, int(vs + local_start)))
+                    return cmd
+            cmd = (f"(no vod.parts file covers this time) add a part with file + vod_start, then: "
+                   f"python3 tools/pull_window.py PARTFILE --start {st} --dur {dur} --out work/pull_{cid}.mp4")
+            missing_pulls.append((cid, cmd, st))
+            return cmd
+        if not vod_url:
+            cmd = (f"(no public URL: use the local file that holds this time, see vod.parts) "
+                   f"python3 tools/pull_window.py LOCAL_FILE --start {st} --dur {dur} --out work/pull_{cid}.mp4")
+        else:
+            cmd = f"python3 tools/pull_window.py {vod_url} --start {st} --dur {dur} --out work/pull_{cid}.mp4"
         missing_pulls.append((cid, cmd, st))
         return cmd
 
@@ -151,7 +280,16 @@ def main():
             if notes:
                 line += "  (" + "; ".join(notes) + ")"
             lines.append(line)
-            lines.append(f"      said: \"{said(a, b)[:150]}\"" if words else "      said: (no transcript)")
+            if words:
+                before = said(a - 3.0, a).strip()
+                after = said(b, b + 3.0).strip()
+                lines.append(f"      said: \"{said(a, b)[:150]}\"")
+                lines.append(f"      just before (3s): \"{before[:120] or '(silence / no words)'}\"")
+                lines.append(f"      just after (3s): \"{after[:120] or '(silence / no words)'}\"")
+                if before or after:
+                    lines.append("      (read the edges: anything important just outside the beat should be pulled in, or cut more tightly)")
+            else:
+                lines.append("      said: (no transcript)")
             rp = bt.get("replay")
             if rp:
                 ra, rb = JOB.tsec(rp["vod_in"]), JOB.tsec(rp["vod_out"])
@@ -186,6 +324,19 @@ def main():
             problems.append("no hook: add \"hook\" (3 to 5 words a stranger gets on frame one).")
         if total > 60.5 and s.get("type") == "mini_arc":
             problems.append(f"mini-arc runs {total:.1f}s; keep it to about 45 to 60 s.")
+        if not (s.get("sounds") or []):
+            names = pack_sounds()
+            listed = ", ".join(names[:8]) + ("..." if len(names) > 8 else "")
+            lines.append("      NOTE: no pack sounds on this Short. Offer 2-3 at the clip check-in"
+                         + (f" (sounds/wav/: {listed})" if names else "")
+                         + ", or add shorts[].sounds. Don't ship a first pass silent unless they asked for that.")
+        if not any(bt.get("replay") or abs(float(bt.get("speed", 1)) - 1) > 1e-6 for bt in (s.get("beats") or [])):
+            lines.append("      NOTE: no slow-mo or replay. If a stare or punch-in should be held, offer speed 0.5 "
+                         "(or a replay beat) at the clip check-in.")
+        if s.get("type") == "mini_arc" and total > 55:
+            lines.append("      NOTE: mini-arc beat guidance (about 3-10 s each) and the ~60 s Short limit can fight "
+                         "a moment that needs its full scene. At the clip check-in, say so and let them pick: trim a beat, "
+                         "drop one, or keep the scene and accept a longer Short.")
         plans.append((sid, "short", cl, lines, problems, total,
                       f"{sid} [{s.get('type', 'single')}] \"{hook}\" from chapter {s.get('from_chapter', '-')}: {s.get('serves_spine', '')}"))
 
@@ -201,7 +352,13 @@ def main():
                                 f"the whole stretch goes in. List the clips you keep (long-form skill, section 4).")
             lines.append(f"  {c['id']} {c.get('name', '')}: {c.get('serves_spine', '')}")
             act_added = False
-            for ci, (ca, cb) in enumerate(clips, 1):
+            for ci, raw in enumerate(clips, 1):
+                try:
+                    ca, cb = parse_clip_pair(raw, job.get("shorts") or [], c.get("id") or f"ch{n}", ci)
+                except ValueError as e:
+                    problems.append(str(e))
+                    lines.append(f"    clip {ci}: {raw!r}  [NOT A TIME PAIR]")
+                    continue
                 a, b = JOB.tsec(ca), JOB.tsec(cb)
                 a, b, notes = snap(a, b) if words else (a, b, [])
                 p = find_pull(a, b)
@@ -216,7 +373,9 @@ def main():
                     first = v
                 if not act_added:
                     segs.append({"kind": "act", "source": v["source"], "in": v["in"], "dur": 2.5,
-                                 "label": c.get("name") or f"Act {n}"})
+                                 "kicker": f"Act {n}",
+                                 "label": c.get("name") or f"Act {n}",
+                                 "text": c.get("name") or f"Act {n}"})
                     act_added = True
                 segs.append(v)
                 lines.append(f"    clip {ci}: {JOB.hms(a)}-{JOB.hms(b)} ({b - a:.1f}s)" + (" (" + "; ".join(notes) + ")" if notes else ""))
@@ -224,6 +383,29 @@ def main():
             segs.insert(1, {"kind": "title", "source": first["source"], "in": first["in"], "dur": 2.5,
                             "kicker": ((job.get("creator") or {}).get("name") or "").upper(),
                             "text": (lf.get("title_working") or job["spine"]["sentence"]).upper()[:60], "sub": "GTA 6"})
+        co = lf.get("cold_open")
+        if co:
+            raw = [co.get("vod_in"), co.get("vod_out")] if isinstance(co, dict) else co
+            try:
+                ca, cb = parse_clip_pair(raw, job.get("shorts") or [], "cold_open", 1)
+                a, b = JOB.tsec(ca), JOB.tsec(cb)
+                a, b, notes = snap(a, b) if words else (a, b, [])
+                pco = find_pull(a, b)
+                if not pco:
+                    problems.append(f"cold_open ({JOB.hms(a)}-{JOB.hms(b)}) isn't inside any pull. Pull it: "
+                                    f"{need_pull('LF_cold', a, b)} and add it to \"pulls\".")
+                else:
+                    vco = {"kind": "video", "source": rel(pco["file"]), "pull_start": pco["vod_start"],
+                           "in": round(a - pco["vod_start"], 3), "out": round(b - pco["vod_start"], 3),
+                           "label": "COLD OPEN"}
+                    # after ident + title when present, otherwise after ident
+                    at = 2 if first else 1
+                    segs.insert(at, vco)
+                    lines.insert(0, f"  cold open: {JOB.hms(a)}-{JOB.hms(b)}" + (" (" + "; ".join(notes) + ")" if notes else ""))
+            except ValueError as e:
+                problems.append(str(e))
+        else:
+            lines.append("  NOTE: no longform.cold_open in the job. Add a [vod_in, vod_out] pair, or add the open by hand after the ident. The kit will not invent a cold open.")
         segs.append({"kind": "endscreen", "dur": 12})
         total = sum(x.get("out", 0) - x.get("in", 0) for x in segs if x.get("kind") == "video")
         cl = {"job": rel(str(jp)), "brand": rel(brand_dir), "words": rel(words_p), "punch_words": [],
@@ -242,13 +424,13 @@ def main():
         print(f"  total video: {total:.1f}s")
         for pr in problems:
             print("  PROBLEM:", pr)
-        any_problem |= bool([p for p in problems if "pull" in p or "inside" in p])
+        any_problem |= bool([p for p in problems if "pull" in p or "inside" in p or "time pair" in p or "Short ID" in p])
     if missing_pulls:
         print("\nPulls still needed (each one PASSes or it doesn't count; then add it to job.json \"pulls\"):")
         for cid, cmd, st in missing_pulls:
             print(f"  {cmd}      # then: {{\"file\": \"work/pull_{cid}.mp4\", \"vod_start\": {st}}}")
     if args.dry_run:
-        print("\nDRY RUN: nothing written. Read the 'said' lines: does each beat start clean and end on the payoff?")
+        print("\nDRY RUN: nothing written. Read the 'said' lines and the 3s just before/after: does each beat start clean and end on the payoff? Anything important just outside should be pulled in.")
         return
     if any_problem:
         sys.exit("\nNothing written: some beats aren't pulled yet or sit outside their pull. Fix the PROBLEM lines first.")
@@ -262,6 +444,9 @@ def main():
             cl["out"] = re.sub(r"_v1\.mp4$", f"_v{v - 1}.mp4", cl["out"])
         f.write_text(json.dumps(cl, indent=1, ensure_ascii=False))
         print(f"wrote {f}  ({kind}; preflight: python3 tools/preflight.py {f.relative_to(root)})")
+        if f.name != f"{pid}.json":
+            print(f"NOTE: {pid}.json already existed, so this run wrote {f.name}. "
+                  f"Render THIS file ({f.name}), not {pid}.json. An existing cut list is never overwritten.")
     JOB.save(jp, {**job, "log": (job.get("log") or []) + [{"at": JOB.now(), "event": "cut lists written: " + ", ".join(p[0] for p in plans)}]})
 
 

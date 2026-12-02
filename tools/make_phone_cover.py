@@ -280,22 +280,53 @@ def hook_lines(hook, hook_line, highlight):
 
 
 def _auto_wrap(text, highlight):
-    """Split a short hook into 2-3 short lines. Keep a highlight phrase on its own last line when we can."""
-    if highlight and highlight.lower() in text.lower():
-        # split off the highlight as the last line
-        idx = text.lower().rfind(highlight.lower())
-        before = text[:idx].strip()
-        hi = text[idx:idx + len(highlight)].strip()
-        after = text[idx + len(highlight):].strip()
-        rest = (before + (" " + after if after else "")).strip()
-        words = rest.split()
-        if not words:
-            return [hi]
-        if len(words) <= 2:
-            return ([" ".join(words), hi] if words else [hi])
-        mid = (len(words) + 1) // 2
-        return [" ".join(words[:mid]), " ".join(words[mid:]), hi]
+    """Split a short hook into 2-3 short lines. Keep a highlight phrase in place; never move it to the end."""
     words = text.split()
+    if highlight and highlight.lower() in text.lower() and words:
+        hl = highlight.lower()
+        # find the token span that contains the highlight, keeping punctuation attached
+        start = end = None
+        acc = 0
+        low = text.lower()
+        idx = low.rfind(hl)
+        # map character index back to word indices without reordering
+        pos = 0
+        for i, w in enumerate(words):
+            # locate this word in text starting at pos
+            j = text.lower().find(w.lower(), pos)
+            if j < 0:
+                j = pos
+            k = j + len(w)
+            if start is None and j <= idx < k:
+                start = i
+            if start is not None and j < idx + len(hl) and k > idx:
+                end = i
+            pos = k
+        if start is not None and end is not None:
+            before, hi, after = words[:start], words[start:end + 1], words[end + 1:]
+            hi_s = " ".join(hi)
+            if not before and not after:
+                return [hi_s]
+            if not before:
+                # highlight leads; wrap the rest after it
+                if len(after) <= 2:
+                    return [hi_s, " ".join(after)]
+                mid = (len(after) + 1) // 2
+                return [hi_s, " ".join(after[:mid]), " ".join(after[mid:])]
+            if not after:
+                # highlight ends the hook (the usual case); wrap the words before it
+                if len(before) <= 2:
+                    return ([" ".join(before), hi_s] if before else [hi_s])
+                mid = (len(before) + 1) // 2
+                return [" ".join(before[:mid]), " ".join(before[mid:]), hi_s]
+            # highlight in the middle: keep order, put a break before the highlight
+            if len(before) <= 2:
+                first = " ".join(before)
+                rest = hi_s + ((" " + " ".join(after)) if after else "")
+                return [first, rest]
+            mid = (len(before) + 1) // 2
+            return [" ".join(before[:mid]), " ".join(before[mid:]), hi_s + ((" " + " ".join(after)) if after else "")]
+    # fall through: no usable highlight span
     if len(words) <= 2:
         return [text]
     if len(words) <= 4:

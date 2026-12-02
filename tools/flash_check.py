@@ -64,12 +64,23 @@ def measure(path, jump=JUMP, fps=None):
             fail = True
             break
     warn = bool(jumps) and not fail
+    early = []
+    early_cut = 40.0
+    for i in range(1, len(means)):
+        t = i / rate
+        if t > 3.0:
+            break
+        d = float(means[i] - means[i - 1])
+        if abs(d) >= early_cut:
+            early.append({"t": round(t, 3), "delta": round(d, 1),
+                          "from": round(float(means[i - 1]), 1), "to": round(float(means[i]), 1)})
     return {
         "pass": not fail and not jumps,
         "warn": warn,
         "fail": fail,
         "jump_threshold": jump,
         "jumps": jumps,
+        "early_jumps": early,
         "n_flashes": len(flashes),
         "n_frames": int(len(frames)),
         "fps": rate,
@@ -95,3 +106,25 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def report_allows_pass(rep):
+    """True only when there is no fail and no warn. A WARN is not done."""
+    if not rep:
+        return False
+    return (not rep.get("fail")) and (not rep.get("warn")) and bool(rep.get("pass", True))
+
+
+def overall_status(core_without_flash, flash_rep, sync_skipped=False):
+    """Decide the render's console status and report['pass'].
+
+    core_without_flash: first-frame, sync streams, loudness, and (if run) content-sync all ok,
+    not including flash. A flash WARN or FAIL, or a skipped content-sync, is never a PASS.
+    Returns (ok, status_string) where ok is report['pass'].
+    """
+    flash_ok = report_allows_pass(flash_rep)
+    if core_without_flash and flash_ok and not sync_skipped:
+        return True, "PASS"
+    if core_without_flash and not flash_rep.get("fail") and (sync_skipped or flash_rep.get("warn")):
+        return False, "CHECK WARNED"
+    return False, "CHECK FAILED"

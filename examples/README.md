@@ -2,6 +2,9 @@
 
 These files are here so an agent can try the phone-cover tool and show a human what a finished cover looks like.
 
+**Placeholder names:** "Slim" and "Slimspen" in these examples are a stand-in for *your* human. Never leave that name in another creator's finished covers, captions, titles, descriptions, or end cards. The job-example is one sample stream, planned after the fact, so you can see the shape of a sheet. Do not copy its spine, chapter times, or claims (including the whale beat) onto a different job.
+
+
 1. `sample-frame.jpg` — a pack-made still, not stream footage. Use it to try `tools/make_phone_cover.py`. It has no on-screen type. For a real Short, use a mid-action frame from a VOD the creator owns or has permission to cut.
 
 2. `cover-northpeak-1080x1920.jpg` and `cover-northpeak-540x960.jpg` — an example cover the pack builds. The name you see is a demo channel (NORTHPEAK), not a real creator. Your name and look go here.

@@ -4,8 +4,9 @@
  "created": "",
  "mode": null,
  "stage": "setup",
+ "never_post": "",
  "creator": {"name": "", "brand_dir": "brand", "voice": "templates/VOICE.md", "taste": ""},
- "vod": {"url": "", "title": "", "length": "", "scan_dir": "scan", "words": "scan/words.json"},
+ "vod": {"url": "", "title": "", "length": "", "scan_dir": "scan", "words": "scan/words.json", "parts": []},
  "spine": {"sentence": "", "story": "", "decided_by": ""},
  "longform": {
   "id": "LF",

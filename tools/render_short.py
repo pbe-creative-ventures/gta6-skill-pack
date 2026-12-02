@@ -265,9 +265,12 @@ def build_captions(words, segs, seg_starts, fixes, punch, accent, mask=True, sty
             for it in ln:
                 p = pg[it["_i"]]
                 if p["punch"]:
-                    m = C.make_text_master_4x(p["w"].upper(), 100, 900, accent, stroke_1x=4.5)
+                    txt, sz, wt, style_n, stroke = p["w"].upper(), 100, 900, accent, 4.5
                 else:
-                    m = C.make_text_master_4x(p["w"], 62, 800, "white", stroke_1x=3.8)
+                    txt, sz, wt, style_n, stroke = p["w"], 62, 800, "white", 3.8
+                while C.text_width(txt, sz, wt) > C.SAFE_W and sz > 40:
+                    sz -= 2
+                m = C.make_text_master_4x(txt, sz, wt, style_n, stroke_1x=stroke)
                 row.append((p, m))
             masters.append(row)
         pg_info = {"rows": masters, "end": pg_end}
@@ -444,6 +447,24 @@ def main():
                           blur=blur_by_src.get(os.path.realpath(seg_src[i])))
         chunk_files.append(f)
     total = t
+    intro_spec = cl.get("intro")
+    intro_path, intro_dur = None, 0.0
+    if intro_spec:
+        if isinstance(intro_spec, str):
+            intro_spec = {"file": intro_spec}
+        intro_path = resolve(base, intro_spec["file"])
+        if not Path(intro_path).exists():
+            raise SystemExit(f"ERROR: intro file not found: {intro_path}")
+        from media import media_duration as _md
+        intro_dur = float(intro_spec.get("dur") or _md(intro_path))
+        seg_starts = [s + intro_dur for s in seg_starts]
+        if cl.get("hook") and "until" in cl["hook"]:
+            cl["hook"]["until"] = float(cl["hook"]["until"]) + intro_dur
+        if cl.get("tag") and "from" in cl["tag"]:
+            cl["tag"]["from"] = float(cl["tag"].get("from") or 0) + intro_dur
+        for s in cl.get("sounds") or []:
+            s["at"] = float(s.get("at") or 0) + intro_dur
+        report["intro"] = {"file": intro_path, "dur_s": round(intro_dur, 3)}
     lst = work / "chunks.txt"
     lst.write_text("".join(f"file '{f}'\n" for f in chunk_files))
     basef = str(work / "base.mov")
@@ -589,6 +610,23 @@ def main():
     n = 0
     last_rgb = None
     cap_y = 1060
+    if intro_path and intro_dur > 0:
+        nfi = max(1, int(round(intro_dur * fps)))
+        raw = subprocess.Popen(["ffmpeg", "-v", "error", "-i", intro_path, "-t", f"{intro_dur:.3f}", "-vf",
+                                f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps}",
+                                "-frames:v", str(nfi), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                               stdout=subprocess.PIPE)
+        got, lastb = 0, bytes(fsz)
+        while got < nfi:
+            b = raw.stdout.read(fsz)
+            if len(b) < fsz:
+                break
+            enc.stdin.write(b); got += 1; lastb = b
+            last_rgb = Image.frombuffer("RGB", (W, H), lastb).copy()
+        raw.wait()
+        for _ in range(nfi - got):
+            enc.stdin.write(lastb)
+        n = nfi
     while True:
         buf = dec.stdout.read(fsz)
         if len(buf) < fsz:
@@ -683,7 +721,29 @@ def main():
                 outro_audio = (of, float(outro.get("db", 0.0)))
         outro_dur = nfo / fps
         report["outro"] = {"file": of, "dur_s": round(outro_dur, 3), "kind": "card" if is_img else "clip"}
-    total_av = total + outro_dur
+    # If a sound effect would run past the last picture frame, hold the last frame so its tail isn't cut off.
+    from media import media_duration as _md2
+    sfx_end = 0.0
+    for s in cl.get("sounds") or []:
+        sf = resolve(base, s["file"])
+        if Path(sf).exists():
+            sfx_end = max(sfx_end, float(s.get("at") or 0) + _md2(sf))
+    tail_pad = 0.0
+    pictured = intro_dur + total + outro_dur
+    if sfx_end > pictured + 0.02:
+        tail_pad = sfx_end - pictured
+        n_pad = max(1, int(round(tail_pad * fps)))
+        lastb = last_rgb.tobytes() if last_rgb is not None else bytes(fsz)
+        for _ in range(n_pad):
+            enc.stdin.write(lastb)
+        tail_pad = n_pad / fps
+        report["sfx_tail_pad_s"] = round(tail_pad, 3)
+        warnings = report.setdefault("warnings", [])
+        # warnings list is built later; keep a note here too
+        report.setdefault("notes", []).append(
+            f"held the last frame {tail_pad:.2f}s so a sound effect could finish instead of being cut off"
+        )
+    total_av = intro_dur + total + outro_dur + tail_pad
     enc.stdin.close(); enc.wait(); dec.wait()
 
     # 4) audio: sound effects + opening duck, then loudness fix with the transient guard
@@ -694,7 +754,10 @@ def main():
     # Rebuild audio times from the samples themselves, then pad/trim to the exact
     # picture length (including a still outro). Do not use async or a 3-decimal -t
     # as the only length control: that let sound and picture drift apart.
-    game = "[1:a]asetpts=PTS-STARTPTS,aresample=48000"
+    game = "[1:a]asetpts=PTS-STARTPTS,aresample=48000,afade=t=in:st=0:d=0.03"
+    if intro_dur > 0:
+        ms_i = int(round(intro_dur * 1000))
+        game += f",adelay={ms_i}|{ms_i}"
     if duck_end > 0.3:
         game += (f",volume='if(lt(t,{duck_end - 0.2:.3f}),0.55,if(lt(t,{duck_end:.3f}),"
                  f"0.55+0.45*(t-{duck_end - 0.2:.3f})/0.2,1))':eval=frame")
@@ -746,6 +809,8 @@ def main():
         warnings.append("content-sync was skipped (needs a fixed-x normal-speed segment of at least 4 s). This is not a pass. Pick such a segment, or run sync_check.py by hand.")
     if flash_rep.get("warn"):
         warnings.append("flash_check found a large luma jump (possible camera flash). Cut around it for brain-injury-safe channels.")
+    if flash_rep.get("early_jumps"):
+        warnings.append("large picture jump in the first 3 seconds (can look choppy on a phone). Soften the open, or start a few frames later.")
     if cl.get("type") == "mini_arc":
         beats = [(float(s["out"]) - float(s["in"])) for s in cl["segments"]
                  if abs(float(s.get("speed", 1)) - 1) < 1e-6 and not s.get("label") and s.get("beat", True)]
@@ -764,21 +829,15 @@ def main():
         report["short_type"] = "single"
     report["warnings"] = warnings
     core = (report["checks"]["first_frame_ok"] and report["checks"]["sync_streams_final"]["pass"]
-            and lrep["pass"] and not flash_rep.get("fail"))
+            and lrep["pass"])
     if not sync_skipped:
         core = core and bool(sync_res and sync_res["pass"] and sync_final and sync_final["pass"])
-    ok = bool(core) and not sync_skipped
+    ok, status = flash_check.overall_status(bool(core), flash_rep, sync_skipped)
     report["pass"] = ok
     Path(str(out) + ".report.json").write_text(json.dumps(report, indent=2, default=str))
     import shutil
     if ok and not os.environ.get("KEEP_WORK"):
         shutil.rmtree(work, ignore_errors=True)   # set KEEP_WORK=1 to keep the intermediates
-    if ok:
-        status = "PASS"
-    elif sync_skipped and core:
-        status = "CHECK WARNED"
-    else:
-        status = "CHECK FAILED"
     print(status + f": {out} ({total_av:.1f} s{', outro included' if outro_dur else ''}). Report: {out}.report.json")
     sys.exit(0 if ok else 1)
 

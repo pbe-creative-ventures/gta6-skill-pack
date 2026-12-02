@@ -211,7 +211,8 @@ class CaptionStyle:
 
     def word_w(self, t, hi, size):
         f = F(self.font_h if hi else self.font_n, size, self.wght_h if hi else self.wght_n)
-        return f.getlength(t) / S + self.tracking * len(t)
+        # include the outline so the painted word is not wider than the number we laid out
+        return f.getlength(t) / S + self.tracking * len(t) + 8
 
     def _break(self, items, size):
         ws = [self.word_w(t, hi, size) for t, hi in items]
@@ -261,6 +262,21 @@ class CaptionStyle:
                 row.append({"i": i, "t": t, "hi": hi, "x": x, "w": ww})
                 x += ww + self.gap
             L.append({"words": row, "base": base0 + li * lh, "x0": cx - wd / 2, "w": wd})
+        pad = 2
+        for ln in L:
+            left, right = ln["x0"], ln["x0"] + ln["w"]
+            if left < SAFE_X0 + pad:
+                sh = (SAFE_X0 + pad) - left
+                for w in ln["words"]:
+                    w["x"] += sh
+                ln["x0"] += sh
+                right += sh
+            if right > SAFE_X1 - pad:
+                sh = right - (SAFE_X1 - pad)
+                if ln["x0"] - sh >= SAFE_X0 + pad:
+                    for w in ln["words"]:
+                        w["x"] -= sh
+                    ln["x0"] -= sh
         return {"size": size, "lines": L, "cx": cx, "top": top, "bottom": top + block_h, "n": len(items)}
 
     # subclasses draw a state. returns (RGBA image, x, y) in frame pixels
@@ -795,6 +811,7 @@ def main():
     ap.add_argument("--still", required=True, help="a 1080x1920 frame (game in the top 1450 px) or a 1080x1450 game frame")
     ap.add_argument("--caption", default="and then the *CAR* will *DRIVE* *ITSELF?*", help="*word* = punch word")
     ap.add_argument("--looks", default="neon,pixel,luxe,hazard,pastel")
+    ap.add_argument("--chosen", help="look id to show first and label CHOSEN (the one already picked)")
     ap.add_argument("--out", default="looks_preview.jpg")
     ap.add_argument("--each", help="also save each look as <each>/<look>.png")
     a = ap.parse_args()
@@ -805,7 +822,11 @@ def main():
         br = Brand(a.name or "My Channel", a.tagline, a.handle, lg)
     words = [{"w": t.strip("*"), "punch": t.startswith("*") and t.endswith("*")} for t in a.caption.split()]
     tiles = []
-    for lk in [resolve_look(x) for x in a.looks.split(",")]:
+    look_ids = [resolve_look(x) for x in a.looks.split(",") if x.strip()]
+    if a.chosen:
+        ch = resolve_look(a.chosen)
+        look_ids = [ch] + [x for x in look_ids if x != ch]
+    for lk in look_ids:
         im = compose_still(lk, br, a.still, words)
         if a.each:
             Path(a.each).mkdir(parents=True, exist_ok=True); im.save(Path(a.each) / f"{lk}.png")
@@ -815,7 +836,10 @@ def main():
     d = ImageDraw.Draw(sheet); fl = F("oswald", 28, 600, 1)
     for i, (lk, im) in enumerate(tiles):
         sheet.paste(im.resize((tw, th), Image.Resampling.LANCZOS), (20 + i * (tw + 20), 20))
-        d.text((20 + i * (tw + 20), th + 32), lk.upper(), font=fl, fill=(235, 220, 170))
+        label = lk.upper()
+        if a.chosen and lk == resolve_look(a.chosen):
+            label = "CHOSEN: " + label
+        d.text((20 + i * (tw + 20), th + 32), label, font=fl, fill=(235, 220, 170))
     sheet.save(a.out, quality=90)
     print(json.dumps({"out": a.out, "looks": [t[0] for t in tiles]}))
 

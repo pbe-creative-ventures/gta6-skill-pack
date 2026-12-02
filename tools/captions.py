@@ -620,17 +620,46 @@ def fit_size(text: str, max_w: float = SAFE_W, max_size: int = 120, min_size: in
     return min_size
 
 
+def display_text(it):
+    """The exact string that will be painted: punch words are uppercase, others as written."""
+    w = it["w"] if isinstance(it, dict) else str(it)
+    punch = bool(it.get("punch")) if isinstance(it, dict) else False
+    return w.upper() if punch else w
+
+
+def default_sizes(it):
+    return (100, 900) if it.get("punch") else (62, 800)
+
+
+def item_width(it, sizes=None, gap=18):
+    sizes = sizes or default_sizes
+    sz, wt = sizes(it)
+    return text_width(display_text(it), sz, wt)
+
+
+def line_width(items, sizes=None, gap=18):
+    if not items:
+        return 0.0
+    return sum(item_width(it, sizes) for it in items) + gap * (len(items) - 1)
+
+
+def row_in_safe(width, cx=SAFE_CX, pad=0.0):
+    """True if a row of this ink width, centred on cx, stays inside the 48-888 safe box."""
+    left = cx - width / 2.0 - pad
+    right = cx + width / 2.0 + pad
+    return left >= SAFE_X0 - 0.01 and right <= SAFE_X1 + 0.01
+
+
 def break_lines(words, max_w: float = SAFE_W, sizes=None, gap: int = 18, max_lines: int | None = None):
     """Line-break helper. words: list of str (or dicts with "w" and optional "punch").
-    sizes: function(word_dict) -> (size, weight) ; default punch 100/900, connector 62/800.
+    Width is measured on the same case and size that get drawn (punch = uppercase, size 100).
     Returns a list of lines, each a list of the same items, every line <= max_w wide."""
     items = [w if isinstance(w, dict) else {"w": w} for w in words]
     if sizes is None:
-        sizes = lambda it: (100, 900) if it.get("punch") else (62, 800)
+        sizes = default_sizes
     lines, cur, cur_w = [], [], 0.0
     for it in items:
-        sz, wt = sizes(it)
-        w = text_width(it["w"], sz, wt)
+        w = item_width(it, sizes)
         add = w if not cur else gap + w
         if cur and cur_w + add > max_w:
             lines.append(cur); cur, cur_w = [it], w
@@ -638,8 +667,18 @@ def break_lines(words, max_w: float = SAFE_W, sizes=None, gap: int = 18, max_lin
             cur.append(it); cur_w += add
     if cur:
         lines.append(cur)
+    # don't leave a single orphan word on the last line when the previous line can spare one
+    if len(lines) >= 2 and len(lines[-1]) == 1 and len(lines[-2]) >= 3:
+        moved = lines[-2].pop()
+        trial = [moved] + lines[-1]
+        if line_width(lines[-2], sizes, gap) <= max_w and line_width(trial, sizes, gap) <= max_w:
+            lines[-1] = trial
+        else:
+            lines[-2].append(moved)
     if max_lines and len(lines) > max_lines:
         raise ValueError(f"caption needs {len(lines)} lines (max {max_lines}); shorten it or lower the sizes")
+    # A single word can still be wider than max_w at the default punch size.
+    # Do not crash: the renderer shrinks that word. Never walk a later word onto this line.
     return lines
 
 

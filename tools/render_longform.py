@@ -240,13 +240,16 @@ def draw_card_png(kind, text, kicker, sub, colors, dest):
             fs = load_oswald(32, 500)
             d.text((960, 820), sub, font=fs, fill=light + (200,), anchor="mm")
     else:
-        # act band style: small top-left label, also a centred title
+        # act card: centred title. A small kicker badge is used only when it is different
+        # from the title, so the same words are never printed twice.
         label = (text or "").strip()
+        kicker_txt = (kicker or "").strip()
         f = load_oswald(64, 700)
         d.text((960, 540), label, font=f, fill=light + (255,), anchor="mm")
-        bar = load_oswald(28, 600)
-        d.rounded_rectangle((80, 70, 80 + 600, 70 + 90), radius=8, fill=colors["dark"] + (200,))
-        d.text((90 + 290, 115), label.upper(), font=bar, fill=accent + (255,), anchor="mm")
+        if kicker_txt and kicker_txt.lower() != label.lower():
+            bar = load_oswald(28, 600)
+            d.rounded_rectangle((80, 70, 80 + 600, 70 + 90), radius=8, fill=colors["dark"] + (200,))
+            d.text((90 + 290, 115), kicker_txt.upper(), font=bar, fill=accent + (255,), anchor="mm")
     im.save(dest)
     return dest
 
@@ -420,6 +423,7 @@ def main():
     sync_pick = None  # (out_start, src, src_in, len)
     for i, seg in enumerate(segs):
         kind = seg.get("kind", "video")
+        print(f"long-form: segment {i + 1}/{len(segs)} ({kind})...", flush=True)
         seg_starts.append(t)
         f = str(work / f"chunk_{i:02d}.mkv")
         if kind == "ident":
@@ -543,21 +547,15 @@ def main():
         warnings.append("flash_check found a large luma jump (possible camera flash). Cut around it for brain-injury-safe channels.")
     report["warnings"] = warnings
     core = (report["checks"]["first_frame_ok"] and report["checks"]["sync_streams_final"]["pass"]
-            and lrep["pass"] and not flash_rep.get("fail"))
+            and lrep["pass"])
     if not sync_skipped:
         core = core and bool(sync_res and sync_res["pass"] and sync_final and sync_final["pass"])
-    ok = bool(core) and not sync_skipped
+    ok, status = flash_check.overall_status(bool(core), flash_rep, sync_skipped)
     report["pass"] = ok
     Path(str(out) + ".report.json").write_text(json.dumps(report, indent=2, default=str))
     import shutil
     if ok and not os.environ.get("KEEP_WORK"):
         shutil.rmtree(work, ignore_errors=True)
-    if ok:
-        status = "PASS"
-    elif sync_skipped and core:
-        status = "CHECK WARNED"
-    else:
-        status = "CHECK FAILED"
     print(status + f": {out} ({total:.1f} s). Report: {out}.report.json")
     sys.exit(0 if ok else 1)
 

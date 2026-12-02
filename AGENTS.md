@@ -1,8 +1,19 @@
-# For agents: PBE's GTA 6 Skill Pack (v2.10)
+# For agents: PBE's GTA 6 Skill Pack (v2.10.1-rc)
 
 This file is for you, the agent. Your human's overview is in [README.md](README.md).
 
 The skills and templates in this pack call the sections below "README Step 1", "README Step 2b", "README Step 3", "Pick a look" and "First message to your human". Those sections are in this file now. Read `skills/stream-job/SKILL.md` next: it says what the job is, in what order, and when it's done.
+
+
+## Names in the examples (read this first)
+
+In this pack, **Slim** and **Slimspen** are a filled-in example stand-in for *your* human. They show the shape of a real job sheet, a cover, and a taste file. They must never be the final name in another creator's covers, captions, titles, descriptions, or end cards.
+
+1. Replace the example name with the name your human actually uses.
+2. If you are cutting someone else's footage, ask how to credit the people on screen. Don't assume the pack example's name.
+3. The pack will flag leftover "Slim" / "Slimspen" in a job that is not a Slimspen job (`python3 tools/placeholder_check.py`).
+4. The filled-in example in `examples/job-example/` is one sample stream, planned after the fact, so you can see the shape. Do not copy its spine, chapter times, or claims onto a different job, and do not treat that stream as the VOD you should test with.
+
 
 ## First message to your human (agents, send this before step 1)
 
@@ -25,7 +36,7 @@ Guardrails for the agent:
 5. Keep the two paths clear in your own head: **Quick** = no questions, start now. **Walk-down** = the questions first (moments, branding and voice, and the outro setup). No answer means Quick.
 6. Both paths make the same things: Shorts, a long-form, covers, packaging and a touch-up list. The path only changes where your human weighs in. On Quick you decide and write each decision down as a ruling they can undo; on Walk-down you stop at three checkpoints on each stream (the story spine, the clips, the look), and offer three options at each when you can. The outro is decided once in setup, not on every stream. Details: `skills/stream-job/SKILL.md`.
 
-**Outro setup (once per creator, both paths).** The outro is decided during setup (Steps 1 and 2), saved in VOICE.md, and copied onto every job sheet (`python3 tools/job.py outro on --source existing --file ... --why "..."` (or `off`)). Don't ask again on later streams. Length defaults to about 1.5 seconds; don't ask how long unless they bring it up. `tools/make_cutlist.py` adds it to every Short's cut list, and preflight stops a cut list that disagrees. The cut-list line is in the Shorts skill, section 9.2.4.
+**Outro setup (once per creator, both paths).** The outro is decided during setup (Steps 1 and 2), saved in VOICE.md, and copied onto every job sheet (`python3 tools/job.py outro on --source existing --file ... --why "..."` (or `off`)). Don't ask again on later streams. A still card defaults to about 1.5 seconds; an existing video clip uses its real length. Don't ask how long unless they bring it up. `tools/make_cutlist.py` adds it to every Short's cut list, and preflight stops a cut list that disagrees. The cut-list line is in the Shorts skill, section 9.2.4.
 
 1. **Quick path.** If you and your human already end Shorts on one (their own end card or outro clip), keep using that same one. Otherwise the outro is off. Write the ruling and move on.
 2. **Walk-down path.** Ask in this order, in plain words:
@@ -35,6 +46,8 @@ Guardrails for the agent:
 3. Save the answer in two places: VOICE.md (so you never re-ask) and the job sheet. On later streams, just copy it: `python3 tools/job.py outro on --source existing --file ... --why "from VOICE.md"` (or `off`, or `--source final_frame` / `custom`).
 
 Branding (Step 1) happens on both paths. The walk-down path adds Step 2b (Taste) and a fuller branding and voice talk; the quick path uses the Step 2 fallback.
+
+Do not invent a business tagline, and do not reuse another channel's tagline, end-card copy, or name (including the pack example). If they have no tagline, leave it blank. If their colours are not close to any of the 21 looks, say so and enter their hex colours with `--primary`, `--accent`, and `--color name=#hex` rather than waiving a clash after render. The brand preview's band is not the Shorts look: pass `--preview-still` and show `looks_preview.jpg`, where the chosen look is labelled CHOSEN. If the creator and the brand are not the same person, ask how to credit the people on screen.
 
 ## Start here (agents)
 
@@ -53,7 +66,7 @@ Every stream then starts with the job sheet: `python3 tools/job.py init --mode q
    6. Art: 3D models or renders, characters, custom graphics, thumbnails they like. Use these on the end card, title card and thumbnails.
    7. If they already have a band, end card or intro, pass those as `--existing-...` so the kit keeps their files.
 2. Build or complete the kit: `python3 tools/make_brand_kit.py --name "..." --logo LOGO --avatar AVATAR --mascot MASCOT --primary "#..." --accent "#..." --tagline "their tagline, exactly as written" --handle tiktok=@... --out brand/` (add `--art FILE` for 3D renders or custom graphics, `--secondary` / `--highlight` / `--ink` / `--surface` or `--color name=#hex` for extra colours, and `--existing-intro16 FILE` etc. for pieces they already have, so those are used instead of built). Taglines stay exactly as written; the kit will not force them into capitals.
-3. If your human has little or no branding, the tool builds a complete starter kit in a clean, finished style: logo badge, Shorts brand band, 2 s intro (16:9 and 9:16), end screens (16:9 and 9:16), handle tags, and a caption accent in their colours. It is a starting point your human can keep as is or walk down with you later. Start from what you already know about them: their name, how they talk, the games they love, and their stream highlights. Use what you know as a filter when you search what's working right now. Look for GTA 6 content, formats and moments that fit who they are and what they enjoy, not just what's trending for other creators. Use it to shape how you package their look, never to replace who they are. Show them one example, then ask: "Would you like to brainstorm more personalized details here, or go ahead with this suggestion?" Follow their answer. Never copy another creator's name, logo or look.
+3. If your human has little or no branding, the tool builds a complete starter kit in a clean, finished style: logo badge, Shorts brand band, a 2 s long-form intro (16:9; a 9:16 intro file is also built, but Shorts leave it off by default so the hook stays on frame one), end screens (16:9 and 9:16), handle tags, and a caption accent in their colours. It is a starting point your human can keep as is or walk down with you later. Start from what you already know about them: their name, how they talk, the games they love, and their stream highlights. Use what you know as a filter when you search what's working right now. Look for GTA 6 content, formats and moments that fit who they are and what they enjoy, not just what's trending for other creators. Use it to shape how you package their look, never to replace who they are. Show them one example, then ask: "Would you like to brainstorm more personalized details here, or go ahead with this suggestion?" Follow their answer. Never copy another creator's name, logo or look.
 4. Show your human `brand/preview_kit.jpg` and get a yes (or changes) before the first render.
 5. Pick a look (below). No logo, mascot or avatar yet? Don't leave the slot blank and hope. The kit will not silently fill in initials. Pass `--allow-initials` for a starter badge, which is noted loudly, or better, find their mark. On Walk-down, offer three clearly different setup directions when you can (not three slight variations) and walk one down. Tell them they can mix parts from each.
 

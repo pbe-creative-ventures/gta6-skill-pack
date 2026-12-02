@@ -30,6 +30,11 @@ everything before anything is posted.
 
 **Full page with previews and FAQ:** https://pbecreativeventures.com/gta6-pack/
 
+
+## Names in the examples
+
+In this pack, **Slim** and **Slimspen** are a filled-in example stand-in for *your* human. They must never be the final name in another creator's covers, captions, titles, descriptions, or end cards. The pack flags leftover uses with `python3 tools/placeholder_check.py`. The filled-in `examples/job-example/` is one sample stream, planned after the fact: do not copy its spine, times, or claims onto a different job.
+
 ## What's new in v2.10
 
 Story first, and nothing fails quietly.

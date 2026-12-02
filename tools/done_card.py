@@ -68,8 +68,23 @@ def card_text(job, errors, warnings, base):
         L += ["## Failed checks", ""] + [f"{i}. {e}" for i, e in enumerate(errors, 1)] + ["",
               f"**FAIL:** {len(errors)} item(s) are unaccounted for. Fix them, then run this again."]
     else:
-        L.append("**PASS:** every deliverable is made, skipped with a reason, or waiting on someone.")
-        L.append("Next: the fresh-eyes review, then hand your human the files, the rulings, this card and the touch-up list.")
+        waiting = [d for did, kind, d in joblib.deliverables(job) if d.get("status") == "waiting"]
+        made = [(did, d) for did, kind, d in joblib.deliverables(job) if d.get("status") == "made" and d.get("file")]
+        if made:
+            L += ["## Approved / made files", ""]
+            for did, d in made:
+                L.append(f"1. {did}: {d.get('file')}")
+            L.append("")
+        if waiting:
+            L.append("**ACCOUNTED FOR:** every deliverable is made, skipped with a reason, or waiting on someone. "
+                     "This is not a pass to post. Finish the waiting items first.")
+            L.append("Waiting: " + "; ".join(
+                f"{did} on {d.get('on')}" for did, kind, d in joblib.deliverables(job) if d.get("status") == "waiting"
+            ))
+            L.append("Next: close the waiting items (or keep waiting), then the fresh-eyes review, then hand your human the files.")
+        else:
+            L.append("**PASS:** every deliverable is made or skipped with a reason, and nothing is still waiting.")
+            L.append("Next: the fresh-eyes review, then hand your human the files, the rulings, this card and the touch-up list.")
     return "\n".join(L) + "\n"
 
 

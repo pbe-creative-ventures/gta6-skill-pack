@@ -1,5 +1,24 @@
 # Changelog
 
+## v2.10.1-rc (Dec 2026) — tester fixes, local only
+
+Fixes from the first Quick and Walk-down tester runs. This is a release candidate: it is not live, not pushed, and not on Payhip or the website.
+
+1. A flash WARN or FAIL is never a PASS (console, report, and done card agree). Large picture jumps in the first 3 seconds are also warned.
+2. End-card headline and subline stay blank until a human writes them. Pack filler ("Same chaos, next stream") is refused. The act card no longer prints its label twice.
+3. "Slim" / "Slimspen" are labelled as a placeholder for your human. `tools/placeholder_check.py` flags leftover uses on another creator's job.
+4. Brand preview stamps the chosen Shorts look and, with `--preview-still`, puts it first on `looks_preview.jpg` labelled CHOSEN.
+5. Caption width is measured in the same case and size that get drawn, and stays in the 48–888 safe box. Orphan last words are pulled up when they can be.
+6. Cut-list snap no longer walks forward word after word, and will not pull a start back more than 0.15 s. Writing `S1_v2.json` prints a loud NOTE. Chapter clips that are Short IDs are rejected with the expected `[in, out]` shape. Dry-run prints 3 s of transcript just before and after each beat, and reminds you to offer pack sounds and slow-mo.
+7. An existing outro video stores its real duration. The 9:16 kit intro can be added to a Short with `"intro"`, but stays off by default so the hook is on frame one.
+8. `--art` rejects missing files, blank panels, and reference sheets. A logo with no flat background is kept as a badge and warned loudly.
+9. Split or local VODs can be listed as `vod.parts` (`file` + `vod_start`). `make_cutlist.py` uses those files on one timeline and does not invent a pull from a descriptive sentence.
+10. A sound that would run past the last frame gets a held last frame so its tail is not cut off. Game audio fades in over 30 ms.
+11. The done card says **ACCOUNTED FOR** (not a pass to post) when anything is still waiting, and lists the made files.
+12. TASTE.md is flagged if the file exists but `creator.taste` is blank. Walk-down warns if the "never post" question has no answer.
+13. Long-form renders print a progress line per segment. A `longform.cold_open` clip is used when planned; otherwise the tool says the open must be added by hand.
+
+
 ## v2.10 (Dec 2026) — story first, a job sheet, and no quiet failures
 
 A creator's agent ran v2.9 on a real stream, made two good Shorts, and stopped. It had seen the long-form step and even noticed both clips came from the same story, but nothing in front of it said the job wasn't finished. It also hit captions that silently went missing, a cut list of about 20 hand-typed fields per Short, and a 6-hour stream scan with no way to resume. Its own suggestion was to name the story before cutting. v2.10 does that, and puts the plan on disk where the tools can check it.

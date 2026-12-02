@@ -297,13 +297,39 @@ def check(cl_path, no_captions=False, no_job=False, job_path=None):
     outro = cl.get("outro")
     if outro and not os.path.exists(resolve(base, outro.get("file", ""))):
         E.append(f"outro file {outro.get('file')} doesn't exist.")
+    if outro:
+        info["outro_dur"] = outro.get("dur")
+    intro = cl.get("intro")
+    intro_file = (intro.get("file") if isinstance(intro, dict) else intro) if intro else None
+    if intro_file and not os.path.exists(resolve(base, intro_file)):
+        E.append(f"intro file {intro_file} doesn't exist.")
     bl = cl.get("blur")
     for b in (bl if isinstance(bl, list) else [bl] if bl else []):
         if isinstance(b, str) and not os.path.exists(resolve(base, b)):
             E.append(f"blur file {b} doesn't exist. FIX: run tools/blur_privates.py first (Shorts skill 5.10).")
+    from media import media_duration as _md
+    total = 0.0
+    try:
+        for s in cl.get("segments") or []:
+            if s.get("kind") in (None, "video") and s.get("out") is not None:
+                total += (float(s["out"]) - float(s.get("in") or 0)) / float(s.get("speed") or 1)
+        if outro and outro.get("dur"):
+            total += float(outro.get("dur") or 0)
+    except Exception:
+        total = 0.0
     for snd in cl.get("sounds") or []:
-        if not os.path.exists(resolve(base, snd.get("file", ""))):
+        sf = resolve(base, snd.get("file", ""))
+        if not os.path.exists(sf):
             E.append(f"sound {snd.get('file')} doesn't exist. FIX: use a path under sounds/wav/.")
+            continue
+        try:
+            sd = _md(sf)
+            end = float(snd.get("at") or 0) + sd
+            if total and end > total + 0.05:
+                W.append(f"sound {snd.get('file')} at {snd.get('at')}s runs to {end:.2f}s, past the Short's {total:.2f}s. "
+                         "The renderer will hold the last frame so the tail isn't cut off; check it.")
+        except Exception:
+            pass
     if not lf:
         hook = cl.get("hook")
         if not hook or not str(hook.get("text", "")).strip():

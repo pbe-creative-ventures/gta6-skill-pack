@@ -241,6 +241,55 @@ def check(job, stage="cut", base=None):
                 E.append(f"{did} is skipped with no reason. FIX: mark {did} skipped --reason \"...\".")
             elif st == "waiting" and blank(d.get("on")):
                 E.append(f"{did} is waiting with nothing named. FIX: mark {did} waiting --on \"what your human needs to do\".")
+
+    # Keep TASTE.md wired when the file exists
+    creator = job.get("creator") or {}
+    if base:
+        taste_candidates = [Path(base) / "TASTE.md", Path(base) / "job" / "TASTE.md"]
+        taste_file = next((fp for fp in taste_candidates if fp.exists()), None)
+        taste_field = (creator.get("taste") or "").strip()
+        if taste_file and not taste_field:
+            W.append(f"TASTE.md exists at {taste_file.relative_to(base) if str(taste_file).startswith(str(base)) else taste_file} "
+                     "but creator.taste is blank. Set creator.taste to that path so the job sheet points at their answers.")
+        if is_walkdown(mode):
+            never = (job.get("never_post") or creator.get("never_post") or "")
+            if blank(never):
+                W.append("Walk-down: the 'never post' question has no answer yet. Ask it once, and record the answer "
+                         "(or mark it waiting). Don't guess what they don't want posted.")
+    vod = job.get("vod") or {}
+    url = (vod.get("url") or "").strip()
+    parts = vod.get("parts") or []
+    if url and not parts:
+        looks_local = Path(url).exists() or url.startswith("/") or url.endswith(".mp4")
+        looks_url = "://" in url or url.startswith("http")
+        if not looks_local and not looks_url and " " in url:
+            W.append("vod.url looks like a description, not a URL or a local file. For a split local VOD, set "
+                     'vod.parts to [{"file": "work/part1.mp4", "vod_start": 0}, {"file": "work/part2.mp4", "vod_start": <offset>}] '
+                     "and leave url empty. Don't ask pull_window.py to open a sentence.")
+    if ou.get("decision") == "on" and ou.get("file") and base:
+        fp = Path(ou["file"]) if Path(str(ou["file"])).is_absolute() else Path(base) / ou["file"]
+        if fp.exists() and fp.suffix.lower() in {".mp4", ".mov", ".webm", ".mkv", ".m4v"}:
+            try:
+                sys.path.insert(0, str(TOOLS))
+                from media import media_duration
+                real = media_duration(str(fp))
+                stored = ou.get("dur")
+                if stored is not None and real > 0 and abs(float(stored) - real) > 0.25 and float(stored) == 1.5:
+                    W.append(f"outro file {ou['file']} is {real:.1f}s but the job sheet stores dur=1.5 (the still-card default). "
+                             "Re-run job.py outro on --file ... so the real length is stored, or pass --dur with the real length.")
+            except Exception:
+                pass
+    if stage in ("render", "done") and base:
+        try:
+            sys.path.insert(0, str(TOOLS))
+            import placeholder_check as PCH
+            hits = PCH.check_job(job, base)
+            for h in hits:
+                E.append("placeholder name 'Slim' found in this job's copy (" + h + "). "
+                         "Slim is only a stand-in for your human. Replace it with their name, or how they want the people "
+                         "on screen credited. If this really is a Slimspen job, set creator.name to Slim or Slimspen.")
+        except Exception as e:  # noqa: BLE001
+            W.append(f"placeholder_check could not run ({e}).")
     return E, W
 
 
@@ -402,11 +451,28 @@ def main(argv=None):
         log(f"checkpoint {args.name}: {old} -> {args.status}" + (f" ({args.note})" if args.note else ""))
     elif args.cmd == "outro":
         if args.decision == "on" and not args.file:
-            sys.exit("outro on needs --file (their own end card/clip, or brand/endscreen_9x16.png). Length defaults to 1.5 s.")
+            sys.exit("outro on needs --file (their own end card/clip, or brand/endscreen_9x16.png). "
+                     "A still card defaults to 1.5 s; an existing video uses its real length unless you pass --dur.")
         src = args.source or ("none" if args.decision == "off" else "")
         if src == "brand_kit":
             src = "final_frame"
-        dur = 1.5 if args.decision == "on" and args.dur is None else args.dur
+        dur = args.dur
+        if args.decision == "on" and dur is None:
+            dur = 1.5
+            if args.file:
+                fp = Path(args.file)
+                if not fp.is_absolute():
+                    # job path may not be loaded into args; try cwd
+                    if not fp.exists() and (Path("brand") / Path(args.file).name).exists():
+                        fp = Path("brand") / Path(args.file).name
+                if fp.exists() and fp.suffix.lower() in {".mp4", ".mov", ".webm", ".mkv", ".m4v"}:
+                    try:
+                        sys.path.insert(0, str(TOOLS))
+                        from media import media_duration
+                        dur = round(media_duration(str(fp)), 3)
+                        print(f"note: outro file is {dur}s; stored that length (override with --dur).", file=sys.stderr)
+                    except Exception:
+                        pass
         job["outro"] = {"decision": args.decision, "source": src,
                         "file": args.file, "dur": dur, "why": args.why, "at": now()}
         by = args.by or ("agent" if job.get("mode") == "quick" else "human")

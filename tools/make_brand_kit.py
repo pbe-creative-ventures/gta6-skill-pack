@@ -95,6 +95,8 @@ def cut_logo(path, out):
     corners = np.array([rgb[0, 0], rgb[0, -1], rgb[-1, 0], rgb[-1, -1]])
     bg = np.median(corners, axis=0)
     if np.abs(corners - bg).max() > 30:
+        print("WARNING: no flat background found on the logo; it was kept as a badge as-is. "
+              "Ask for a transparent PNG before render if the cut-out looks wrong.", file=sys.stderr)
         im.save(out); return im, "no flat background found; kept as is (ask for a transparent PNG)"
     diff = np.abs(rgb - bg).max(axis=2)
     fg = diff > 28
@@ -120,6 +122,57 @@ def cut_logo(path, out):
     out_im = Image.fromarray(a, "RGBA").crop((x0, y0, x1 + 1, y1 + 1))
     out_im.save(out)
     return out_im, note
+
+
+BANNED_ENDCARD = {
+    "same chaos, next stream",
+    "new side quests every week",
+}
+
+
+def inspect_art(path):
+    """Return (image or None, error_or_note). Reject missing files, videos, blank panels, and reference sheets."""
+    if not path:
+        return None, None
+    if not os.path.isfile(path):
+        return None, f"ERROR: --art {path}: file not found."
+    try:
+        im = Image.open(path)
+        im.verify()
+    except Exception:
+        return None, (f"ERROR: --art {path} is not a still image (videos and documents cannot be the end-card hero). "
+                      "Pass a single PNG or JPG of the graphic, not a reference sheet.")
+    im = Image.open(path).convert("RGBA")
+    arr = np.array(im.convert("RGB"))
+    if arr.size and float(arr.std()) < 8:
+        return None, (f"ERROR: --art {path} looks almost blank (a flat gray or empty panel). "
+                      "Don't use a mood board or an unused slot as the end-card hero.")
+    name = Path(path).name.lower()
+    if any(tok in name for tok in ("sheet", "moodboard", "mood-board", "reference", "ref_sheet", "refs.", "contact-sheet")):
+        return None, (f"ERROR: --art {path} looks like a reference sheet (from the file name). "
+                      "Pass one graphic, not a multi-image board.")
+    # gutter test: a 2x2 or 3x3 contact sheet has pale grid lines
+    h, w = arr.shape[:2]
+    def gutter_score(rows, cols):
+        xs = [int(round(i * w / cols)) for i in range(1, cols)]
+        ys = [int(round(i * h / rows)) for i in range(1, rows)]
+        vals = []
+        for x in xs:
+            sl = arr[:, max(0, x - 2):min(w, x + 3)]
+            if sl.size:
+                vals.append(float(sl.mean()))
+        for y in ys:
+            sl = arr[max(0, y - 2):min(h, y + 3), :]
+            if sl.size:
+                vals.append(float(sl.mean()))
+        if not vals:
+            return 0
+        # pale, even gutters vs darker cells
+        return float(np.mean(vals) - arr.mean())
+    if w > 900 and h > 600 and max(gutter_score(2, 2), gutter_score(3, 3), gutter_score(2, 3)) > 25:
+        return None, (f"ERROR: --art {path} looks like a multi-image reference sheet (regular gutters). "
+                      "Pass a single graphic for the end-card hero.")
+    return im, None
 
 
 def initials_badge(initials, P, A, L, out, size=600):
@@ -330,8 +383,8 @@ def main():
     ap.add_argument("--color", action="append", default=[], help="extra named colour, name=#hex (repeat)")
     ap.add_argument("--handle", action="append", default=[], help="platform=@handle (repeat)")
     ap.add_argument("--art", action="append", default=[], help="3D render / custom graphic (repeat)")
-    ap.add_argument("--endcard-headline", default="Same chaos, next stream")
-    ap.add_argument("--endcard-subline", default="New side quests every week")
+    ap.add_argument("--endcard-headline", default="", help="the creator's own words; left blank on purpose if they have none")
+    ap.add_argument("--endcard-subline", default="", help="the creator's own words; never pack filler")
     for k in ("intro16", "intro9", "endscreen16", "endscreen9", "band"):
         ap.add_argument(f"--existing-{k}")
     ap.add_argument("--look", default="house", help="look for Shorts: house, neon, pixel, luxe, hazard, pastel, or a team look id: newsprint, clunker, odometer, dashcam, rovers, news, vhs, redline, comic, graffiti, noir, diner, deepsea, terminal, spraypray (see looks/menu.md)")
@@ -382,9 +435,23 @@ def main():
                  "FIX: pass --logo, --mascot or --avatar (a transparent PNG is best). "
                  "If you really want a starter initials badge, pass --allow-initials; it will be noted loudly. "
                  "Initials are never used when a mascot exists.")
-    art = Image.open(a.art[0]).convert("RGBA") if a.art else None
-    if art is not None:
-        found.append(f"art: {', '.join(a.art)}")
+    art = None
+    if a.art:
+        art, art_err = inspect_art(a.art[0])
+        if art_err:
+            sys.exit(art_err)
+        if len(a.art) > 1:
+            print("WARNING: multiple --art files were given; only the first is used as the end-card hero. "
+                  "If this is a reference sheet, don't pass it as --art.", file=sys.stderr)
+        found.append(f"art: {a.art[0]}")
+    for phrase, flag in ((a.endcard_headline, "--endcard-headline"), (a.endcard_subline, "--endcard-subline")):
+        if (phrase or "").strip().lower() in BANNED_ENDCARD:
+            sys.exit(f"ERROR: {flag} {phrase!r} is pack filler and cannot ship as the creator's words. "
+                     "Pass their own CTA, or leave it blank.")
+    if not (a.endcard_headline or "").strip() and not (a.endcard_subline or "").strip():
+        print("WARNING: end-card headline and subline were left blank on purpose. "
+              "Pass --endcard-headline and --endcard-subline with the creator's own words when they have them. "
+              "Do not invent a tagline or reuse another channel's copy.", file=sys.stderr)
     short = a.short_name or a.name
 
     still_size = {"band": (1080, 1920), "endscreen9": (1080, 1920), "endscreen16": (1920, 1080)}
@@ -472,11 +539,31 @@ def main():
     if fr:
         import io
         sheet.paste(Image.open(io.BytesIO(fr)).convert("RGB"), (2220, 20 + 1080 + 20))
+    # Stamp the chosen Shorts look on the kit preview so it is never mistaken for House
+    # just because the band and end cards share the same layout.
+    from PIL import ImageFont as _IF
+    stamp = ImageDraw.Draw(sheet)
+    try:
+        sf = font(OSWALD, 48, 600)
+    except Exception:
+        sf = _IF.load_default()
+    msg = f"Band and end cards (not the Shorts look). Chosen Shorts look: {look.upper()}."
+    if a.preview_still:
+        msg += " See looks_preview.jpg — the chosen look is first, labelled CHOSEN."
+    else:
+        msg += " Pass --preview-still FRAME to build looks_preview.jpg with the chosen look shown first."
+        print("WARNING: preview_kit.jpg shows the band and end cards, not the Shorts look "
+              f"({look}). Pass --preview-still FRAME so looks_preview.jpg is built and the chosen look is obvious. "
+              "Do not show this sheet as if it were the chosen look.", file=sys.stderr)
+    stamp.rectangle((20, sheet.height - 80, sheet.width - 20, sheet.height - 20), fill=(20, 20, 24))
+    stamp.text((40, sheet.height - 68), msg, font=sf, fill=(255, 230, 140))
     sheet.thumbnail((2000, 2000)); sheet.save(out / "preview_kit.jpg", quality=88)
     if a.preview_still:
+        looks_order = [look] + [x for x in "house,neon,pixel,luxe,hazard,pastel".split(",") if x != look]
         subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "looks.py"), "--brand", str(out),
-                        "--still", a.preview_still, "--out", str(out / "looks_preview.jpg")], check=True)
-    print(json.dumps({"out": str(out), "built": built, "found": found}))
+                        "--still", a.preview_still, "--looks", ",".join(looks_order),
+                        "--chosen", look, "--out", str(out / "looks_preview.jpg")], check=True)
+    print(json.dumps({"out": str(out), "built": built, "found": found, "look": look}))
 
 
 if __name__ == "__main__":
