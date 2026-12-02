@@ -77,69 +77,93 @@ def badge_noir(size):
 
 def badge_diner(size):
     """Tyson v6: a red kettle grill in a cream circle with a red ring.
-    Flatter, wider lid; soft highlight blob; thin light bar; inner ring;
-    light base shelf above the wheels. Drawn to match diner-polished-v6.png.
+    Rounded-rect lid (flatter top, squarer corners), pink highlight blob
+    upper-left and a white knob center-right, thin inner red ring, far-right
+    burner knob red, longer thin side handles, taller legs and bigger wheels
+    under a wider base shelf. Drawn to match diner-polished-v6.png.
     """
     im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     RED, CREAM, CHAR, SILVER, WHT = hx("#D7263D"), hx("#FFF3E0"), hx("#1A1712"), hx("#D4D4D4"), hx("#FFFFFF")
+    PINK = hx("#F4B6B0")
     LIDLIT = hx("#F6E4D4")
     cx, cy, r = 0.5 * size, 0.5 * size, 0.47 * size
     ring = max(3, int(0.092 * size))
     d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=CREAM, outline=RED, width=ring)
-    # thin inner cream ring, inset from the red ring (v6)
-    inset = r - ring - max(3, int(0.028 * size))
+    # thin RED inner ring, just inside the cream disc near its edge (v6)
+    cream_gap = max(2, int(0.016 * size))
+    inner_w = max(2, int(0.014 * size))
+    inset = r - ring - cream_gap
     d.ellipse([cx - inset, cy - inset, cx + inset, cy + inset],
-              outline=hx("#FFF8EE"), width=max(2, int(0.016 * size)))
+              outline=RED, width=inner_w)
     ink = CHAR
     sw = max(2, int(0.020 * size))
-    # lid — flatter and wider than the cabinet, lightly rounded
-    lx0, ly0 = cx - 0.28 * size, cy - 0.250 * size
-    lx1, ly1 = cx + 0.28 * size, cy - 0.018 * size
-    d.rounded_rectangle([lx0, ly0, lx1, ly1], radius=0.11 * size, fill=RED, outline=ink, width=sw)
-    # soft highlight blob, upper-right on the lid (as in Tyson's v6)
-    br = 0.032 * size
-    bx, by = cx + 0.10 * size, cy - 0.185 * size
-    d.ellipse([bx - br, by - br, bx + br, by + br], fill=WHT, outline=ink, width=max(1, sw // 2))
+    # lid — rounded rectangle, flatter top, squarer corners (not a capsule)
+    lx0, ly0 = cx - 0.265 * size, cy - 0.248 * size
+    lx1, ly1 = cx + 0.265 * size, cy - 0.018 * size
+    d.rounded_rectangle([lx0, ly0, lx1, ly1], radius=0.042 * size, fill=RED, outline=ink, width=sw)
+    # soft pink highlight oval, upper-LEFT of the lid (v6 shine, tight, no hard outline)
+    bw, bh = 0.038 * size, 0.028 * size
+    bx, by = cx - 0.150 * size, cy - 0.205 * size
+    blob = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(blob)
+    bd.ellipse([bx - bw, by - bh, bx + bw, by + bh], fill=hx("#F3B8B2", 240))
+    bd.ellipse([bx - bw * 0.40, by - bh * 0.50, bx + bw * 0.15, by + bh * 0.05], fill=hx("#FFE4DE", 220))
+    blob = blob.filter(ImageFilter.GaussianBlur(radius=max(0.6, size * 0.004)))
+    im.alpha_composite(blob)
+    d = ImageDraw.Draw(im)
+    # white thermometer knob, center-RIGHT of the lid
+    kr = 0.030 * size
+    kx, ky = cx + 0.080 * size, cy - 0.172 * size
+    d.ellipse([kx - kr, ky - kr, kx + kr, ky + kr], fill=WHT, outline=ink, width=max(1, sw // 2))
     # thin light bar across the lower lid
-    d.rounded_rectangle([cx - 0.205 * size, cy - 0.080 * size, cx + 0.205 * size, cy - 0.050 * size],
-                        radius=0.012 * size, fill=LIDLIT, outline=ink, width=max(1, int(0.008 * size)))
+    d.rounded_rectangle([cx - 0.195 * size, cy - 0.082 * size, cx + 0.195 * size, cy - 0.048 * size],
+                        radius=0.01 * size, fill=LIDLIT, outline=ink, width=max(1, int(0.008 * size)))
     # control panel
-    px0, py0 = cx - 0.285 * size, cy - 0.02 * size
-    px1, py1 = cx + 0.285 * size, cy + 0.085 * size
+    px0, py0 = cx - 0.275 * size, cy - 0.018 * size
+    px1, py1 = cx + 0.275 * size, cy + 0.088 * size
     d.rounded_rectangle([px0, py0, px1, py1], radius=0.016 * size, fill=SILVER, outline=ink, width=sw)
-    # side shelves
-    sh_h0, sh_h1 = cy + 0.008 * size, cy + 0.062 * size
-    d.rectangle([px0 - 0.08 * size, sh_h0, px0, sh_h1], fill=RED, outline=ink, width=sw)
-    d.rectangle([px1, sh_h0, px1 + 0.08 * size, sh_h1], fill=RED, outline=ink, width=sw)
-    # four black knobs (v6 has no red end knobs)
-    knobs = [(-0.165, 0.028), (-0.055, 0.028), (0.055, 0.028), (0.165, 0.028)]
+    # side handles — thinner and longer (v6)
+    sh_h0 = cy + 0.016 * size
+    sh_h1 = cy + 0.050 * size
+    arm = 0.088 * size
+    d.rectangle([px0 - arm, sh_h0, px0, sh_h1], fill=RED, outline=ink, width=sw)
+    d.rectangle([px1, sh_h0, px1 + arm, sh_h1], fill=RED, outline=ink, width=sw)
+    # four black knobs, then a red igniter on the far right
     ky = (py0 + py1) / 2
-    for kx, kr in knobs:
-        d.ellipse([cx + kx * size - kr * size, ky - kr * size,
-                   cx + kx * size + kr * size, ky + kr * size], fill=CHAR, outline=ink, width=max(1, sw // 2))
+    black = [(-0.175, 0.026), (-0.085, 0.026), (0.005, 0.026), (0.095, 0.026)]
+    for ox, krn in black:
+        d.ellipse([cx + ox * size - krn * size, ky - krn * size,
+                   cx + ox * size + krn * size, ky + krn * size], fill=CHAR, outline=ink, width=max(1, sw // 2))
+    rr = 0.022 * size
+    rx = cx + 0.185 * size
+    d.ellipse([rx - rr, ky - rr, rx + rr, ky + rr], fill=RED, outline=ink, width=max(1, sw // 2))
     # cabinet
-    bx0, by0 = cx - 0.205 * size, cy + 0.085 * size
-    bx1, by1 = cx + 0.205 * size, cy + 0.325 * size
-    d.rounded_rectangle([bx0, by0, bx1, by1], radius=0.018 * size, fill=RED, outline=ink, width=sw)
+    bx0, by0 = cx - 0.200 * size, cy + 0.088 * size
+    bx1, by1 = cx + 0.200 * size, cy + 0.318 * size
+    d.rounded_rectangle([bx0, by0, bx1, by1], radius=0.016 * size, fill=RED, outline=ink, width=sw)
     # chrome rail under the panel
-    d.rectangle([bx0 + 0.008 * size, by0, bx1 - 0.008 * size, by0 + 0.026 * size], fill=SILVER, outline=ink, width=max(1, sw // 2))
-    d.line([(cx, by0 + 0.026 * size), (cx, by1 - 0.028 * size)], fill=ink, width=sw)
+    d.rectangle([bx0 + 0.006 * size, by0, bx1 - 0.006 * size, by0 + 0.024 * size], fill=SILVER, outline=ink, width=max(1, sw // 2))
+    d.line([(cx, by0 + 0.024 * size), (cx, by1 - 0.004 * size)], fill=ink, width=sw)
     # door handles
-    hw, hh = 0.055 * size, 0.02 * size
+    hw, hh = 0.055 * size, 0.018 * size
     hy = cy + 0.145 * size
-    for hx_ in (cx - 0.11 * size, cx + 0.11 * size):
+    for hx_ in (cx - 0.105 * size, cx + 0.105 * size):
         d.rounded_rectangle([hx_ - hw / 2, hy, hx_ + hw / 2, hy + hh],
-                            radius=0.007 * size, fill=SILVER, outline=ink, width=max(1, sw // 2))
-    # light base shelf bar above the wheels (v6)
-    shelf_y0 = by1 - 0.028 * size
-    d.rounded_rectangle([bx0 + 0.004 * size, shelf_y0, bx1 - 0.004 * size, by1],
+                            radius=0.006 * size, fill=SILVER, outline=ink, width=max(1, sw // 2))
+    # wider base shelf bar (extends past the cabinet)
+    shelf_x0 = cx - 0.245 * size
+    shelf_x1 = cx + 0.245 * size
+    shelf_y0 = by1 - 0.010 * size
+    shelf_y1 = by1 + 0.022 * size
+    d.rounded_rectangle([shelf_x0, shelf_y0, shelf_x1, shelf_y1],
                         radius=0.008 * size, fill=SILVER, outline=ink, width=max(1, sw // 2))
-    # short legs + small wheels under the shelf
-    for wx in (cx - 0.145 * size, cx + 0.145 * size):
-        d.rectangle([wx - 0.01 * size, by1, wx + 0.01 * size, by1 + 0.022 * size], fill=SILVER, outline=ink, width=max(1, sw // 2))
-        wr = 0.022 * size
-        d.ellipse([wx - wr, by1 + 0.018 * size, wx + wr, by1 + 0.018 * size + wr * 2], fill=CHAR)
+    # taller legs + bigger wheels set lower, under the wide shelf
+    for wx in (cx - 0.175 * size, cx + 0.175 * size):
+        d.rectangle([wx - 0.012 * size, shelf_y1, wx + 0.012 * size, shelf_y1 + 0.042 * size],
+                    fill=SILVER, outline=ink, width=max(1, sw // 2))
+        wr = 0.030 * size
+        d.ellipse([wx - wr, shelf_y1 + 0.034 * size, wx + wr, shelf_y1 + 0.034 * size + wr * 2], fill=CHAR)
     return im
 
 def badge_deepsea(size):
