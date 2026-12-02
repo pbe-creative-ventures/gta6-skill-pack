@@ -1,19 +1,6 @@
-<p align="center">
-  <img src="assets/brand/banner.png" alt="PBE GTA 6 Skill Pack" width="100%">
-</p>
+# PBE's GTA 6 Skill Pack
 
-<p align="center">
-  <sub>Shown with example channels. Your name and look go here.</sub>
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/price-free-e3c77e?style=flat-square&labelColor=0b1119" alt="price: free"> <img src="https://img.shields.io/badge/setup-Mac_%7C_Windows_%7C_Linux-8a7a4a?style=flat-square&labelColor=0b1119" alt="setup: Mac | Windows | Linux"> <img src="https://img.shields.io/badge/API_keys-none-8a7a4a?style=flat-square&labelColor=0b1119" alt="API keys: none"><br>
-  <img src="https://img.shields.io/badge/tools-run_on_your_computer-8a7a4a?style=flat-square&labelColor=0b1119" alt="tools: run on your computer"> <img src="https://img.shields.io/badge/needs-an_agent_that_runs_commands-8a7a4a?style=flat-square&labelColor=0b1119" alt="needs: an agent that runs commands"> <img src="https://img.shields.io/badge/license-CC_BY_4.0_%2B_MIT-8a7a4a?style=flat-square&labelColor=0b1119" alt="license: CC BY 4.0 + MIT">
-</p>
-
-<p align="center">
-  <a href="https://payhip.com/b/Udzha"><img src="https://img.shields.io/badge/Download_free_on_Payhip-E0B056?style=for-the-badge" alt="Download free on Payhip" height="40"></a>
-</p>
+Take a stream you own, or have permission to use. Your Agent edits it into finished, branded Shorts and a long-form story, with real cuts, pacing, captions, covers and sound, not just raw clips with subtitles. The first pass is a start: you walk it down together, and nothing posts without your yes.
 
 <p align="center">
   <img src="assets/demo/npcs-fight-back-wide.gif" alt="A 29-second mini-arc Short made with the pack: THE NPCS FIGHT BACK, three beats on the thread ME VS. EVERY NPC TODAY" width="880">
@@ -21,15 +8,27 @@
   Mini-arc example: three beats, one thread, about 29 seconds. Demo edited for a general audience. Contains game violence.
 </p>
 
+**What makes this pack different**
+
+1. **Word-by-word captions** and a **phone-style cover**, so the Short looks finished, not like a raw clip with subtitles.
+2. **Legally safe sounds**, free to use, with credits where needed.
+3. **Shorts plus a long-form story** that ties them together, not just a pile of clips.
+4. **You walk it down together.** Nothing posts without your yes.
+
+## Install
+
+```text
+npx skills add pbe-creative-ventures/gta6-skill-pack
+```
+
+Then open `AGENTS.md` and follow it. You need an agent that can run commands on your computer, not only a website chat box.
+
 <p align="center">
-  <img src="assets/demo/pack-outro.gif" alt="PBE's GTA 6 Skill Pack outro" width="800">
+  <img src="https://img.shields.io/badge/price-free-e3c77e?style=flat-square&labelColor=0b1119" alt="price: free"> <img src="https://img.shields.io/badge/setup-Mac_%7C_Windows_%7C_Linux-8a7a4a?style=flat-square&labelColor=0b1119" alt="setup: Mac | Windows | Linux"> <img src="https://img.shields.io/badge/API_keys-none-8a7a4a?style=flat-square&labelColor=0b1119" alt="API keys: none"><br>
+  <img src="https://img.shields.io/badge/tools-run_on_your_computer-8a7a4a?style=flat-square&labelColor=0b1119" alt="tools: run on your computer"> <img src="https://img.shields.io/badge/needs-an_agent_that_runs_commands-8a7a4a?style=flat-square&labelColor=0b1119" alt="needs: an agent that runs commands"> <img src="https://img.shields.io/badge/license-CC_BY_4.0_%2B_MIT-8a7a4a?style=flat-square&labelColor=0b1119" alt="license: CC BY 4.0 + MIT">
 </p>
 
-Take a VOD you own, or have permission to use. You get Shorts and a long-form story that ties them together. Your agent cuts, captions and adds sound, then gives you packaging suggestions. You approve 
-everything before anything is posted.
-
-**Full page with previews and FAQ:** https://pbecreativeventures.com/gta6-pack/
-
+[Download it free on Payhip](https://payhip.com/b/Udzha). Full page with previews and FAQ: [pbecreativeventures.com/gta6-pack](https://pbecreativeventures.com/gta6-pack/).
 
 ## Names in the examples
 
