@@ -2,16 +2,16 @@
 
 ## v2.10.1 (Dec 2, 2026) — Shorts look polish
 
-Built on rc2. This is the v2.10.1 release zip (not a release candidate). Local only until it is pushed, put on Payhip, and put on the website.
+Built on rc2. This is the v2.10.1 release zip (not a release candidate). Shipped on Dec 2, 2026.
 
 The pack now has 18 looks: House and Neon stay original, and 16 looks were polished by the PBE team (Ren, Tyson), with taglines drawn exactly as written (no forced capitals or lowercase). Three looks were retired: Panel Punch, Spray Lane, and Spray & Pray. Old cut lists that still name those ids (`comic`, `graffiti`, `spraypray`) stop with a clear message. Pastel keeps the upgrade, with word-bubbles spaced so they never cover nearby words, and the Test Channel tagline restored to "GTA 6 TEST DRIVES." The Getaway Grill uses Tyson's v6 as the final: his finished image shipped with the drop, but the v6 code file did not, so the pack's diner frame and grill badge were rebuilt from that image (a further pass then matched the lid's pink upper-left shine and white center-right knob, a thin inner red ring, a red far-right burner knob, squarer lid corners, longer thin side handles, and taller legs with bigger wheels under a wider base shelf). `looks/menu.png`, `looks/looks_sheet.jpg` and the six PBE thumbs were remade on Test Channel. `looks/loop.mp4` and `looks/loop.gif` were remade as a silent slideshow of all 18 current looks (stills, not live footage).
 
 Credit: look polish by the PBE team (Ren, Tyson).
 
 
-## v2.10.1-rc2 (Dec 2026) — long-form look, self-check, absurd clips (local only)
+## v2.10.1-rc2 (Dec 2026) — long-form look, self-check, absurd clips
 
-Built on rc1. Still a release candidate: not live, not pushed, not on Payhip or the website.
+Built on rc1. A release candidate at the time; it shipped as part of v2.10.1 on Dec 2, 2026.
 
 1. **Long-form looks.** New `tools/longform_looks.py`. **Broadcast** is the default (a name bug with a LIVE pill, a plate that slides in with a big act number, a lower third that sits on the action). **Film title** (`film`) and **Compass crest** (`crest`) are selectable alternates, each with a plain name and a one-line description (`python3 tools/longform_looks.py --list`). Choose with `"longform_look"` in the cut list, or `--longform-look` on `make_brand_kit.py`; cut list wins, then the kit, then Broadcast. Plain-language names are also accepted (`sports`, `letterbox`, `emblem`, and so on).
 2. `render_longform.py` draws the title, act and end cards in that look. A video segment can carry a `lower_third`, and an endscreen segment with `source` and `in` shows the look's end card over footage (the creator's own words only; blank if none). The default endscreen is still `brand/endscreen_16x9.png`.
@@ -20,9 +20,9 @@ Built on rc1. Still a release candidate: not live, not pushed, not on Payhip or 
 5. **Agent self-check** (AGENTS.md, Step 4, item 8): before showing any option to a human, view your own work over real footage, zoomed in, and ask whether a human would call it premium.
 6. **Absurd clips** (Shorts skill, 3.4.9): GTA 6's viral clips are the absurd ones, so lean in, with the nudity blur and the creator's never-post list still applying.
 
-## v2.10.1-rc (Dec 2026) — tester fixes, local only
+## v2.10.1-rc (Dec 2026) — tester fixes
 
-Fixes from the first Quick and Walk-down tester runs. This is a release candidate: it is not live, not pushed, and not on Payhip or the website.
+Fixes from the first Quick and Walk-down tester runs. A release candidate at the time; it shipped as part of v2.10.1 on Dec 2, 2026.
 
 1. A flash WARN or FAIL is never a PASS (console, report, and done card agree). Large picture jumps in the first 3 seconds are also warned.
 2. End-card headline and subline stay blank until a human writes them. Pack filler ("Same chaos, next stream") is refused. The act card no longer prints its label twice.
