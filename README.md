@@ -86,6 +86,8 @@ npx skills add pbe-creative-ventures/gta6-skill-pack
 Then open AGENTS.md and follow it.
 ```
 
+Or download the free zip from [Payhip](https://payhip.com/b/Udzha), then tell your agent to open that folder and follow this README.
+
 If you already have the folder on your machine, tell your agent to open it and follow this README.
 
 A website-only chat box is not enough. The agent has to run commands on your computer.
@@ -155,6 +157,12 @@ A scream isn’t a story. Your agent looks for what a stranger would actually wa
 
 <p align="center">
   <img src="assets/brand/loud-vs-good-cards.png" alt="One moment. A single clip with a clear payoff. Or a mini-arc. Two to four short beats on one thread, like “me vs. every NPC today.” Each beat lands its own little payoff. A real ending. Every Short closes on a line or a result, or loops back to the start. It never trails off." width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/demo/pack-outro.gif" alt="PBE's GTA 6 Skill Pack outro" width="800">
+  <br>
+  How every Short ends.
 </p>
 
 ## Two ways to begin
