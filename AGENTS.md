@@ -5,6 +5,13 @@ This file is for you, the agent. Your human's overview is in [README.md](README.
 The skills and templates in this pack call the sections below "README Step 1", "README Step 2b", "README Step 3", "Pick a look" and "First message to your human". Those sections are in this file now. Read `skills/stream-job/SKILL.md` next: it says what the job is, in what order, and when it's done.
 
 
+## How this folder got here
+
+If you were installed with `npx skills add pbe-creative-ventures/gta6-skill-pack`, this folder should already contain the full pack (`tools/`, `sounds/`, `looks/`, `templates/`, and `skills/`). Work from this folder. Start with `skills/stream-job/SKILL.md`.
+
+If you only have a copy of one skill page and not those folders, stop and get the full pack: either run that same install command, or open the complete folder your human already downloaded, and follow this file from there.
+
+
 ## Names in the examples (read this first)
 
 In this pack, **Slim** and **Slimspen** are a filled-in example stand-in for *your* human. They show the shape of a real job sheet, a cover, and a taste file. They must never be the final name in another creator's covers, captions, titles, descriptions, or end cards.

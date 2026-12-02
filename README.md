@@ -80,9 +80,11 @@ Phone-style covers for every Short. The pack builds a 9:16 cover from a mid-acti
 Give this message to an agent that can run commands on your computer, not only in a browser tab:
 
 ```text
-Install the PBE GTA 6 skill pack from
-https://github.com/pbe-creative-ventures/gta6-skill-pack
-and follow its README.
+Install PBE's GTA 6 Skill Pack with:
+
+npx skills add pbe-creative-ventures/gta6-skill-pack
+
+Then open AGENTS.md and follow it.
 ```
 
 If you already have the folder on your machine, tell your agent to open it and follow this README.
