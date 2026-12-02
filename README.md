@@ -35,6 +35,10 @@ everything before anything is posted.
 
 In this pack, **Slim** and **Slimspen** are a filled-in example stand-in for *your* human. They must never be the final name in another creator's covers, captions, titles, descriptions, or end cards. The pack flags leftover uses with `python3 tools/placeholder_check.py`. The filled-in `examples/job-example/` is one sample stream, planned after the fact: do not copy its spine, times, or claims onto a different job.
 
+## What's new in v2.10.1
+
+The PBE team (Ren, Tyson) hand-polished the Shorts looks. House and Neon stay as they were. The other 19 looks use the upgraded art, with your tagline drawn exactly as you write it. The look menu and thumbs were remade so you can compare every look on the same channel.
+
 ## What's new in v2.10
 
 Story first, and nothing fails quietly.

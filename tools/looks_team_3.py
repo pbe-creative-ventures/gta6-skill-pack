@@ -33,6 +33,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import looks
+import paint_craft
 from looks import (W, H, WIN_H, S, SAFE_X0, SAFE_X1, SAFE_Y0, SAFE_Y1, SAFE_CX,
                    Cv, F, hx, fit_font, Brand, CaptionStyle, visible, vgrad, FONTS, B, P)
 
@@ -75,22 +76,64 @@ def badge_noir(size):
 
 
 def badge_diner(size):
-    """Cherry: red cherry + stem + teal leaf in a cream circle, red ring."""
+    """Tyson v6: a red kettle grill in a cream circle with a red ring."""
     im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    RED, CREAM, TEAL, CHAR = hx("#D7263D"), hx("#FFF3E0"), hx("#2A9D8F"), hx("#26221F")
-    cx, cy, r = 0.5 * size, 0.52 * size, 0.44 * size
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=CREAM, outline=RED, width=max(2, int(0.04 * size)))
-    chx, chy, chr_ = 0.5 * size, 0.58 * size, 0.20 * size
-    d.arc([chx - 0.02 * size, chy - chr_ - 0.16 * size, chx + 0.22 * size, chy - chr_ + 0.06 * size],
-          180, 300, fill=CHAR, width=max(2, int(0.028 * size)))
-    d.polygon([(chx + 0.10 * size, chy - chr_ - 0.10 * size), (chx + 0.22 * size, chy - chr_ - 0.16 * size),
-               (chx + 0.16 * size, chy - chr_ - 0.04 * size)], fill=TEAL)
-    d.ellipse([chx - chr_, chy - chr_, chx + chr_, chy + chr_], fill=RED)
-    d.ellipse([chx - chr_ * 0.55, chy - chr_ * 0.6, chx - chr_ * 0.05, chy - chr_ * 0.1],
-              fill=hx("#FFFFFF", 200))
+    RED, CREAM, CHAR, SILVER, WHT = hx("#D7263D"), hx("#FFF3E0"), hx("#1A1712"), hx("#D4D4D4"), hx("#FFFFFF")
+    cx, cy, r = 0.5 * size, 0.5 * size, 0.47 * size
+    ring = max(3, int(0.075 * size))
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=CREAM, outline=RED, width=ring)
+    # thin inner pinstripe, just inside the red ring
+    inset = r - ring - max(2, int(0.012 * size))
+    d.ellipse([cx - inset, cy - inset, cx + inset, cy + inset],
+              outline=WHT, width=max(2, int(0.012 * size)))
+    ink = CHAR
+    sw = max(2, int(0.020 * size))
+    # lid — rounded, narrower than the panel, sitting above it
+    lx0, ly0 = cx - 0.23 * size, cy - 0.32 * size
+    lx1, ly1 = cx + 0.23 * size, cy - 0.015 * size
+    d.rounded_rectangle([lx0, ly0, lx1, ly1], radius=0.12 * size, fill=RED, outline=ink, width=sw)
+    # thermometer, upper-left of the lid face
+    tr = 0.042 * size
+    tcx, tcy = cx - 0.06 * size, cy - 0.22 * size
+    d.ellipse([tcx - tr, tcy - tr, tcx + tr, tcy + tr], fill=WHT, outline=ink, width=max(1, sw // 2))
+    # thin highlight bar on the lower lid
+    d.rounded_rectangle([cx - 0.16 * size, cy - 0.09 * size, cx + 0.16 * size, cy - 0.05 * size],
+                        radius=0.012 * size, fill=hx("#F7C4CC"), outline=ink, width=max(1, sw // 2))
+    # control panel
+    px0, py0 = cx - 0.30 * size, cy - 0.02 * size
+    px1, py1 = cx + 0.30 * size, cy + 0.09 * size
+    d.rounded_rectangle([px0, py0, px1, py1], radius=0.018 * size, fill=SILVER, outline=ink, width=sw)
+    # side shelves
+    sh_h0, sh_h1 = cy + 0.005 * size, cy + 0.065 * size
+    d.rectangle([px0 - 0.09 * size, sh_h0, px0, sh_h1], fill=RED, outline=ink, width=sw)
+    d.rectangle([px1, sh_h0, px1 + 0.09 * size, sh_h1], fill=RED, outline=ink, width=sw)
+    # knobs: red, four black, red
+    knobs = [(-0.22, RED, 0.022), (-0.12, CHAR, 0.030), (-0.04, CHAR, 0.030),
+             (0.04, CHAR, 0.030), (0.12, CHAR, 0.030), (0.22, RED, 0.022)]
+    ky = (py0 + py1) / 2
+    for kx, col, kr in knobs:
+        d.ellipse([cx + kx * size - kr * size, ky - kr * size,
+                   cx + kx * size + kr * size, ky + kr * size], fill=col, outline=ink, width=max(1, sw // 2))
+    # cabinet
+    bx0, by0 = cx - 0.22 * size, cy + 0.09 * size
+    bx1, by1 = cx + 0.22 * size, cy + 0.34 * size
+    d.rounded_rectangle([bx0, by0, bx1, by1], radius=0.02 * size, fill=RED, outline=ink, width=sw)
+    # chrome rail under the panel
+    d.rectangle([bx0 + 0.01 * size, by0, bx1 - 0.01 * size, by0 + 0.03 * size], fill=SILVER, outline=ink, width=max(1, sw // 2))
+    d.line([(cx, by0 + 0.03 * size), (cx, by1 - 0.01 * size)], fill=ink, width=sw)
+    # door handles
+    hw, hh = 0.065 * size, 0.022 * size
+    hy = cy + 0.16 * size
+    for hx_ in (cx - 0.12 * size, cx + 0.12 * size):
+        d.rounded_rectangle([hx_ - hw / 2, hy, hx_ + hw / 2, hy + hh],
+                            radius=0.008 * size, fill=SILVER, outline=ink, width=max(1, sw // 2))
+    # legs + wheels
+    for wx in (cx - 0.17 * size, cx + 0.17 * size):
+        d.rectangle([wx - 0.012 * size, by1, wx + 0.012 * size, by1 + 0.035 * size], fill=SILVER, outline=ink, width=max(1, sw // 2))
+        wr = 0.026 * size
+        d.ellipse([wx - wr, by1 + 0.03 * size, wx + wr, by1 + 0.03 * size + wr * 2], fill=CHAR)
     return im
-
 
 def badge_deepsea(size):
     """Porthole: cyan ring, dark water, a wave + 3 bubbles inside."""
@@ -130,25 +173,39 @@ def badge_terminal(size):
 
 
 def badge_graffiti(size):
-    """Spray can: cyan can, pink cap, spray dots, in a concrete circle."""
+    """Crafted spray can on a poured-concrete circle."""
     im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     CYAN, PINK, BLK, CONC = hx("#19C2E6"), hx("#FF2E88"), hx("#141414"), hx("#C9C9C9")
     cx, cy, r = 0.5 * size, 0.5 * size, 0.44 * size
+    # concrete disc with grain and a slight bevel
     d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=CONC, outline=BLK, width=max(2, int(0.035 * size)))
-    bx0, bx1 = 0.38 * size, 0.62 * size
-    by0, by1 = 0.36 * size, 0.80 * size
-    d.rounded_rectangle([bx0, by0, bx1, by1], radius=0.04 * size,
-                        fill=CYAN, outline=BLK, width=max(1, int(0.025 * size)))
-    d.rounded_rectangle([0.44 * size, 0.26 * size, 0.56 * size, 0.37 * size], radius=0.03 * size,
-                        fill=PINK, outline=BLK, width=max(1, int(0.02 * size)))
-    d.rectangle([0.485 * size, 0.21 * size, 0.515 * size, 0.26 * size], fill=BLK)
-    for (dx, dy, rr, col) in [(0.56, 0.14, 0.02, "#FF2E88"), (0.62, 0.10, 0.015, "#19C2E6"),
-                              (0.50, 0.10, 0.018, "#FF2E88"), (0.66, 0.16, 0.012, "#FF2E88")]:
-        d.ellipse([dx * size - rr * size, dy * size - rr * size, dx * size + rr * size, dy * size + rr * size],
-                  fill=hx(col))
-    d.rectangle([bx0, 0.52 * size, bx1, 0.60 * size], fill=hx("#FFFFFF"))
-    d.rectangle([bx0, 0.63 * size, bx1, 0.66 * size], fill=BLK)
+    # inner highlight / shadow ring
+    d.arc([cx - r + 3, cy - r + 3, cx + r - 3, cy + r - 3], 200, 40,
+          fill=(255, 255, 255, 70), width=max(2, int(0.02 * size)))
+    d.arc([cx - r + 3, cy - r + 3, cx + r - 3, cy + r - 3], 40, 200,
+          fill=(0, 0, 0, 50), width=max(2, int(0.02 * size)))
+    grain = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(grain)
+    rnd = random.Random(11)
+    for _ in range(max(40, size // 3)):
+        gx = rnd.randint(int(cx - r), int(cx + r))
+        gy = rnd.randint(int(cy - r), int(cy + r))
+        if (gx - cx) ** 2 + (gy - cy) ** 2 > (r * 0.9) ** 2:
+            continue
+        gr = rnd.uniform(0.6, 1.8)
+        shade = rnd.choice([(255, 255, 255, 40), (0, 0, 0, 35), (80, 80, 80, 30)])
+        gd.ellipse([gx - gr, gy - gr, gx + gr, gy + gr], fill=shade)
+    im.alpha_composite(grain)
+    # crafted can, sized to sit inside the disc
+    can_h = int(size * 0.72)
+    try:
+        font = F("marker", max(10, int(size * 0.055 / S)))
+    except Exception:
+        font = None
+    can = paint_craft.spray_can_image(h=can_h, body=(25, 194, 230), cap=(255, 46, 136),
+                                      label="SP", font=font, seed=5, shadow=False)
+    im.alpha_composite(can, (int(cx - can.width / 2), int(cy - can.height / 2 + size * 0.04)))
     return im
 
 
@@ -161,6 +218,9 @@ class NoirCaptions(CaptionStyle):
     look = "noir"
     font_n = font_h = "special"
     base_size, gap, max_w, line_h, cy_default = 64, 18, 772, 1.5, 950  # SAFE-BOX FIX: max_w 820 -> 772 so max_w + 2*pad_x(28) + tilt stays <= 840
+    # POLISH v2f (Sierra: captions stay the same size — the 80 was
+    # reverted to the original 64; the punch underline goes back to 3
+    # too, it was thickened for the bigger type).
     pad_top, pad_bot = 1.1, 0.6
     INK, CREAM, AMBER, RED = hx("#14100C"), hx("#F2E8D5"), hx("#E8A33D"), hx("#B3372F")
 
@@ -266,6 +326,29 @@ class DeepseaCaptions(CaptionStyle):
 
     def draw(self, cv, lay, nvis):
         s, oy = lay["size"], cv.oy
+        # POLISH v2: dark deep-sea plate behind each caption line, drawn
+        # first so the glow + text sit on it. The bare glow text vanished
+        # over bright road and sky (low contrast, and the punch-word
+        # bubble outlines blended into the car roof). Same type, same
+        # wavy baseline, same bubbles — now readable over any frame.
+        # Plate top is 1.10*s so it also covers the wobbling punch bubbles.
+        # POLISH v2b (Sierra: sizes right, the add-ons need more focus):
+        # the plates are now the focus — thicker cyan outline, darker
+        # fill, and a soft cyan glow behind each one so the caption block
+        # holds its own against the bright porthole.
+        for ln, vis in visible(lay, nvis):
+            if not vis:
+                continue
+            cy_ = ln["base"]
+            x0 = ln["x0"] - 26
+            x1 = vis[-1]["x"] + vis[-1]["w"] + 26
+            y0, y1 = cy_ - s * 1.10, cy_ + s * 0.38
+            cv.glow(lambda d, x0=x0, x1=x1, y0=y0, y1=y1:
+                    d.rounded_rectangle(B((x0, y0, x1, y1), oy), radius=int(s * 0.5 * S), fill=255),
+                    self.CYAN, 10, 0.5)
+            cv.draw(lambda d, x0=x0, x1=x1, y0=y0, y1=y1:
+                    d.rounded_rectangle(B((x0, y0, x1, y1), oy), radius=int(s * 0.5 * S),
+                                        fill=hx("#04121F", 225), outline=self.CYAN, width=4 * S))
         words = [(w, ln["base"] + self.WOB[w["i"] % len(self.WOB)] * s / 64)
                  for ln, vis in visible(lay, nvis) for w in vis]
         cv.glow(lambda d: [d.text((w["x"] * S, (b - oy) * S), w["t"], font=F("quick", s, 700),
@@ -360,10 +443,15 @@ class TerminalCaptions(CaptionStyle):
 
 # ================================================================ GRAFFITI captions
 class GraffitiCaptions(CaptionStyle):
-    """Permanent Marker, slight rotation per word; punch words hot pink on a cyan splatter."""
+    """Permanent Marker, slight rotation per word; v2: the WHOLE caption sits on one
+    continuous bold black spray banner per line (pink punch words, white normal words)
+    so it dominates at a glance — per-word splatter blobs were too subtle."""
     look = "spraypray"  # id is "spraypray" because "graffiti" is taken by another team look
     font_n = font_h = "marker"
     base_size, gap, max_w, line_h, cy_default = 62, 22, 780, 1.55, 680  # SAFE-BOX FIX: max_w 820 -> 780 (splatter hung 3 px past x 48)
+    # POLISH v2f (Sierra: captions stay the same size — the 80 was
+    # reverted to the original 62, and max_w goes back to 780 with it;
+    # the banner needed the room only at the bigger size).
     pad_top, pad_bot = 1.1, 0.6
     CYAN, PINK, BLK, WHT = hx("#19C2E6"), hx("#FF2E88"), hx("#141414"), hx("#FFFFFF")
     ANG = [-3, 2.5, -2, 3, -2.5, 2, -3]
@@ -371,6 +459,32 @@ class GraffitiCaptions(CaptionStyle):
     def draw(self, cv, lay, nvis):
         s, oy = lay["size"], cv.oy
         pad = 30
+        # --- v2: one continuous black spray banner behind each caption line ---
+        for li, (ln, vis) in enumerate(visible(lay, nvis)):
+            if not vis:
+                continue
+            bpad = 14
+            tw = int((ln["w"] + bpad * 2) * S)
+            th = int(s * 2.0 * S)
+            tile = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+            td = ImageDraw.Draw(tile)
+            base_y = int(s * 1.3 * S)
+            top = base_y - int(s * 1.05 * S)
+            bot = base_y + int(s * 0.40 * S)
+            td.rounded_rectangle([0, top, tw, bot], radius=int(s * 0.35 * S), fill=self.BLK)
+            rnd = random.Random(900 + li)   # deterministic jagged spray edges
+            for _ in range(9):
+                ex = rnd.randint(0, tw); er = rnd.randint(4, 12) * S
+                td.ellipse([ex - er, top - er // 2, ex + er, top + er // 2], fill=self.BLK)
+            for _ in range(9):
+                ex = rnd.randint(0, tw); er = rnd.randint(4, 12) * S
+                td.ellipse([ex - er, bot - er // 2, ex + er, bot + er // 2], fill=self.BLK)
+            for _ in range(6):
+                ex = rnd.randint(0, tw)
+                ey = rnd.choice([top - rnd.randint(6, 18) * S, bot + rnd.randint(6, 18) * S])
+                er = rnd.randint(2, 5) * S
+                td.ellipse([ex - er, ey - er, ex + er, ey + er], fill=self.BLK)
+            cv.paste(tile, (ln["x0"] - bpad) * S, (ln["base"] - oy) * S - s * 1.3 * S)
         for ln, vis in visible(lay, nvis):
             for w in vis:
                 f = F("marker", s)
@@ -379,25 +493,15 @@ class GraffitiCaptions(CaptionStyle):
                 tile = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
                 td = ImageDraw.Draw(tile)
                 base_y = int(s * 1.3 * S)
-                sw = max(2, int(s * S * 0.06))
+                sw = max(3, int(s * S * 0.13))
+                sh = max(2, int(s * S * 0.05))  # drop-shadow offset
                 if w["hi"]:
-                    rnd = random.Random(500 + w["i"])
-                    cx0, cy0 = tw // 2, int(s * 0.95 * S)
-                    rx, ry = int(w["w"] * S * 0.62), int(s * 0.62 * S)
-                    pts = []
-                    for k in range(14):
-                        a = 2 * math.pi * k / 14
-                        rr = 1 + rnd.uniform(-0.25, 0.25)
-                        pts.append((cx0 + rx * rr * math.cos(a), cy0 + ry * rr * math.sin(a)))
-                    td.polygon(pts, fill=self.CYAN)
-                    for _ in range(5):
-                        dx = rnd.randint(-int(w["w"] * S * 0.7), int(w["w"] * S * 0.7))
-                        dy = rnd.randint(-int(s * 0.7 * S), int(s * 0.7 * S))
-                        r = rnd.randint(3, 8) * S
-                        td.ellipse([cx0 + dx - r, cy0 + dy - r, cx0 + dx + r, cy0 + dy + r], fill=self.CYAN)
+                    # pink punch word straight on the black banner — no per-word plate
                     td.text((pad * S, base_y), w["t"], font=f, fill=self.PINK, anchor="ls",
-                            stroke_width=sw, stroke_fill=self.BLK)
+                            stroke_width=max(2, int(s * S * 0.06)), stroke_fill=self.BLK)
                 else:
+                    td.text(((pad + 4) * S, base_y + sh), w["t"], font=f, fill=hx("#000000", 140), anchor="ls",
+                            stroke_width=sw, stroke_fill=hx("#000000", 140))
                     td.text((pad * S, base_y), w["t"], font=f, fill=self.WHT, anchor="ls",
                             stroke_width=sw, stroke_fill=self.BLK)
                 tile = tile.rotate(self.ANG[w["i"] % len(self.ANG)],
@@ -413,6 +517,12 @@ def frame_noir(br: Brand):
     cv = Cv(); GH = WIN_H
     INK, CREAM, AMBER, RED, FOG = hx("#14100C"), hx("#F2E8D5"), hx("#E8A33D"), hx("#B3372F"), hx("#8A8378")
     cv.draw(lambda d: d.rectangle(B((0, GH, W, H)), fill=INK))
+
+    def board_dots(d):   # POLISH v2: faint cork-dot texture on the band
+        for yy in range(GH + 22, H - 10, 34):
+            for xx in range(24 if ((yy - GH) // 34) % 2 == 0 else 41, W, 34):
+                d.ellipse(B((xx - 2, yy - 2, xx + 2, yy + 2)), fill=hx("#F2E8D5", 14))
+    cv.draw(board_dots)
 
     # --- the photograph: board margins, drop shadow, white photo border ---
     cv.draw(lambda d: d.rectangle(B((0, 0, W, 28)), fill=INK))            # board, top
@@ -436,15 +546,24 @@ def frame_noir(br: Brand):
     cv.draw(lambda d: d.ellipse(B((540 - 9, 34 - 9, 540 + 9, 34 + 9)), fill=hx("#26221F"), outline=hx("#8A8378"), width=2 * S))
     cv.draw(lambda d: d.ellipse(B((537, 31, 541, 35)), fill=hx("#FFFFFF", 200)))
 
+    # POLISH v2: tape strips holding the photo's top corners (was bare white border)
+    cv.draw(lambda d: (d.polygon(P([(28, 28), (190, 28), (170, 66), (28, 66)]), fill=hx("#F2E8D5", 190)),
+                       d.polygon(P([(1052, 28), (890, 28), (910, 66), (1052, 66)]), fill=hx("#F2E8D5", 190))))
+
     def tab(d):   # manila folder tab, top-left of the band
         d.rounded_rectangle(B((36, GH, 480, GH + 112)), radius=14 * S, fill=hx("#C9A86A"))
         d.text((60 * S, (GH + 52) * S), "CASE #042", font=F("special", 40), fill=INK, anchor="ls")
         d.text((60 * S, (GH + 92) * S), br.handle, font=F("special", 24), fill=hx("#3A2E1A"), anchor="ls")
     cv.draw(tab)
-    cv.paste(badge_noir(int(190 * S)), (150 - 95) * S, (1700 - 95) * S)
-    fname, _ = fit_font("special", 66, 700, br.name, None, 36)
-    cv.draw(lambda d: d.text((300 * S, 1690 * S), br.name, font=fname, fill=CREAM, anchor="ls"))
-    cv.draw(lambda d: d.text((303 * S, 1752 * S), br.tagline, font=F("special", 30), fill=AMBER, anchor="ls"))
+    # POLISH v2: bigger magnifier badge (190 -> 230) — it was getting lost
+    # next to the name at chat size.
+    cv.paste(badge_noir(int(230 * S)), (150 - 115) * S, (1700 - 115) * S)
+    # POLISH v2: name moved left (300 -> 285) and capped at 62 (was 66) so
+    # "The Case File" ends clear of the CASE NOTES card at x 740 — the
+    # 66-pt name ran to ~x 745 and the card's edge clipped its final "e".
+    fname, _ = fit_font("special", 62, 700, br.name, None, 36)
+    cv.draw(lambda d: d.text((285 * S, 1690 * S), br.name, font=fname, fill=CREAM, anchor="ls"))
+    cv.draw(lambda d: d.text((288 * S, 1752 * S), br.tagline, font=F("special", 30), fill=AMBER, anchor="ls"))
 
     # --- v2 band: red EVIDENCE stamp, top-right (slightly transparent, rotated -4 deg) ---
     st = Image.new("RGBA", (560, 120), (0, 0, 0, 0))
@@ -459,33 +578,53 @@ def frame_noir(br: Brand):
     cv.draw(lambda d: d.ellipse(B((1050 - 5, 1424 - 5, 1050 + 5, 1424 + 5)), fill=RED))
     cv.draw(lambda d: d.ellipse(B((985 - 5, 1495 - 5, 985 + 5, 1495 + 5)), fill=RED))
 
-    # --- v2 band: coffee-ring stain, bottom-right ---
-    cv.draw(lambda d: d.ellipse(B((940 - 48, 1855 - 48, 940 + 48, 1855 + 48)), outline=hx("#6B4A2F", 110), width=6 * S))
-    cv.draw(lambda d: d.ellipse(B((940 - 42, 1855 - 42, 940 + 42, 1855 + 42)), outline=hx("#6B4A2F", 80), width=3 * S))
-    cv.draw(lambda d: d.arc(B((940 - 48, 1855 - 48, 940 + 48, 1855 + 48)), 20, 120, fill=hx("#6B4A2F", 150), width=8 * S))
+    # --- POLISH v2 band: CASE NOTES card fills the empty bottom-right
+    # (the look's known weak spot — bare board from x ~740 to the edge).
+    # Generic detective dressing, true for any clip: driver unknown,
+    # getaway fast, dents several. Pin on top, red string runs on to it.
+    cv.draw(lambda d: (d.rounded_rectangle(B((740, 1620, 1020, 1905)), radius=12 * S, fill=hx("#C9A86A")),
+                       d.line(P([(760, 1660), (1000, 1660)]), fill=hx("#8A6D3B"), width=2 * S),
+                       d.text((880 * S, 1652 * S), "CASE NOTES", font=F("special", 28), fill=INK, anchor="ms"),
+                       d.text((760 * S, 1696 * S), "driver:", font=F("special", 26), fill=hx("#3A2E1A"), anchor="ls"),
+                       d.text((760 * S, 1732 * S), "unknown", font=F("special", 26), fill=INK, anchor="ls"),
+                       d.text((760 * S, 1776 * S), "getaway:", font=F("special", 26), fill=hx("#3A2E1A"), anchor="ls"),
+                       d.text((760 * S, 1812 * S), "fast", font=F("special", 26), fill=INK, anchor="ls"),
+                       d.text((760 * S, 1856 * S), "dents: several", font=F("special", 26), fill=INK, anchor="ls")))
+    cv.draw(lambda d: d.ellipse(B((880 - 9, 1620 - 9, 880 + 9, 1620 + 9)), fill=hx("#B3372F"), outline=hx("#7A1F1A"), width=2 * S))
+    cv.draw(lambda d: d.line(P([(985, 1495), (930, 1560), (880, 1612)]), fill=RED, width=3 * S))
+    cv.draw(lambda d: d.ellipse(B((880 - 5, 1612 - 5, 880 + 5, 1612 + 5)), fill=RED))
+
+    def fingerprint(d):   # thumbprint arcs stamped on the notes card, top-right
+        for r in (10, 15, 20):
+            d.arc(B((978 - r, 1680 - r, 978 + r, 1680 + r)), 200, 340, fill=hx("#14100C", 110), width=3 * S)
+    cv.draw(fingerprint)
+
+    # --- v2 band: coffee-ring stain, moved bottom-left under the badge
+    # (it sat alone in the bottom-right corner the notes card now fills).
+    cv.draw(lambda d: d.ellipse(B((180 - 38, 1868 - 38, 180 + 38, 1868 + 38)), outline=hx("#6B4A2F", 110), width=6 * S))
+    cv.draw(lambda d: d.ellipse(B((180 - 33, 1868 - 33, 180 + 33, 1868 + 33)), outline=hx("#6B4A2F", 80), width=3 * S))
+    cv.draw(lambda d: d.arc(B((180 - 38, 1868 - 38, 180 + 38, 1868 + 38)), 20, 120, fill=hx("#6B4A2F", 150), width=8 * S))
     return cv.out(), {"game_y": 0}
 
 
 # ================================================================ DINER frame
 def frame_diner(br: Brand):
-    """v2: the whole still is a diner wall. The game is a TV mounted on the wall
-    (chrome bezel, red ON AIR chip, checkered-tile strip along the top edge).
-    The band is the counter below (chrome strip, DAILY SPECIALS board, OPEN 24 HRS sign)."""
+    """Tyson v6: cream wall + chrome TV, charcoal counter, grill badge, red name sign.
+    Rebuilt from diner-polished-v6.png (code file was not in the drop)."""
     cv = Cv(); GH = WIN_H
-    RED, CREAM, TEAL, MUST, CHAR = hx("#D7263D"), hx("#FFF3E0"), hx("#2A9D8F"), hx("#F4A259"), hx("#26221F")
-    CHROME, DARK = hx("#D8D8D8"), hx("#6E6E6E")
+    RED, CREAM, MUST, CHAR = hx("#D7263D"), hx("#FFF3E0"), hx("#EE8A1E"), hx("#26221F")
+    CHROME, DARK, WHT = hx("#D8D8D8"), hx("#6E6E6E"), hx("#FFFFFF")
 
-    # --- the wall + the TV (wall only in the margins — the game shows through the TV) ---
-    cv.draw(lambda d: (d.rectangle(B((0, 0, W, 84)), fill=CREAM),        # wall above the TV
-                       d.rectangle(B((0, 1430, W, GH)), fill=CREAM),      # wall below the TV
-                       d.rectangle(B((0, 84, 28, 1430)), fill=CREAM),     # wall left of the TV
-                       d.rectangle(B((1052, 84, W, 1430)), fill=CREAM)))  # wall right of the TV
-    def wallcheck(d):   # checkered-tile strip along the top edge of the frame
+    # --- wall + TV (same seat as the upgrade: game shows through the TV) ---
+    cv.draw(lambda d: (d.rectangle(B((0, 0, W, 84)), fill=CREAM),
+                       d.rectangle(B((0, 1430, W, GH)), fill=CREAM),
+                       d.rectangle(B((0, 84, 28, 1430)), fill=CREAM),
+                       d.rectangle(B((1052, 84, W, 1430)), fill=CREAM)))
+    def wallcheck(d):
         sq = 28
         for i, x in enumerate(range(0, W, sq)):
             d.rectangle(B((x, 0, x + sq, 56)), fill=RED if i % 2 == 0 else CREAM)
     cv.draw(wallcheck)
-    # chrome bezel around the TV (TV window: x 28-1052, y 84-1430)
     cv.draw(lambda d: (d.rectangle(B((14, 70, 1066, 84)), fill=CHROME),
                        d.rectangle(B((14, 1430, 1066, 1444)), fill=CHROME),
                        d.rectangle(B((14, 84, 28, 1430)), fill=CHROME),
@@ -493,36 +632,52 @@ def frame_diner(br: Brand):
                        d.rectangle(B((14, 70, 1066, 1444)), outline=DARK, width=2 * S),
                        d.rectangle(B((28, 84, 1052, 1430)), outline=DARK, width=2 * S),
                        d.line(P([(22, 73), (1058, 73)]), fill=hx("#FFFFFF", 180), width=2 * S)))
-    # ON AIR chip on the bezel's top-right corner
     cv.draw(lambda d: (d.rounded_rectangle(B((920, 58, 1052, 96)), radius=12 * S, fill=RED),
-                       d.ellipse(B((933, 70, 947, 84)), fill=hx("#FFFFFF")),
-                       d.text((955 * S, 77 * S), "ON AIR", font=F("lilita", 20), fill=hx("#FFFFFF"), anchor="lm")))
+                       d.ellipse(B((933, 70, 947, 84)), fill=WHT),
+                       d.text((955 * S, 77 * S), "ON AIR", font=F("lilita", 20), fill=WHT, anchor="lm")))
 
-    # --- the counter (band): chrome strip on top, charcoal below ---
+    # --- counter: chrome lip, red/cream awning, solid charcoal (no checkerboard) ---
     cv.draw(lambda d: (d.rectangle(B((0, GH, W, 1482)), fill=CHROME),
                        d.rectangle(B((0, GH, W, 1482)), outline=DARK, width=2 * S),
                        d.line(P([(0, GH + 4), (W, GH + 4)]), fill=hx("#FFFFFF", 180), width=2 * S),
                        d.rectangle(B((0, 1482, W, H)), fill=CHAR)))
-    cv.draw(lambda d: (d.rounded_rectangle(B((830, 1500, 1040, 1570)), radius=16 * S, fill=hx("#1A1712"), outline=TEAL, width=3 * S),
-                       d.text((935 * S, 1535 * S), "OPEN 24 HRS", font=F("lilita", 26), fill=CREAM, anchor="mm")))
-    cv.draw(lambda d: (d.rounded_rectangle(B((300, 1600, 1030, 1712)), radius=26 * S, fill=TEAL, outline=CREAM, width=3 * S),
-                       d.line(P([(320, 1616), (1010, 1616)]), fill=hx("#FFFFFF", 120), width=3 * S)))
-    fname, _ = fit_font("lilita", 62, 680, br.name, None, 36)
-    cv.draw(lambda d: d.text((665 * S, 1680 * S), br.name, font=fname, fill=CREAM, anchor="ms"))
-    cv.draw(lambda d: d.rounded_rectangle(B((300, 1732, 1030, 1812)), radius=20 * S, fill=MUST))
-    cv.draw(lambda d: (d.ellipse(B((300 - 14, 1758, 300 + 14, 1786)), fill=CHAR),
-                       d.ellipse(B((1030 - 14, 1758, 1030 + 14, 1786)), fill=CHAR)))
-    ftag, _ = fit_font("lilita", 32, 660, br.tagline, None, 20)
-    cv.draw(lambda d: d.text((665 * S, 1784 * S), br.tagline, font=ftag, fill=CHAR, anchor="ms"))
-    cv.paste(badge_diner(int(180 * S)), (150 - 90) * S, (1690 - 90) * S)
-    # --- v2 band: DAILY SPECIALS board (handle moves inside it) ---
-    cv.draw(lambda d: d.rounded_rectangle(B((40, 1828, 1040, 1912)), radius=16 * S, fill=hx("#1A1712"), outline=CREAM, width=2 * S))
-    cv.draw(lambda d: d.text((70 * S, 1882 * S), "DAILY SPECIALS • BURGER 2FOR1 • PIE • MILKSHAKE", font=F("lilita", 24), fill=CREAM, anchor="ls"))
-    cv.draw(lambda d: d.text((1010 * S, 1882 * S), br.handle, font=F("lilita", 24), fill=TEAL, anchor="rs"))
+    def awning(d):
+        sq = 28
+        for i, x in enumerate(range(0, W, sq)):
+            d.rectangle(B((x, 1482, x + sq, 1506)), fill=RED if i % 2 == 0 else CREAM)
+    cv.draw(awning)
+
+    # OPEN 24 HRS — red pill, cream type, soft glow (v6)
+    cv.glow(lambda d: d.rounded_rectangle(B((833, 1525, 1036, 1578)), radius=16 * S, fill=255),
+            RED, 10, 0.45)
+    cv.draw(lambda d: (d.rounded_rectangle(B((833, 1525, 1036, 1578)), radius=16 * S, fill=RED, outline=CREAM, width=3 * S),
+                       d.text((934 * S, 1551 * S), "OPEN 24 HRS", font=F("lilita", 24), fill=CREAM, anchor="mm")))
+
+    # name sign — red rounded plate, cream outline, thin top highlight; name in caps as on v6
+    name = (br.name or "").upper()
+    cv.draw(lambda d: d.rounded_rectangle(B((280, 1602, 1026, 1708)), radius=22 * S, fill=RED, outline=CREAM, width=3 * S))
+    cv.draw(lambda d: d.line(P([(300, 1618), (1006, 1618)]), fill=hx("#FFFFFF", 90), width=2 * S))
+    fname, _ = fit_font("lilita", 72, 720, name, None, 40)
+    cv.draw(lambda d: d.text((653 * S, 1658 * S), name, font=fname, fill=CREAM, anchor="mm"))
+
+    # tagline ticket — mustard, notched ends, tagline exactly as written
+    tag = looks.tagline_text(br)
+    cv.draw(lambda d: d.rounded_rectangle(B((303, 1735, 1026, 1808)), radius=20 * S, fill=MUST))
+    cv.draw(lambda d: (d.ellipse(B((303 - 14, 1757, 303 + 14, 1785)), fill=CHAR),
+                       d.ellipse(B((1026 - 14, 1757, 1026 + 14, 1785)), fill=CHAR)))
+    ftag, _ = fit_font("lilita", 32, 660, tag or " ", None, 20)
+    cv.draw(lambda d: d.text((664 * S, 1772 * S), tag, font=ftag, fill=CHAR, anchor="mm"))
+
+    # grill badge
+    cv.paste(badge_diner(int(194 * S)), (150 - 97) * S, (1690 - 97) * S)
+
+    # daily specials bar — thin cream outline, cream type, handle as written
+    cv.draw(lambda d: d.rounded_rectangle(B((40, 1828, 1040, 1912)), radius=16 * S, fill=CHAR, outline=CREAM, width=2 * S))
+    cv.draw(lambda d: d.text((70 * S, 1870 * S), "DAILY SPECIALS  •  BURGER 2FOR1  •  PIE  •  MILKSHAKE", font=F("lilita", 24), fill=CREAM, anchor="ls"))
+    if br.handle:
+        cv.draw(lambda d: d.text((1010 * S, 1870 * S), br.handle, font=F("lilita", 24), fill=CREAM, anchor="rs"))
     return cv.out(), {"game_y": 0}
 
-
-# ================================================================ DEEPSEA frame
 def frame_deepsea(br: Brand):
     """v2: the game is seen THROUGH A PORTHOLE — a big circle (centre 540,780, r 620)
     with a thick cyan ring + bolt dots; water, kelp and bubbles fill the corners
@@ -551,15 +706,32 @@ def frame_deepsea(br: Brand):
         r = brnd.randint(3, 16)
         a = brnd.randint(40, 110)
         td.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], outline=hx("#2DE1C2", a), width=2 * S)
+    # POLISH v2c (Sierra: it needs texturing): god rays fanning down from
+    # the surface. They live on their own transparent overlay, composited
+    # onto the tile AFTER the mask — drawing them on the tile directly
+    # cannot work: the mask replaces the whole alpha channel (first pass
+    # came out as solid pale pillars), and the tile's Draw object was
+    # created while it was still RGB, so it drops alpha entirely.
+    # The mask still cuts the rays out of the porthole circle, because
+    # the overlay is composited after putalpha.
     mask = Image.new("L", tile.size, 255)
     md = ImageDraw.Draw(mask)
     md.ellipse([(540 - 620) * S, (780 - 620) * S, (540 + 620) * S, (780 + 620) * S], fill=0)
     tile.putalpha(mask)
+    rays = Image.new("RGBA", tile.size, (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rays)
+    for (rx, rw) in ((120, 55), (330, 45), (760, 50), (970, 60)):
+        rd.polygon([(rx * S, 0), ((rx + rw) * S, 0), ((rx + rw + 50) * S, 500 * S), ((rx - 30) * S, 500 * S)], fill=hx("#9ADCD2", 14))
+    tile = Image.alpha_composite(tile, rays)
     cv.paste(tile, 0, 0)
     # thick cyan porthole ring + bolt dots around it
     cv.draw(lambda d: (d.ellipse(B((540 - 620, 780 - 620, 540 + 620, 780 + 620)), outline=CYAN, width=24 * S),
                        d.ellipse(B((540 - 608, 780 - 608, 540 + 608, 780 + 608)), outline=ABYSS, width=3 * S),
                        d.ellipse(B((540 - 632, 780 - 632, 540 + 632, 780 + 632)), outline=ABYSS, width=3 * S)))
+    # POLISH v2c: glass glare arc inside the ring, top-left, so the
+    # porthole reads as glass instead of a flat circle edge. Kept soft
+    # (alpha 50, width 20) so it reads as reflection, not a smudge.
+    cv.draw(lambda d: d.arc(B((540 - 580, 780 - 580, 540 + 580, 780 + 580)), 200, 250, fill=hx("#FFFFFF", 50), width=20 * S))
     for k in range(12):
         a = math.radians(k * 30)
         bx, by = 540 + 620 * math.cos(a), 780 + 620 * math.sin(a)
@@ -577,12 +749,31 @@ def frame_deepsea(br: Brand):
             if rnd.random() < 0.4:
                 d.ellipse(B((x - r, y - r, x + r, y + r)), fill=hx("#EAF7F4", a // 2))
     cv.draw(bub)
+    # POLISH v2c: a few big hero bubbles with a highlight dot, so the
+    # water reads at chat size instead of only as faint small circles.
+    def bigbub(d):
+        for (x, y, r) in ((90, 1560, 30), (990, 1620, 34), (60, 1820, 26), (1020, 1780, 28), (540, 1900, 22)):
+            d.ellipse(B((x - r, y - r, x + r, y + r)), outline=hx("#2DE1C2", 110), width=3 * S)
+            d.ellipse(B((x - r // 2, y - r // 2 - 4, x - r // 2 + 7, y - r // 2 + 3)), fill=hx("#EAF7F4", 160))
+    cv.draw(bigbub)
 
     # --- v2 band: seabed, seaweed, more bubbles, depth readout ---
+    # POLISH v2c: the seabed is taller now (top ~1852 instead of ~1900)
+    # so there is a real sandy floor to texture, with sand speckles and
+    # pebbles across it.
     def seabed(d):
-        pts = [(0, H)] + [(x, 1900 + 8 * math.sin(x / 180.0)) for x in range(0, W + 1, 60)] + [(W, H)]
+        pts = [(0, H)] + [(x, 1852 + 10 * math.sin(x / 180.0)) for x in range(0, W + 1, 60)] + [(W, H)]
         d.polygon(P(pts), fill=hx("#062A33"))
     cv.draw(seabed)
+    srnd2 = random.Random(99)
+    def sand(d):
+        for _ in range(160):
+            x = srnd2.randint(10, 1070); y = srnd2.randint(1860, 1912)
+            r = srnd2.randint(1, 3)
+            d.ellipse(B((x - r, y - r, x + r, y + r)), fill=hx("#2DE1C2", srnd2.randint(25, 60)))
+        for (px, py, pr) in ((120, 1905, 9), (420, 1898, 7), (880, 1908, 10), (1010, 1896, 6), (620, 1908, 5), (240, 1892, 6)):
+            d.ellipse(B((px - pr, py - pr // 2, px + pr, py + pr // 2)), fill=hx("#0E4A5A"))
+    cv.draw(sand)
     def weeds(d):
         for bx, hgt in ((640, 70), (690, 95), (740, 60), (790, 80)):
             pts = []
@@ -654,31 +845,102 @@ def frame_terminal(br: Brand):
 
     def gscan(d):   # faint scanlines over the game window
         for y in range(MON, 1412, 6):
-            d.line(P([(0, y), (W, y)]), fill=hx("#33FF66", 8), width=1 * S)
+            d.line(P([(0, y), (W, y)]), fill=hx("#33FF66", 12), width=1 * S)
     cv.draw(gscan)
 
     # --- the terminal window (band) ---
     cv.draw(lambda d: d.rectangle(B((0, GH, W, GH + 52)), fill=hx("#0F1A0F")))
+    # POLISH v3 (Sierra's terminal refs, Dec 1 — high skilled CRT): the
+    # traffic lights get a glossy highlight + dark outline, like real
+    # macOS buttons, and a 1px highlight along the title bar's top edge.
+    cv.draw(lambda d: d.line(P([(0, GH + 1), (W, GH + 1)]), fill=hx("#1E3A1E"), width=1 * S))
     for (x, col) in ((60, "#FF5F57"), (100, "#FEBC2E"), (140, "#28C840")):
-        cv.draw(lambda d, x=x, col=col: d.ellipse(B((x - 11, GH + 15, x + 11, GH + 37)), fill=hx(col)))
+        cv.draw(lambda d, x=x, col=col: d.ellipse(B((x - 11, GH + 15, x + 11, GH + 37)), fill=hx(col), outline=hx("#000000", 120), width=1 * S))
+        cv.draw(lambda d, x=x: d.ellipse(B((x - 7, GH + 18, x - 1, GH + 24)), fill=hx("#FFFFFF", 150)))
     cv.draw(lambda d: d.text((540 * S, (GH + 35) * S), "pbe@sudodrive: ~", font=F("plex", 26), fill=GREY, anchor="ms"))
     cv.draw(lambda d: d.rectangle(B((0, GH + 52, W, H)), fill=BLK))
 
     def scan(d):
         for y in range(GH + 56, H, 6):
-            d.line(P([(0, y), (W, y)]), fill=hx("#33FF66", 10), width=1 * S)
+            d.line(P([(0, y), (W, y)]), fill=hx("#33FF66", 18), width=1 * S)
     cv.draw(scan)
+    # POLISH v2 (batch 5): faint green speckle across the band so the
+    # black isn't flat — fixed seed, drawn before the text so it never
+    # speckles the type.
+    def _speck(d):
+        _rnd = random.Random(5)
+        for _ in range(200):
+            _sx = _rnd.randint(8, 1072); _sy = _rnd.randint(1510, 1856)
+            d.ellipse(B((_sx - 2, _sy - 2, _sx + 2, _sy + 2)), fill=hx("#33FF66", _rnd.randint(8, 18)))
+    cv.draw(_speck)
     cv.paste(badge_terminal(int(130 * S)), (140 - 65) * S, (1650 - 65) * S)
     fname, _ = fit_font("plex", 56, 760, "$ ./sudodrive", None, 30)
+    # POLISH v2b (Sierra: "a little more pizzaz"): a soft green glow
+    # behind the command line, like a lit terminal.
+    cv.glow(lambda d: d.text((240 * S, 1668 * S), "$ ./sudodrive", font=fname, fill=255, anchor="ls"), GRN, 12, 0.5)
     cv.draw(lambda d: d.text((240 * S, 1668 * S), "$ ./sudodrive", font=fname, fill=GRN, anchor="ls"))
     ftag = F("plex", 28)
     pre_w = ftag.getlength("> ") / S
     tag_w = ftag.getlength(br.tagline) / S
+    # POLISH v3b (Sierra: "the glow isnt done right"): the big diffuse
+    # central glow washed the band into a green haze. The glow now hugs
+    # the text instead — a tight halo behind each line, like a real
+    # glowing terminal (ref: the Terminal Glow overlay).
+    cv.glow(lambda d: d.text((243 * S, 1732 * S), "> " + br.tagline, font=ftag, fill=255, anchor="ls"), GRN, 10, 0.35)
     cv.draw(lambda d: (d.text((243 * S, 1732 * S), "> ", font=ftag, fill=DIM, anchor="ls"),
                        d.text(((243 + pre_w + 6) * S, 1732 * S), br.tagline, font=ftag, fill=GREY, anchor="ls")))
     # blinking-style block cursor after the output line
     cur_x = 243 + pre_w + 6 + tag_w
     cv.draw(lambda d: d.rectangle(B((cur_x + 10, 1710, cur_x + 22, 1734)), fill=GRN))
+    # POLISH v2 (batch 5): the band's middle (y ~1750-1860) was a big
+    # black void under the tagline. Fill it with a scrolling log readout
+    # in the look's own voice (consistent with the bottom line's "3
+    # stars"), plus a SIGNAL meter on the right. POLISH v2b (Sierra: "a
+    # little more pizzaz"): the newest log line and the SIGNAL label in
+    # amber — the active alert pops against the dim green.
+    _flog = F("plex", 20)
+    _loglines = ["[20:41:04] boost engaged — 0-60 in 2.1s",
+                 "[20:41:07] traffic cleared — 3 cars overtaken",
+                 "[20:41:11] pursuit active — 3 stars"]
+    for _i, _ln in enumerate(_loglines):
+        _gc = AMB if _i == 2 else GRN
+        cv.glow(lambda d, _ln=_ln, _y=1780 + _i * 30: d.text((240 * S, _y * S), _ln, font=_flog, fill=255, anchor="ls"), _gc, 10, 0.3)
+    for _i, _ln in enumerate(_loglines):
+        cv.draw(lambda d, _ln=_ln, _y=1780 + _i * 30, _c=AMB if _i == 2 else DIM: d.text((240 * S, _y * S), _ln, font=_flog, fill=_c, anchor="ls"))
+    # POLISH v4b (Sierra: "lets better the signal thing"): the meter
+    # was five plain rectangles with a random-looking height pattern
+    # (the 5th bar shorter than the 4th). Now it's a proper instrument
+    # — a dark panel with a thin outline, a clean staircase of rounded
+    # bars, the tallest (amber) glowing like the peak, and a real
+    # reading ("SIGNAL · 87%"). Moved left 24px (Sierra, Dec 1) so it
+    # sits inside the screen outline with margin, nothing over the edge,
+    # then another 16px left (Sierra: "just a little more left").
+    cv.draw(lambda d: d.rounded_rectangle(B((868, 1760, 1016, 1858)), radius=8 * S, fill=hx("#0F1A0F"), outline=hx("#1A7A3A", 120), width=1 * S))
+    cv.draw(lambda d: d.text((942 * S, 1782 * S), "SIGNAL · 87%", font=F("plex", 16), fill=AMB, anchor="ms"))
+    cv.glow(lambda d: d.rectangle(B((984, 1786, 1002, 1850)), fill=255), AMB, 8, 0.4)
+    for _i, _h in enumerate([16, 28, 40, 52, 64]):
+        _bx = 880 + _i * 26
+        cv.draw(lambda d, _bx=_bx, _h=_h, _i=_i: d.rounded_rectangle(B((_bx, 1850 - _h, _bx + 18, 1850)), radius=4 * S, fill=AMB if _i == 4 else GRN))
+    # POLISH v5b (Sierra: "lets try 1 and 3"): the bottom-left corner
+    # (below the badge) gets the circuit trace; the second command
+    # line lives in the UPPER RIGHT corner above SIGNAL (Sierra's
+    # correction, Dec 1 — the bottom-left was the wrong corner for it).
+    # (3) Circuit trace — a PCB-style trace from the badge's bottom
+    # edge, DIM green, with a bright node dot at the end. KEPT.
+    cv.draw(lambda d: (d.line(P([(140, 1715), (140, 1740), (180, 1740), (180, 1770)]), fill=DIM, width=2 * S),
+                       d.ellipse(B((176, 1766, 184, 1774)), fill=GRN)))
+    # (1) Second command line — the terminal pinging the network
+    # (ties to the SIGNAL meter below it — test the connection, here's
+    # your signal). Plex 16, DIM green, with a bright block cursor.
+    # Right-aligned to the SIGNAL panel below it (block ends x 1026).
+    # Sierra, Dec 1: ping agreed; SIGNAL moved left a tad so nothing
+    # sits over the screen's edge — everything stays inside the outline.
+    _fcmd = F("plex", 16)
+    _cmd = "> ping 8.8.8.8"
+    _cmdw = _fcmd.getlength(_cmd) / S
+    _cx0 = 1010 - _cmdw - 16
+    cv.draw(lambda d: d.text((_cx0 * S, 1700 * S), _cmd, font=_fcmd, fill=DIM, anchor="ls"))
+    cv.draw(lambda d: d.rectangle(B((_cx0 + _cmdw + 8, 1684, _cx0 + _cmdw + 16, 1700)), fill=GRN))
     # --- v2 band: status bar lifted, one scrolling log line at the very bottom ---
     cv.draw(lambda d: (d.rectangle(B((0, 1862, W, 1890)), fill=hx("#0F1A0F")),
                        d.rectangle(B((0, 1862, W, 1864)), fill=DIM)))
@@ -686,35 +948,30 @@ def frame_terminal(br: Brand):
     cv.draw(lambda d: (d.text((40 * S, 1884 * S), "CPU 12% · MEM 4.2G · UPTIME 00:42", font=fs, fill=DIM, anchor="ls"),
                        d.text((1040 * S, 1884 * S), br.handle, font=fs, fill=GREY, anchor="rs")))
     cv.draw(lambda d: d.text((40 * S, 1914 * S), "[20:41:03] chase.log — 3 stars, still running", font=F("plex", 20), fill=DIM, anchor="ls"))
+    # POLISH v3: CRT vignette — concentric dark rings over the terminal
+    # area so the edges fall away like a curved screen (ref: the
+    # scanline texture). Drawn last, kept subtle (max ~35) so the type
+    # at the edges stays readable. Title bar is window chrome, not
+    # vignetted.
+    def _vig(d):
+        for _i in range(10):
+            _a = int(35 * (_i / 9) ** 1.5)
+            _o = _i * 6
+            d.rectangle(B((_o, GH + 52 + _o, W - _o, H - _o)), outline=hx("#000000", _a), width=6 * S)
+    cv.draw(_vig)
     return cv.out(), {"game_y": MON, "game_h": WIN_H - MON}
 
 
 # ================================================================ GRAFFITI frame
 def frame_graffiti(br: Brand):
-    """v2: the whole still is the brick wall. The game is a WHEATPASTE POSTER on it
-    (torn-paper white edge, tape strips at the top corners), with spray tags, drips
-    and splatter around the poster edges. The band stays the wall's bottom."""
+    """Premium pass: weathered brick wall, wheatpaste poster, crafted paint and can.
+    Typography, poster, tape and caption-safe layout stay where the upgrade put them."""
     cv = Cv(); GH = WIN_H
     CYAN, PINK, BLK, CONC, WHT = hx("#19C2E6"), hx("#FF2E88"), hx("#141414"), hx("#C9C9C9"), hx("#FFFFFF")
     PX0, PY0, PX1, PY1 = 60, 60, 1020, 1390   # poster rect
 
-    # --- the wall: brick over the whole frame, cut out where the poster sits ---
-    wall = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
-    wd = ImageDraw.Draw(wall)
-    wd.rectangle([0, 0, W * S, H * S], fill=CONC)
-    rnd = random.Random(7)
-    bh, bw = 46 * S, 118 * S
-    row, y = 0, 0
-    while y < H * S:
-        off = (bw // 2) if row % 2 else 0
-        x = -bw + off
-        while x < W * S:
-            shade = rnd.choice([0, 0, 8, -8, 14])
-            col = (0xA6 + shade, 0x3A + shade // 2, 0x2B, 255)
-            wd.rectangle([x + 3 * S, y + 3 * S, x + bw - 3 * S, y + bh - 3 * S], fill=col)
-            x += bw
-        y += bh
-        row += 1
+    # --- weathered brick over the whole frame, cut out where the poster sits ---
+    wall = paint_craft.brick_wall(W * S, H * S, seed=7)
     wmask = Image.new("L", wall.size, 255)
     wmd = ImageDraw.Draw(wmask)
     wmd.rectangle([PX0 * S, PY0 * S, PX1 * S, PY1 * S], fill=0)
@@ -758,56 +1015,76 @@ def frame_graffiti(br: Brand):
         t = tape_tile(angle)
         cv.paste(t, cx * S - t.width // 2, cy * S - t.height // 2)
 
-    # --- splatter dots around the poster edges ---
-    for (x, y, r, col) in ((300, 25, 8, PINK), (520, 30, 6, CYAN), (760, 22, 9, PINK),
+    # --- organic splatters around the poster edges (same placements, richer shape) ---
+    paint = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+    for i, (x, y, r, col) in enumerate(((300, 25, 8, PINK), (520, 30, 6, CYAN), (760, 22, 9, PINK),
                            (25, 300, 7, CYAN), (25, 700, 9, PINK), (25, 1100, 6, CYAN),
                            (1055, 300, 8, PINK), (1055, 700, 6, CYAN), (1055, 1100, 9, PINK),
                            (400, 1425, 7, PINK), (700, 1425, 6, CYAN),
-                           (330, 42, 3, CYAN), (550, 14, 3, PINK), (1030, 1140, 3, CYAN), (50, 740, 3, PINK)):
-        cv.draw(lambda d, x=x, y=y, r=r, col=col: d.ellipse(B((x - r, y - r, x + r, y + r)), fill=col))
-
-    def drips(d):   # paint drips along the very top of the wall
-        rnd2 = random.Random(99)
-        d.rectangle(B((0, 0, W, 12)), fill=CYAN)
-        x, i = 0, 0
-        while x < W:
-            w_ = rnd2.randint(24, 44)
-            ln = rnd2.randint(16, 52)
-            col = CYAN if i % 2 == 0 else PINK
-            d.rounded_rectangle(B((x, 0, x + w_, ln)), radius=10 * S, fill=col)
-            x += w_ + rnd2.randint(8, 30)
-            i += 1
-    cv.draw(drips)
+                           (330, 42, 3, CYAN), (550, 14, 3, PINK), (1030, 1140, 3, CYAN), (50, 740, 3, PINK))):
+        paint_craft.organic_splat(paint, x * S, y * S, r * S, col, seed=50 + i, satellites=(r >= 6))
+    # continuous wet paint cap with hanging tongues (a drip edge, not balloons)
+    paint_craft.paint_lip(paint, 0, 0, W * S, (CYAN, PINK), seed=99,
+                          min_w=22 * S, max_w=36 * S, min_ln=16 * S, max_ln=48 * S, bar_h=12 * S)
+    cv.paste(paint, 0, 0)
 
     # --- the wall's bottom: badge, name, tagline, handle ---
     cv.paste(badge_graffiti(int(180 * S)), (150 - 90) * S, (1690 - 90) * S)
     fname, _ = fit_font("marker", 66, 700, br.name, None, 36)
     cv.draw(lambda d: d.text((300 * S, 1690 * S), br.name, font=fname, fill=WHT, anchor="ls"))
-    cv.draw(lambda d: d.text((303 * S, 1752 * S), br.tagline, font=F("marker", 30), fill=CYAN, anchor="ls"))
+    cv.draw(lambda d: d.text((303 * S, 1752 * S), br.tagline, font=F("marker", 30), fill=CYAN, anchor="ls",
+                             stroke_width=4 * S, stroke_fill=BLK))
     cv.draw(lambda d: d.text((1040 * S, 1888 * S), br.handle, font=F("marker", 26), fill=WHT, anchor="rs"))
 
-    # --- v2 band: second tag 'stay loud' + crown doodle, top-right ---
+    # --- second tag 'stay loud' + crown doodle, top-right, with a little overspray ---
     tg = Image.new("RGBA", (720, 240), (0, 0, 0, 0))
     tgd = ImageDraw.Draw(tg)
-    tgd.polygon([(280, 76), (305, 14), (360, 58), (415, 14), (440, 76)], fill=CYAN)
+    tgd.polygon([(240, 88), (272, 20), (312, 62), (360, 16), (408, 62), (448, 20), (480, 88)], fill=CYAN)
+    for (bx, by) in ((272, 20), (360, 16), (448, 20)):
+        tgd.ellipse([bx - 13, by - 13, bx + 13, by + 13], fill=CYAN)
     tgd.text((360, 168), "stay loud", font=F("marker", 44), fill=CYAN, anchor="mm")
+    paint_craft.overspray_around_text_mask(tg, (200, 130, 520, 210), CYAN, n=36, seed=90)
     tg = tg.rotate(-6, resample=Image.Resampling.BICUBIC, expand=True)
     cv.paste(tg, 880 * S - tg.width // 2, 1570 * S - tg.height // 2)
 
-    # --- v2 band: splatter dots on the brick ---
-    for (x, y, r, col) in ((80, 1860, 9, PINK), (260, 1870, 6, CYAN), (500, 1860, 8, CYAN),
+    # --- organic splatters on the brick band ---
+    bandp = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+    for i, (x, y, r, col) in enumerate(((80, 1860, 9, PINK), (260, 1870, 6, CYAN), (500, 1860, 8, CYAN),
                            (700, 1870, 6, PINK), (1020, 1830, 7, PINK), (60, 1560, 6, CYAN),
-                           (980, 1860, 5, CYAN), (40, 1900, 4, PINK), (560, 1905, 4, CYAN)):
-        cv.draw(lambda d, x=x, y=y, r=r, col=col: d.ellipse(B((x - r, y - r, x + r, y + r)), fill=col))
+                           (980, 1860, 5, CYAN), (40, 1900, 4, PINK), (560, 1905, 4, CYAN))):
+        paint_craft.organic_splat(bandp, x * S, y * S, r * S, col, seed=100 + i, satellites=(r >= 6))
 
-    # --- v2 band: dripping paint line hanging from the top edge of the band ---
+    # --- pink paint swipe with a wet core, ragged edge and a hanging drip ---
+    paint_craft.paint_swipe(bandp, 100 * S, 1548 * S, 480 * S, 1596 * S, 44 * S, PINK, seed=5)
+    paint_craft.organic_splat(bandp, 92 * S, 1512 * S, 12 * S, CYAN, seed=120)
+    paint_craft.organic_splat(bandp, 500 * S, 1610 * S, 10 * S, PINK, seed=121)
+    paint_craft.organic_splat(bandp, 300 * S, 1496 * S, 8 * S, CYAN, seed=122)
+    paint_craft.organic_splat(bandp, 380 * S, 1632 * S, 7 * S, PINK, seed=123)
+    paint_craft.volume_drip(bandp, 470 * S, 1590 * S, 62 * S, 16 * S, PINK, seed=124)
+    cv.paste(bandp, 0, 0)
+
+    # --- crafted spray can, bottom-right, seated above the handle ---
+    can = paint_craft.spray_can_image(h=int(165 * S), body=(25, 194, 230), cap=(255, 46, 136),
+                                      label="SP", font=F("marker", 28), seed=5, shadow=True)
+    # Keep the can in the original pocket (950,1680)-(1030,1860) and clear of the handle at y=1888.
+    cx = int((950 + 1030) / 2 * S - can.width / 2)
+    cy = int(1872 * S - can.height)
+    cv.paste(can, cx, cy)
+
+    # --- drips hanging from the top edge of the band: two hero drips, then thinner tongues ---
+    band_drips = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+    paint_craft.volume_drip(band_drips, 580 * S, GH * S, 110 * S, 22 * S, PINK, seed=130)
+    paint_craft.volume_drip(band_drips, 654 * S, GH * S, 70 * S, 16 * S, CYAN, seed=131)
     drnd = random.Random(31)
-    for x in (80, 200, 320, 440, 560, 680, 800, 920):
-        w_ = drnd.randint(24, 40)
-        ln = drnd.randint(16, 44)
+    for i, x in enumerate((80, 200, 320, 440, 800, 920)):
+        w_ = drnd.randint(10, 16)
+        ln = drnd.randint(22, 48)
         col = CYAN if drnd.random() < 0.5 else PINK
-        cv.draw(lambda d, x=x, w_=w_, ln=ln, col=col: d.rounded_rectangle(B((x, GH, x + w_, GH + ln)), radius=10 * S, fill=col))
+        paint_craft.volume_drip(band_drips, (x + w_ / 2) * S, GH * S, ln * S, w_ * S, col, seed=140 + i)
+    cv.paste(band_drips, 0, 0)
     return cv.out(), {"game_y": 0}
+
+
 
 
 FRAMES = {"noir": frame_noir, "diner": frame_diner, "deepsea": frame_deepsea,

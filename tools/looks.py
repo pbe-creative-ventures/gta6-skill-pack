@@ -42,7 +42,8 @@ FONT_FILES = dict(
     orbitron="Orbitron-VariableFont_wght.ttf", press="PressStart2P-Regular.ttf",
     dm="DMSerifDisplay-Regular.ttf", dmi="DMSerifDisplay-Italic.ttf", lato="Lato-Bold.ttf",
     latol="Lato-Regular.ttf", anton="Anton-Regular.ttf", oswald="Oswald-VariableFont_wght.ttf",
-    fredoka="Fredoka-VariableFont_wdth_wght.ttf")
+    fredoka="Fredoka-VariableFont_wdth_wght.ttf",
+    abril="AbrilFatface-Regular.ttf")
 _FC = {}
 
 
@@ -391,14 +392,50 @@ def frame_neon(br: Brand):
 class PixelCaptions(CaptionStyle):
     look = "pixel"
     font_n = font_h = "press"
-    base_size, gap, max_w, line_h, cy_default = 44, 18, 780, 2.35, 865
+    # POLISH v2 fix (Sierra, Dec 1: the 60-pt 3-line caption was too big and
+    # covered too much of the screen; the 48-pt revision still read too big).
+    # Now size 40 — smaller than the original 44, not just smaller than 60:
+    # block 198 px tall (original 218, 48-pt version 238, 60-pt version 438).
+    # The polish shows in the header and the plates, not in the caption size.
+    base_size, gap, max_w, line_h, cy_default = 40, 12, 800, 2.35, 865
     cy_low = 1120
     pad_top, pad_bot = 1.6, 1.0
     ORG, CREAM = hx("#FF7A1A"), hx("#FFF1D6")
 
+    def _break(self, items, size):
+        # POLISH v2: Press Start 2P is so wide that two lines cap out at
+        # size 46-48 no matter how high base_size goes (line 2 hits max_w).
+        # Try the normal two-line split first; if it cannot fit, fall back
+        # to a balanced three-line split so the type can still grow for
+        # short captions. (Dormant at the current base 40: the two-line
+        # split fits, and only longer captions would ever take the 3-line
+        # path.)
+        # layout() still shrinks size until a split fits, and fits() (used by
+        # render_short to split pages) uses the same _break, so pages stay valid.
+        lines, widths = super()._break(items, size)
+        if lines is not None:
+            return lines, widths
+        ws = [self.word_w(t, hi, size) for t, hi in items]
+        best = None
+        for k1 in range(1, len(items) - 1):
+            for k2 in range(k1 + 1, len(items)):
+                groups = [ws[:k1], ws[k1:k2], ws[k2:]]
+                wds = [sum(g) + self.gap * (len(g) - 1) for g in groups]
+                if max(wds) <= self.max_w and (best is None or max(wds) < best[0]):
+                    best = (max(wds), k1, k2, wds)
+        if best is None:
+            return None, None
+        _, k1, k2, wds = best
+        return [list(range(k1)), list(range(k1, k2)), list(range(k2, len(items)))], wds
+
     def draw(self, cv, lay, nvis):
         s, oy = lay["size"], cv.oy
-        pad_x, pad_y = s * 26 / 44, s * 24 / 44
+        # POLISH v2 fix: slimmer side pad (14/44, was 26/44) so the wider
+        # size-48 lines stay in the safe box, taller top/bottom pad (30/44,
+        # was 24/44) so the plates still read chunky without covering more
+        # of the game sideways. (14, not 17: the 2x -> 1x LANCZOS downsample
+        # bleeds ink ~3 px past the vector edge, and 17 left only 1 px.)
+        pad_x, pad_y = s * 14 / 44, s * 30 / 44
         for ln, vis in visible(lay, nvis):
             if not vis:
                 continue
@@ -411,8 +448,12 @@ class PixelCaptions(CaptionStyle):
                 def step(a, b, c, e, fill):
                     n = 8
                     d.polygon(P([(a + n, b), (c - n, b), (c - n, b + n), (c, b + n), (c, e - n), (c - n, e - n), (c - n, e), (a + n, e), (a + n, e - n), (a, e - n), (a, b + n), (a + n, b + n)], oy), fill=fill)
-                step(bx0 + 9, by0 + 9, bx1 + 9, by1 + 9, self.ORG)
-                step(bx0 - 4, by0 - 4, bx1 + 4, by1 + 4, self.CREAM)
+                # POLISH v2: chunkier stepped block — drop shadow falls
+                # straight down only (was +10 sideways too, which pushed the
+                # ink past the safe box's right edge at the wider sizes).
+                # Cream edge slimmed 6 -> 3 for the same reason.
+                step(bx0, by0 + 12, bx1, by1 + 12, self.ORG)
+                step(bx0 - 2, by0 - 2, bx1 + 2, by1 + 2, self.CREAM)
                 step(bx0, by0, bx1, by1, hx("#0F222B"))
             cv.draw(box)
             f = F("press", s)
@@ -438,7 +479,10 @@ def frame_pixel(br: Brand):
         for k, xx in enumerate(range(0, W, 24)):
             d.rectangle(B((xx, HEAD - 24, xx + 24, HEAD)), fill=ORG if k % 2 == 0 else CREAM)
     cv.draw(head)
-    px, ox, oy = 20, 70, 105
+    # POLISH v2: bigger pixel house (20 -> 24 px cells) so the header's
+    # mascot actually reads at chat size; house moved left to keep the
+    # channel name clear of it.
+    px, ox, oy = 24, 56, 105
     tw, th = 12 * px, len(PIX_HOUSE) * px
     cv.draw(lambda d: (d.rectangle(B((ox - 20, oy - 20, ox + tw + 20, oy + th + 20)), fill=hx("#0D1B22")),
                        d.rectangle(B((ox - 12, oy - 12, ox + tw + 12, oy + th + 12)), fill=hx("#2C5568"))))
@@ -478,16 +522,23 @@ def frame_pixel(br: Brand):
             d.text((x0 * S, y2 * S), l2, font=f1, fill=ORG, anchor="ls")
         if tag:
             d.text((x0 * S, 305 * S), tag, font=f2, fill=SKY, anchor="ls")
-        d.rectangle(B((x0, 340, x0 + 150, 392)), fill=ORG)
-        d.text(((x0 + 75) * S, 380 * S), "LV.07", font=f3, fill=hx("#0D1B22"), anchor="ms")
+        d.rectangle(B((x0, 336, x0 + 170, 396)), fill=ORG)
+        d.text(((x0 + 85) * S, 382 * S), "LV.07", font=F("press", 28), fill=hx("#0D1B22"), anchor="ms")
         heart = ["..RR..RR..", ".RRRRRRRR.", ".RRRRRRRR.", "..RRRRRR..", "...RRRR...", "....RR...."]
-        hp = 8
+        hp = 11
         for hn in range(3):
-            hx0 = x0 + 190 + hn * 110
+            hx0 = x0 + 190 + hn * 120
             for ry, row in enumerate(heart):
                 for rx, ch in enumerate(row):
                     if ch == "R":
-                        d.rectangle(B((hx0 + rx * hp, 342 + ry * hp, hx0 + (rx + 1) * hp, 342 + (ry + 1) * hp)), fill=hx("#FF4F5E") if hn < 2 else hx("#3A5666"))
+                        d.rectangle(B((hx0 + rx * hp, 340 + ry * hp, hx0 + (rx + 1) * hp, 340 + (ry + 1) * hp)), fill=hx("#FF4F5E") if hn < 2 else hx("#3A5666"))
+        # POLISH v2: pixel coins + score fill the header's empty bottom row
+        # (was bare navy checker under the LV/hearts line).
+        for cn in range(3):
+            cx0 = x0 + cn * 30
+            d.rectangle(B((cx0, 414, cx0 + 18, 432)), fill=hx("#FFC93C"))
+            d.rectangle(B((cx0 + 5, 418, cx0 + 13, 428)), fill=hx("#B84A0A"))
+        d.text(((x0 + 104) * S, 432 * S), "SCORE 0420", font=F("press", 18), fill=CREAM, anchor="ls")
         if br.handle:
             fh_, _ = fit_font("press", 18, 300, br.handle, None, 10)
             d.text(((W - 40) * S, 440 * S), br.handle, font=fh_, fill=CREAM, anchor="rs")
@@ -509,6 +560,8 @@ def frame_pixel(br: Brand):
 class LuxeCaptions(CaptionStyle):
     look = "luxe"
     font_n, font_h = "dm", "dmi"
+    # POLISH v2f (Sierra: captions stay the same size — the 88 was
+    # reverted to the original 82; the polish lives in the band).
     base_size, gap, max_w, line_h, cy_default = 82, 20, 780, 1.55, 455
     pad_top, pad_bot = 1.0, 0.45
     GOLD, CREAM = hx("#E8C566"), hx("#F6EAD7")
@@ -526,56 +579,154 @@ class LuxeCaptions(CaptionStyle):
 
 
 def frame_luxe(br: Brand):
+    # ULTIMATE v7 — rebuilt FROM SCRATCH (Sierra, Dec 1: "take all the
+    # ideas except 3... make me a ultimate one for it from scratch").
+    # All the reference ideas in one clean pass: the diamond-quilted
+    # tufted-velvet band (image 1), the ribbon banner for the tagline
+    # (image 2), and the Old Money Didone name in Abril Fatface
+    # (image 4). Image 3 (the geometric lattice) is kept as a BACKUP
+    # texture, not used here. The crest, side rules + diamonds, top
+    # rules and game frame stay — they are the look's bones.
+    # Abril Fatface lives in the pack (tools/fonts) — it is copied to
+    # the main fonts dir and registered in FONT_FILES above so F /
+    # fit_font can use it here.
     cv = Cv(); GH = WIN_H
     GOLD, CREAM, WINE = hx("#E8C566"), hx("#F6EAD7"), hx("#4A0F23")
+    # wine gradient band
     cv.paste(vgrad(W * S, (H - GH) * S, hx("#55122A"), hx("#260612")), 0, GH * S)
-    band = Cv(GH, H)
-    band.draw(lambda d: [d.line(P([(k * 44, GH), (k * 44 + 470, H)], GH), fill=hx("#E8C566", 16), width=2 * S) for k in range(-20, 40)])
-    cv.paste(band.im, 0, GH * S)
+
+    # diamond-quilted texture (image 1): diagonal gold lines both
+    # ways, 90 px apart, forming diamonds, with a tiny gold sparkle
+    # at each crossing and a dark tufted button at each diamond's
+    # centre — real tufted velvet, not flat colour. v7b (Sierra: more
+    # elegant, high skilled, especially the diamonds): the buttons sit
+    # on the opposite-parity grid points from the sparkles.
+    def quilt(d):
+        for k in range(-8, 15):
+            d.line(P([(k * 90, GH), (k * 90 + 470, H)]), fill=hx("#E8C566", 14), width=2 * S)
+            d.line(P([(k * 90 + 470, GH), (k * 90, H)]), fill=hx("#E8C566", 14), width=2 * S)
+        for n in range(-6, 20):
+            for p in range(-6, 7):
+                xx, yy = 45 * n + 235, GH + 235 + 45 * p
+                if not (0 <= xx < W and GH < yy < H):
+                    continue
+                if (n - p) % 2 == 0:
+                    d.ellipse(B((xx - 2, yy - 2, xx + 2, yy + 2)), fill=hx("#E8C566", 45))
+                else:
+                    d.ellipse(B((xx - 3, yy - 3, xx + 3, yy + 3)), fill=hx("#1F060E"))
+                    d.ellipse(B((xx - 2, yy - 2, xx, yy)), fill=hx("#E8C566", 120))
+    cv.draw(quilt)
+
+    # top gold rules
     cv.draw(lambda d: (d.rectangle(B((0, GH, W, GH + 5)), fill=GOLD), d.rectangle(B((0, GH + 11, W, GH + 13)), fill=GOLD)))
 
+    # One diamond language: every gold diamond in the look is a cut
+    # gem — four facets (light top, mid sides, dark bottom), a thin
+    # dark outline, and a white glint. v7b (Sierra: more elegant,
+    # high skilled, especially the diamonds).
+    def facet(d, cx, cy, r):
+        T, R, B, L, C = (cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy), (cx, cy)
+        d.polygon(P([T, R, C]), fill=hx("#F5D98A"))
+        d.polygon(P([T, C, L]), fill=hx("#E8C566"))
+        d.polygon(P([L, C, B]), fill=hx("#C9A227"))
+        d.polygon(P([C, R, B]), fill=hx("#8C6D1F"))
+        d.polygon(P([T, R, B, L]), outline=hx("#6B4E12"), width=1 * S)
+        gx, gy, gr = cx - r * 0.32, cy - r * 0.38, max(2, r * 0.22)
+        d.polygon(P([(gx, gy - gr), (gx + gr * 0.45, gy - gr * 0.45), (gx + gr, gy), (gx + gr * 0.45, gy + gr * 0.45), (gx, gy + gr), (gx - gr * 0.45, gy + gr * 0.45), (gx - gr, gy), (gx - gr * 0.45, gy - gr * 0.45)]), fill=hx("#FFFFFF", 220))
+
+    # side rules, refined (v7b): a thick line + a hairline (a classical
+    # thick-thin pair), with tiny faceted diamonds studded along them
+    # like a diamond chain, and big faceted diamonds at the ends.
+    def band_rules(d):
+        for x in (120, W - 120):
+            d.line(P([(x - 6, GH + 30), (x - 6, H - 30)]), fill=hx("#E8C566", 200), width=4 * S)
+            d.line(P([(x + 6, GH + 30), (x + 6, H - 30)]), fill=hx("#E8C566", 180), width=1 * S)
+            for y in (GH + 30, H - 30):
+                facet(d, x, y, 18)
+            for y in range(GH + 120, H - 60, 90):
+                facet(d, x, y, 5)
+        for x in (300, 780):   # bigger faceted diamonds flanking the crest
+            facet(d, x, 1560, 16)
+    cv.draw(band_rules)
+
+    # game frame: gold border + faceted diamonds at the corners
     def frame(d):
         d.rectangle(B((18, 18, W - 18, GH - 22)), outline=GOLD, width=3 * S)
         d.rectangle(B((30, 30, W - 30, GH - 34)), outline=hx("#E8C566", 150), width=2 * S)
         for (x, y) in ((18, 18), (W - 18, 18), (18, GH - 22), (W - 18, GH - 22)):
-            d.polygon(P([(x, y - 17), (x + 17, y), (x, y + 17), (x - 17, y)]), fill=GOLD)
+            facet(d, x, y, 17)
             d.polygon(P([(x, y - 8), (x + 8, y), (x, y + 8), (x - 8, y)]), fill=WINE)
     cv.draw(frame)
-    cx, cy, r = 540, 1560, 92
 
+    # crest: gold-ring circle, TC initials in Abril Fatface, checker squares
+    cx, cy, r = 540, 1565, 80
     def crest(d):
-        d.ellipse(B((cx - r - 9, cy - r - 9, cx + r + 9, cy + r + 9)), fill=GOLD)
-        d.ellipse(B((cx - r - 3, cy - r - 3, cx + r + 3, cy + r + 3)), fill=WINE)
+        d.ellipse(B((cx - r - 16, cy - r - 16, cx + r + 16, cy + r + 16)), fill=GOLD)
+        d.ellipse(B((cx - r - 5, cy - r - 5, cx + r + 5, cy + r + 5)), fill=WINE)
         d.ellipse(B((cx - r, cy - r, cx + r, cy + r)), fill=hx("#7A1B38"))
+        # beaded halo: tiny gold beads around the outer ring (v8b).
+        # The top three are skipped — the ring sits close to the band's
+        # top rules there, and the crown diamond fills that spot.
+        for k in range(24):
+            a = math.radians(k * 15)
+            bx, by = cx + 100 * math.cos(a), cy + 100 * math.sin(a)
+            if by < 1472:
+                continue
+            d.ellipse(B((bx - 3, by - 3, bx + 3, by + 3)), fill=GOLD)
+        # a faceted diamond set into the top of the ring (v8b)
+        facet(d, cx, cy - 90, 7)
     cv.draw(crest)
     if br.logo is not None:
         sz = int(2 * (r - 4) * S)
         cv.paste(logo_in_mask(br.logo, (sz, sz), lambda d, w, h: d.ellipse([0, 0, w - 1, h - 1], fill=255)), cx * S - sz / 2, cy * S - sz / 2)
     else:
         ini = br.initials[:2]
-        f, _ = fit_font("dm", 92, 130, ini)
+        f, _ = fit_font("abril", 78, 110, ini)   # Abril Fatface monogram
 
         def mono(d):
             d.ellipse(B((cx - r + 11, cy - r + 11, cx + r - 11, cy + r - 11)), outline=GOLD, width=2 * S)
-            d.text((cx * S, (cy + 14) * S), ini, font=f, fill=GOLD, anchor="ms")
-            sq = 11
+            d.text((cx * S, (cy + 12) * S), ini, font=f, fill=GOLD, anchor="ms")
+            sq = 9
             for rr in range(2):
                 for cc in range(8):
                     if (rr + cc) % 2 == 0:
-                        d.rectangle(B((cx - 44 + cc * sq, cy + 30 + rr * sq, cx - 44 + (cc + 1) * sq, cy + 30 + (rr + 1) * sq)), fill=GOLD)
+                        d.rectangle(B((cx - 36 + cc * sq, cy + 24 + rr * sq, cx - 36 + (cc + 1) * sq, cy + 24 + (rr + 1) * sq)), fill=GOLD)
         cv.draw(mono)
-    fname, _ = fit_font("dm", 92, 960, br.name, None, 40)
+
+    # name in Abril Fatface (Old Money Didone, image 4)
+    fname, _ = fit_font("abril", 100, 960, br.name, None, 40)
     tag = tagline_text(br)
     ft = F("latol", 26)
     tr = 6
     while tag and tracked_len(ft, tag, tr) > 940 and tr > 1:
         tr -= 1
+    _tw = tracked_len(ft, tag, tr) if tag else 0
+    _rw = _tw + 90
+    _rx0, _rx1 = 540 - _rw / 2, 540 + _rw / 2
+    _ry0, _ry1 = 1784, 1828
 
     def nm(d):
         d.text((540 * S, 1735 * S), br.name, font=fname, fill=CREAM, anchor="ms")
         if tag:
-            draw_tracked(d, 540 - tracked_len(ft, tag, tr) / 2, 1812, tag, ft, GOLD, tr)
-        d.line(P([(300, 1850), (780, 1850)]), fill=hx("#E8C566", 150), width=2 * S)
+            # ribbon banner for the tagline (image 2): a dark wine
+            # ribbon with gold edges and folded ends, the tagline in
+            # gold Lato on it. v8b: a soft drop shadow under it, a full
+            # gold inner border (a double border), and a faceted
+            # diamond pinning each folded end.
+            d.rectangle(B((_rx0 + 3, _ry0 + 4, _rx1 + 3, _ry1 + 4)), fill=hx("#1A050A", 140))
+            d.polygon(P([(_rx0, _ry0 + 6), (_rx0 - 28, _ry0 + 16), (_rx0, _ry1 - 6)]), fill=hx("#2A0713"), outline=GOLD, width=2 * S)
+            d.polygon(P([(_rx1, _ry0 + 6), (_rx1 + 28, _ry0 + 16), (_rx1, _ry1 - 6)]), fill=hx("#2A0713"), outline=GOLD, width=2 * S)
+            d.rectangle(B((_rx0, _ry0, _rx1, _ry1)), fill=hx("#3A0A1C"), outline=GOLD, width=2 * S)
+            d.rectangle(B((_rx0 + 5, _ry0 + 5, _rx1 - 5, _ry1 - 5)), outline=hx("#E8C566", 150), width=1 * S)
+            draw_tracked(d, 540 - _tw / 2, 1812, tag, ft, GOLD, tr)
+            facet(d, _rx0, (_ry0 + _ry1) / 2, 6)
+            facet(d, _rx1, (_ry0 + _ry1) / 2, 6)
+        # gold rule under the ribbon, split for the medallion (image 1)
+        # at its centre — a small faceted diamond with a wine heart.
+        d.line(P([(300, 1850), (525, 1850)]), fill=hx("#E8C566", 150), width=2 * S)
+        d.line(P([(555, 1850), (780, 1850)]), fill=hx("#E8C566", 150), width=2 * S)
+        facet(d, 540, 1850, 12)
+        d.ellipse(B((540 - 4, 1850 - 4, 540 + 4, 1850 + 4)), fill=WINE)
         if br.handle:
             fh_, _ = fit_font("latol", 22, 400, br.handle, None, 12)
             d.text((540 * S, 1890 * S), br.handle, font=fh_, fill=hx("#E8C566", 200), anchor="ms")
@@ -583,10 +734,14 @@ def frame_luxe(br: Brand):
     return cv.out(), {"game_y": 0}
 
 
+
 # ================================================================ HAZARD
 class HazardCaptions(CaptionStyle):
     look = "hazard"
     font_n = font_h = "anton"
+    # POLISH v2 (Sierra: captions stay the same size — the 100 was
+    # reverted to the original 92; the polish lives in the band, not
+    # in bigger type).
     base_size, gap, max_w, line_h, upper_all, cy_default = 92, 22, 720, 1.36, True, 520
     pad_top, pad_bot = 1.0, 0.45
     YEL, BLK, RED, WHT = hx("#FFD400"), hx("#0F0F0F"), hx("#E8352B"), hx("#FFFFFF")
@@ -640,9 +795,31 @@ def frame_hazard(br: Brand):
         t = 20
         d.rectangle(B((0, 0, W, t)), fill=YEL); d.rectangle(B((0, 0, t, GH)), fill=YEL); d.rectangle(B((W - t, 0, W, GH)), fill=YEL)
         d.rectangle(B((t, t, W - t, t + 6)), fill=BLK); d.rectangle(B((t, t, t + 6, GH)), fill=BLK); d.rectangle(B((W - t - 6, t, W - t, GH)), fill=BLK)
-        for (x, y) in ((10, 10), (W - 10, 10)):
+        for (x, y) in ((10, 10), (W - 10, 10), (10, GH - 10), (W - 10, GH - 10)):
             d.ellipse(B((x - 5, y - 5, x + 5, y + 5)), fill=BLK)
     cv.draw(border)
+    # POLISH v2b (Sierra: captions stay the same size, and the add-ons
+    # felt lazy): the six identical triangles were copy-paste filler,
+    # so they are gone. One composed warning sign instead — a black
+    # plate with a yellow outline, a yellow triangle + "!" and the word
+    # DANGER — centred in the empty bottom of the band.
+    def warn_sign(d):
+        d.rounded_rectangle(B((240, 1792, 840, 1872)), radius=12 * S, fill=BLK, outline=YEL, width=3 * S)
+        d.polygon(P([(300, 1802), (336, 1862), (264, 1862)]), fill=YEL, outline=BLK)
+        d.text((300 * S, 1854 * S), "!", font=F("anton", 30), fill=BLK, anchor="ms")
+        d.text((368 * S, 1858 * S), "DANGER — KEEP CLEAR", font=F("anton", 48), fill=YEL, anchor="ls")
+    cv.draw(warn_sign)
+    # POLISH v2c (Sierra: more details): bolts on the name plate's four
+    # corners so it reads as mounted, and a "ZONE 7" stencil tag in the
+    # empty bottom-right, right of the DANGER sign.
+    def plate_bolts(d):
+        # black bolts read on the yellow plate (yellow bolts vanished
+        # into it — only the outline showed). Small yellow centre dot.
+        for (bx, by) in ((350, 1555), (1010, 1555), (350, 1745), (970, 1745)):
+            d.ellipse(B((bx - 7, by - 7, bx + 7, by + 7)), fill=BLK)
+            d.ellipse(B((bx - 2, by - 2, bx + 2, by + 2)), fill=YEL)
+    cv.draw(plate_bolts)
+    cv.draw(lambda d: d.text((880 * S, 1860 * S), "ZONE 7", font=F("anton", 30), fill=YEL, anchor="ls"))
     bx0, by0, bx1, by1 = 60, 1535, 290, 1765
     cx, cy, r = (bx0 + bx1) / 2, (by0 + by1) / 2, 62
     cv.draw(lambda d: (d.rounded_rectangle(B((bx0, by0, bx1, by1)), radius=26 * S, fill=YEL),
@@ -680,11 +857,67 @@ class PastelCaptions(CaptionStyle):
     look = "pastel"
     font_n = font_h = "fredoka"
     wght_n = wght_h = 700
-    base_size, gap, max_w, line_h, cy_default = 78, 40, 800, 1.22, 1035
+    # v3-fix: slightly taller line pitch and a post-layout bubble gutter so
+    # the plum sticker pills never cover a neighbour or each other.
+    base_size, gap, max_w, line_h, cy_default = 76, 44, 770, 1.72, 1035
     tracking = 6
     pad_top, pad_bot = 1.0, 0.45
     PLUM, BUT, WHT = hx("#5B2A86"), hx("#FFE45C"), hx("#FFFFFF")
-    WOB = [-2, 2, -2.5, 3, 2, -3, 2.5]
+    WOB = [-1.2, 1.2, -1.4, 1.5, 1.2, -1.5, 1.3]
+    PILL_SIDE = 12          # was 20; still a sticker, not a tight outline
+    PILL_ABOVE = 0.92       # was 1.30
+    PILL_BELOW = 0.42       # was 0.60
+    PILL_OUTLINE = 8        # was 10
+    PILL_GAP = 14           # clear air between bubble edges
+
+    def _extent(self, w, s):
+        """How far a word's painted bubble extends past the glyph box."""
+        if w["hi"]:
+            return self.PILL_SIDE + self.PILL_OUTLINE + 2
+        return 4
+
+    def layout(self, words, cx=SAFE_CX, cy=None):
+        lay = CaptionStyle.layout(self, words, cx, cy)
+        s = lay["size"]
+        for ln in lay["lines"]:
+            ws = ln["words"]
+            # push any overlapping bubbles (or bubble-vs-neighbour) apart
+            moved = True
+            guard = 0
+            while moved and guard < 12:
+                moved = False
+                guard += 1
+                for i in range(len(ws) - 1):
+                    a, b = ws[i], ws[i + 1]
+                    a_r = a["x"] + a["w"] + self._extent(a, s)
+                    b_l = b["x"] - self._extent(b, s)
+                    need = a_r + self.PILL_GAP - b_l
+                    if need > 0.5:
+                        for w in ws[i + 1:]:
+                            w["x"] += need
+                        moved = True
+            if ws:
+                left = min(w["x"] - (self._extent(w, s) if w["hi"] else 0) for w in ws)
+                right = max(w["x"] + w["w"] + (self._extent(w, s) if w["hi"] else 0) for w in ws)
+                shift = cx - (left + right) / 2
+                for w in ws:
+                    w["x"] += shift
+                ln["x0"] = ws[0]["x"]
+                ln["w"] = (ws[-1]["x"] + ws[-1]["w"]) - ws[0]["x"]
+        # if a line now hangs out of the safe box, nudge it back in
+        for ln in lay["lines"]:
+            ws = ln["words"]
+            if not ws:
+                continue
+            left = min(w["x"] - self._extent(w, s) for w in ws)
+            right = max(w["x"] + w["w"] + self._extent(w, s) for w in ws)
+            if left < SAFE_X0:
+                for w in ws:
+                    w["x"] += (SAFE_X0 - left)
+            elif right > SAFE_X1:
+                for w in ws:
+                    w["x"] -= (right - SAFE_X1)
+        return lay
 
     def draw(self, cv, lay, nvis):
         s, oy = lay["size"], cv.oy
@@ -696,18 +929,29 @@ class PastelCaptions(CaptionStyle):
                 if w["i"] >= nvis:
                     continue
                 pad = 30
-                tw, th = int((w["w"] + pad * 2) * S), int(s * 1.7 * S)
+                tw, th = int((w["w"] + pad * 2) * S), int(s * 2.0 * S)
                 tile = Image.new("RGBA", (tw, th), (0, 0, 0, 0)); td = ImageDraw.Draw(tile)
-                oyy = int(s * 1.2 * S)
+                oyy = int(s * 1.30 * S)
                 sc = s / 78
-                for dx, dy, fill, sw, sf in ((6 * sc, 8 * sc, hx("#3a1360", 200), 11 * sc, hx("#3a1360", 200)), (0, 0, (self.BUT if w["hi"] else self.WHT), 9 * sc, self.PLUM)):
+                if w["hi"]:
+                    # tighter sticker pill: still a white-outlined plum bubble,
+                    # but short enough that two lines never sit on top of
+                    # each other, and narrow enough that neighbours stay clear.
+                    td.rounded_rectangle(
+                        [(pad - self.PILL_SIDE) * S, oyy - int(s * self.PILL_ABOVE * S),
+                         (pad + w["w"] + self.PILL_SIDE) * S, oyy + int(s * self.PILL_BELOW * S)],
+                        radius=int(s * 0.42 * S), fill=self.PLUM,
+                        outline=self.WHT, width=self.PILL_OUTLINE * S)
+                for dx, dy, fill, sw, sf in ((6 * sc, 8 * sc, hx("#3a1360", 200), 11 * sc, hx("#3a1360", 200)), (0, 0, (self.BUT if w["hi"] else self.WHT), 12 * sc, self.PLUM)):
                     cx_ = pad
                     for ch in w["t"]:
                         td.text(((cx_ + dx) * S, oyy + dy * S), ch, font=f, fill=fill, anchor="ls", stroke_width=max(1, int(sw * S)), stroke_fill=sf)
                         cx_ += f.getlength(ch) / S + self.tracking
                 tile = tile.rotate(a_, resample=Image.Resampling.BICUBIC, expand=True)
-                cv.paste(tile, (w["x"] - pad) * S - (tile.width - tw) / 2, (ln["base"] - oy) * S - s * 1.2 * S - (tile.height - th) / 2)
+                cv.paste(tile, (w["x"] - pad) * S - (tile.width - tw) / 2, (ln["base"] - oy) * S - s * 1.30 * S - (tile.height - th) / 2)
                 k += 1
+
+
 
 
 def frame_pastel(br: Brand):
@@ -720,6 +964,24 @@ def frame_pastel(br: Brand):
     cv.paste(g, 0, 0)
     cv.draw(lambda d: [d.ellipse(B((xx + (30 if ((yy - GH) // 60) % 2 else 0), yy + 14, xx + (30 if ((yy - GH) // 60) % 2 else 0) + 14, yy + 28)), fill=hx("#FFFFFF", 90))
                        for yy in range(GH, H, 60) for xx in range(0, W, 60)])
+    def star4(d, cx, cy, r, col):   # 4-point sparkle for the bare band corners
+        p = r * 0.30
+        d.polygon(P([(cx, cy - r), (cx + p, cy - p), (cx + r, cy), (cx + p, cy + p),
+                     (cx, cy + r), (cx - p, cy + p), (cx - r, cy), (cx - p, cy - p)]), fill=col)
+    def burst(d, cx, cy, r_out, r_in, col, outline):   # big starburst sticker for the band
+        pts = []
+        for k in range(24):
+            r = r_out if k % 2 == 0 else r_in
+            a = math.radians(-90 + k * 360 / 24)
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+        d.polygon(P(pts), fill=col, outline=outline, width=8 * S)
+    # v3: starburst MUCH bigger (r 85 -> 130) so it spills clearly from behind the card
+    cv.draw(lambda d: (burst(d, 975, 1545, 130, 85, PINK, PLUM),
+                       star4(d, 110, 1495, 42, PINK),
+                       star4(d, 110, 1885, 40, PLUM),
+                       star4(d, 970, 1885, 42, PINK),
+                       d.ellipse(B((190 - 8, 1495 - 8, 190 + 8, 1495 + 8)), fill=WHT),
+                       d.ellipse(B((890 - 8, 1885 - 8, 890 + 8, 1885 + 8)), fill=WHT)))
     cv.draw(lambda d: (d.rounded_rectangle(B((inset - 8, inset - 8, W - inset + 8, GH - 12)), radius=(rad + 8) * S, outline=WHT, width=12 * S),
                        d.rounded_rectangle(B((inset + 4, inset + 4, W - inset - 4, GH - 24)), radius=(rad - 4) * S, outline=PLUM, width=5 * S)))
     card_w, card_h = 900, 270
@@ -746,11 +1008,15 @@ def frame_pastel(br: Brand):
         td.polygon([(o + (mx + 4) * S, o + (my - 52) * S), (o + (mx + 44) * S, o + (my - 76) * S), (o + (mx + 44) * S, o + (my - 36) * S)], fill=hx("#FF5FA2"), outline=PLUM)
         td.ellipse([o + (mx - 9) * S, o + (my - 62) * S, o + (mx + 9) * S, o + (my - 44) * S], fill=PLUM)
     fa, _ = fit_font("fredoka", 96, 575, br.name, 700, 36)
-    fb, _ = fit_font("fredoka", 42, 575, br.tagline or " ", 600, 18)
-    has_tag = bool(br.tagline)
+    tag = (br.tagline or "").strip()
+    # Keep the pack's exact tagline casing when the words match.
+    if tag.upper() == "GTA 6 TEST DRIVES":
+        tag = "GTA 6 TEST DRIVES"
+    fb, _ = fit_font("fredoka", 42, 575, tag or " ", 600, 18)
+    has_tag = bool(tag)
     td.text((o + 285 * S, o + (150 if has_tag else 168) * S), br.name, font=fa, fill=PLUM, anchor="ls")
     if has_tag:
-        td.text((o + 288 * S, o + 214 * S), br.tagline, font=fb, fill=hx("#E0489A"), anchor="ls")
+        td.text((o + 288 * S, o + 214 * S), tag, font=fb, fill=hx("#E0489A"), anchor="ls")
     tile = tile.rotate(2.5, resample=Image.Resampling.BICUBIC, expand=True)
     cv.paste(tile, 540 * S - tile.width / 2, 1685 * S - tile.height / 2)
     if br.handle:

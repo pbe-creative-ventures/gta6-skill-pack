@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.10.1 (Dec 2, 2026) — Shorts look polish
+
+Built on rc2. This is the v2.10.1 release zip (not a release candidate). Local only until it is pushed, put on Payhip, and put on the website.
+
+The PBE team (Ren, Tyson) hand-polished the Shorts looks. House and Neon stay as they were. The other 19 looks use the team's upgraded art, with taglines drawn exactly as written (no forced capitals or lowercase). Pastel keeps the upgrade, with word-bubbles spaced so they never cover nearby words, and the Test Channel tagline restored to "GTA 6 TEST DRIVES." Panel Punch, Spray Lane and Spray & Pray keep a further polish pass on that upgraded art (cleaner punch bursts; richer wall, paint and can detail). The Getaway Grill uses Tyson's v6 as the final: his finished image shipped with the drop, but the v6 code file did not, so the pack's diner frame and grill badge were rebuilt from that image to match it closely (the grill icon is the one remaining small difference). `looks/menu.png`, `looks/looks_sheet.jpg` and the six PBE thumbs were remade on Test Channel. `looks/loop.mp4` and `looks/loop.gif` were remade as a silent slideshow of all 21 current looks (stills, not live footage).
+
+Credit: look polish by the PBE team (Ren, Tyson).
+
+
 ## v2.10.1-rc2 (Dec 2026) — long-form look, self-check, absurd clips (local only)
 
 Built on rc1. Still a release candidate: not live, not pushed, not on Payhip or the website.

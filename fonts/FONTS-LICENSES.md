@@ -12,6 +12,7 @@ The fonts of the six built-in looks are under the SIL Open Font License 1.1 (OFL
 | Lato | Lato-Bold.ttf, Lato-Regular.ttf | Luxe (tagline) | Copyright (c) 2010-2011 by tyPoland Lukasz Dziedzic | OFL-Lato.txt |
 | Anton | Anton-Regular.ttf | Hazard | Copyright 2020 The Anton Project Authors | OFL-Anton.txt |
 | Fredoka | Fredoka-VariableFont_wdth_wght.ttf | Pastel | Copyright 2016 The Fredoka Project Authors | OFL-Fredoka.txt |
+| Abril Fatface | AbrilFatface-Regular.ttf | Luxe (name and crest; also The Wreckage Times in tools/fonts) | Copyright 2011 The Abril Fatface Project Authors | OFL-AbrilFatface.txt |
 | Poppins | Poppins-Bold.ttf, Poppins-ExtraBold.ttf | Phone-style cover (hook and handle) | Copyright 2020 The Poppins Project Authors | OFL-Poppins.txt |
 
 Not bundled: Roboto Condensed (Apache 2.0, not OFL). The Hazard look uses Oswald instead.

@@ -1,4 +1,4 @@
-# For agents: PBE's GTA 6 Skill Pack (v2.10.1-rc2)
+# For agents: PBE's GTA 6 Skill Pack (v2.10.1)
 
 This file is for you, the agent. Your human's overview is in [README.md](README.md).
 

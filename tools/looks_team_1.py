@@ -34,7 +34,7 @@ Game window: like every built-in look the game stays 1080x1450, unscaled, at gam
 parts of it (frames, headers, bands) and leaves a transparent window.
 """
 from __future__ import annotations
-import argparse, json, math, os, sys
+import argparse, json, math, os, random, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
@@ -233,6 +233,23 @@ def _star(c, cx, cy, r, fill, outline=None, ow=0, inner=0.45):
     c.poly(pts, fill=fill, outline=outline, width=ow)
 
 
+def _soccer_ball(c, cx, cy, r, fill, outline, ow=3):
+    # A mini soccer ball: white with a central pentagon and three seams.
+    # (The old single-dot ball read as an eyeball — Sierra, Dec 1.)
+    c.ell((cx - r, cy - r, cx + r, cy + r), fill=fill, outline=outline, width=ow)
+    _pr = r * 0.38
+    _pts = []
+    for i in range(5):
+        a = -math.pi / 2 + i * 2 * math.pi / 5
+        _pts.append((cx + _pr * math.cos(a), cy + _pr * math.sin(a)))
+    c.poly(_pts, fill=outline)
+    for _ang in (-90, 30, 150):
+        a = math.radians(_ang)
+        _x0 = cx + _pr * math.cos(a); _y0 = cy + _pr * math.sin(a)
+        _x1 = cx + (r - 2) * math.cos(a); _y1 = cy + (r - 2) * math.sin(a)
+        c.line([(_x0, _y0), (_x1, _y1)], fill=outline, width=2)
+
+
 def _circle_text(c, cx, cy, r, text, f, fill, mid_angle=-90, tr=0, flip=False):
     widths = [c.d.textlength(ch, font=f) / S for ch in text]
     total = sum(widths) + tr * (len(text) - 1)
@@ -329,7 +346,7 @@ class _Caps(CaptionStyle):
 
 
 # ================================================================ 1. NEWSPRINT  (The Wreckage Times)
-NP = dict(PAPER="#F1E8D2", INK="#161513", RED="#C8261F")
+NP = dict(PAPER="#EDE0C0", INK="#161513", RED="#C8261F")  # v1: PAPER warmed #F1E8D2 -> #EDE0C0 (1930s aged newsprint; Sierra: clip stays normal colour, paper ages)
 
 
 class NewsprintCaptions(_Caps):
@@ -371,6 +388,7 @@ def badge_newsprint(size=1024, br=None):
     c.poly(pts, fill=RED)
     c.ell((50, 50, 974, 974), fill=PAPER)
     c.ell((64, 64, 960, 960), outline=INK, width=8)
+    c.ell((76, 76, 948, 948), outline=RED, width=4)  # v2: red ring, the seal's accent
     c.ell((318, 318, 706, 706), outline=INK, width=8)
     top = br.name.upper(); bot = _extra(br, "ring2", "FRESH · FAST · FREE").upper()
     fsz = 62
@@ -381,9 +399,11 @@ def badge_newsprint(size=1024, br=None):
     for sx in (112, 912):
         _star(c, sx, 512, 34, RED, inner=0.42)
     c.ell((358, 358, 666, 666), fill=INK)
+    _star(c, 512, 512, 140, RED, inner=0.35)  # v2: red burst behind the W
     letter = (br.short or br.name[:1]).upper()[:3]
     c.text(cx, 590, letter, F2("abril", fit2("abril", letter, 250, 215)), PAPER, anchor="ms")
     c.rect((428, 612, 596, 622), fill=RED)
+    c.poly([(512, 609), (520, 617), (512, 625), (504, 617)], fill=PAPER)  # v2: diamond on the rule
     im = c.out()
     return im if size == 1024 else im.resize((size, size), Image.Resampling.LANCZOS)
 
@@ -401,6 +421,21 @@ def _grain_rgba(img, amount=8, blend=0.35):
 def frame_newsprint(br: Brand):
     PAPER, INK, RED = hx(NP["PAPER"]), hx(NP["INK"]), hx(NP["RED"])
     c = _C(W, H, PAPER)
+    # v1 (Sierra, 2026-12-01): lean the paper to the 1930s — aged, handled, not pristine.
+    # The clip stays normal colour (her call); the paper is what ages. All fills below are
+    # opaque pre-blended colours via _mix — a translucent fill on this _C canvas would punch
+    # a hole and show the black frame background through the paper (PIL alpha trap #2).
+    _vig_o = _mix(PAPER, INK, 0.10); _vig_i = _mix(PAPER, INK, 0.05)
+    c.rect((0, 0, W, 10), fill=_vig_o); c.rect((0, H - 10, W, H), fill=_vig_o)
+    c.rect((0, 0, 10, H), fill=_vig_o); c.rect((W - 10, 0, W, H), fill=_vig_o)
+    c.rect((0, 10, W, 22), fill=_vig_i); c.rect((0, H - 22, W, H - 10), fill=_vig_i)
+    c.rect((10, 0, 22, H), fill=_vig_i); c.rect((W - 22, 0, W - 10, H), fill=_vig_i)
+    # coffee-ring stain, bottom-right (clear of the foot line, which ends x ~700)
+    c.ell((918, 1868, 1022, 1916), fill=_mix(PAPER, (120, 80, 40), 0.22))
+    c.ell((958, 1886, 986, 1908), fill=_mix(PAPER, (100, 60, 30), 0.35))
+    # one handling crease, bottom-right (below the black bar, right of the foot line, left of the stain)
+    c.line([(850, 1872), (905, 1888)], fill=_mix(PAPER, INK, 0.18), width=2)
+    c.line([(850, 1875), (905, 1891)], fill=_mix(PAPER, (255, 255, 255), 0.30), width=1)
     f_small = F2("courierb", 22)
     c.text(54, 52, "VOL. VI  ·  NO. 1", f_small, INK, anchor="ls", tr=3)
     c.text(540, 52, "ALWAYS FREE", f_small, INK, anchor="ms", tr=3)
@@ -418,7 +453,29 @@ def frame_newsprint(br: Brand):
     c.hole([(px0, py0), (px0 + pw, py0), (px0 + pw, py0 + ph), (px0, py0 + ph)])
     c.rect((px0, py0, px0 + pw, py0 + ph), fill=(110, 80, 45, 44))          # warm print tone over the photo
     c.rect((px0 - 2, py0 - 2, px0 + pw + 2, py0 + ph + 2), outline=INK, width=6)
+    # v1: deco corners on the clip's frame (Sierra: "decor corners") — a black diamond with
+    # a paper centre at each corner of the photo frame, the 1930s stamp on the frame itself.
+    def _deco(cx, cy, r=12):
+        c.poly([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=INK)
+        c.poly([(cx, cy - 6), (cx + 6, cy), (cx, cy + 6), (cx - 6, cy)], fill=PAPER)
+    for _cx, _cy in ((36, 280), (1044, 280), (36, 1570), (1044, 1570)):
+        _deco(_cx, _cy)
+    # v1: torn tape across the photo's top-left corner (inside the photo, so a translucent
+    # fill blends over the game — the hole is transparent here, no paper to punch through)
+    _tape = [(80, 292), (105, 286), (130, 293), (155, 287), (180, 292), (190, 298),
+             (188, 320), (185, 326), (160, 330), (135, 324), (110, 331), (85, 326), (78, 318)]
+    c.poly([(x + 3, y + 4) for x, y in _tape], fill=(0, 0, 0, 40))
+    c.poly(_tape, fill=(250, 245, 230, 140))
+    # v1: a handling fold across the photo (below the car, over the road) — translucent, so
+    # it tints the game instead of covering it (v1b: alpha raised 45/30 -> 70/55 — at the
+    # first pass it was too faint to read over the dark road)
+    c.rect((36, 1419, 1044, 1422), fill=(0, 0, 0, 70))
+    c.rect((36, 1422, 1044, 1425), fill=(255, 255, 255, 55))
     c.text(54, py0 + ph + 34, _extra(br, "fig", "FIG. 1"), F2("courieri", 24), INK, anchor="ls")
+    # v1: a manicule (the pointing hand old print used) beside FIG. 1, pointing at the caption
+    _man = [(6, 1592), (14, 1592), (14, 1588), (30, 1588), (30, 1594),
+            (50, 1600), (30, 1606), (30, 1612), (14, 1612), (14, 1608), (6, 1608)]
+    c.poly(_man, fill=INK)
     c.rect((48, 1620, 1032, 1623), fill=INK)
     seal = badge_newsprint(262, br)
     c.comp(_shadow(lambda m: m.ell((70, 1650, 330, 1910), fill=(0, 0, 0, 255)), (0, 0, 0, 110), 8, (4, 6)))
@@ -430,11 +487,26 @@ def frame_newsprint(br: Brand):
     c.text(x0, 1716, l1, F2("abril", fit2("abril", l1, 660, 56)), INK, anchor="ls")
     c.text(x0, 1778, l2, F2("abril", fit2("abril", l2 or " ", 660, 56)), RED, anchor="ls")
     c.rect((x0, 1806, 1032, 1808), fill=INK)
+    # v2: a red diamond (paper centre) on the rule, tying the bottom to the seal and the frame corners
+    c.poly([(702, 1798), (711, 1807), (702, 1816), (693, 1807)], fill=RED)
+    c.poly([(702, 1803), (706, 1807), (702, 1811), (698, 1807)], fill=PAPER)
     c.rect((x0, 1822, 1032, 1862), fill=INK)
     handle = (br.handle or "").upper()
-    c.text(x0 + 16, 1852, handle, F2("courierb", fit2("courierb", handle or " ", 420, 32, tr=3)), PAPER, anchor="ls", tr=3)
+    _hsz = fit2("courierb", handle or " ", 420, 32, tr=3)
+    _hf = F2("courierb", _hsz)
+    c.text(x0 + 16, 1852, handle, _hf, PAPER, anchor="ls", tr=3)
+    _ew = c.tw("EST. 2026", F2("courierb", 24), 3)
     c.text(1016, 1852, "EST. 2026", F2("courierb", 24), PAPER, anchor="rs", tr=3)
-    c.text(x0, 1898, _extra(br, "foot", "ALL RIGHTS RESERVED").upper(), F2("courier", 20), INK, anchor="ls", tr=2)
+    # v2: a paper diamond (red centre) in the middle of the black bar, in the gap between the handle and EST. 2026
+    _dx = int((x0 + 16 + c.tw(handle, _hf, 3) + (1016 - _ew)) / 2)
+    c.poly([(_dx, 1833), (_dx + 9, 1842), (_dx, 1851), (_dx - 9, 1842)], fill=PAPER)
+    c.poly([(_dx, 1838), (_dx + 4, 1842), (_dx, 1846), (_dx - 4, 1842)], fill=RED)
+    _foot = _extra(br, "foot", "ALL RIGHTS RESERVED").upper()
+    c.text(x0, 1898, _foot, F2("courier", 20), INK, anchor="ls", tr=2)
+    # v2: ink diamonds flanking the foot line
+    c.poly([(351, 1883), (358, 1890), (351, 1897), (344, 1890)], fill=INK)
+    _fx = int(x0 + c.tw(_foot, F2("courier", 20), 2) + 24)
+    c.poly([(_fx, 1883), (_fx + 7, 1890), (_fx, 1897), (_fx - 7, 1890)], fill=INK)
     return _grain_rgba(c.out()), {"game_y": 128}
 
 
@@ -544,23 +616,74 @@ def frame_clunker(br: Brand):
     c.text(898, 182, _extra(br, "sfx", "VROOM!").upper(), F2("bangers", 70), RED, anchor="mm", stroke=5, sfill=INK)
     c.poly([(0, 1450), (1080, 1420), (1080, 1920), (0, 1920)], fill=BLUE)
     _dots(c, (0, 1440, W, H), 22, 9, BLUE2, lambda x, y: 0.15 + 0.85 * ((y - 1440) / 480))
+    # POLISH v2 (full thing): a second halftone layer — small INK dots
+    # on a wider, offset grid, so the band reads as two-tone comic
+    # print (BLUE2 + INK) instead of a single flat tone. Drawn before
+    # the plate/badge/handle/barcode, so those cover the dots.
+    # POLISH v2c (Sierra: "a few black dots going past the bar"): the
+    # box started at y 1440 but the slanted top line is at y 1450 on
+    # the left, so the first row of dots poked above the line into the
+    # strip between the game and the band. Now starts at y 1460,
+    # below the line everywhere.
+    _dots(c, (0, 1460, W, H), 30, 7, INK, lambda x, y: 0.5)
     c.poly([(0, 1450), (1080, 1420)], outline=INK, width=12)
     plate = [(300, 1520), (1034, 1490), (1042, 1700), (308, 1730)]
     c.poly([(x + 10, y + 12) for x, y in plate], fill=INK)
     c.poly(plate, fill=RED, outline=INK, width=10)
     c.poly([(318, 1538), (1020, 1510), (1026, 1530), (324, 1558)], fill=WHITE)
+    # POLISH v2 (full thing): dents on the name plate — the tagline is
+    # "one dent at a time", so the plate itself looks like dented metal.
+    # Two dimples in the plate's side margins (clear of the name and the
+    # white strip): a dark dimple (pre-blended darker red) + a small
+    # light crescent at its top-left (pre-blended lighter red).
+    # Pre-blended to avoid the _C alpha trap.
+    for (_dx, _dy) in [(340, 1600), (1010, 1590)]:
+        c.ell((_dx - 12, _dy - 12, _dx + 12, _dy + 12), fill=_mix(RED, INK, 0.35))
+        c.ell((_dx - 9, _dy - 10, _dx - 1, _dy - 2), fill=_mix(RED, WHITE, 0.5))
     nm = br.name.upper()
     sz = fit2("bangers", nm, 640, 190, tr=2)
     c.text(676, 1668, nm, F2("bangers", sz), INK, anchor="mm", tr=2)
     c.text(670, 1660, nm, F2("bangers", sz), YEL, anchor="mm", tr=2, stroke=7, sfill=INK)
     c.poly([(318, 1744), (1030, 1722), (1034, 1790), (322, 1812)], fill=INK)
-    tag = (L.tagline_text(br) or br.name).rstrip(".")
+    tag = (L.tagline_text(br) or br.name.upper()).rstrip(".")
     c.text(676, 1780, tag, F2("lilita", fit2("lilita", tag, 690, 36, tr=1)), WHITE, anchor="mm", tr=1)
     handle = br.handle or ""
     hw = max(322, c.tw(handle, F2("lilita", 36)) + 60)
     c.rect((318, 1840, 318 + hw, 1894), fill=WHITE, outline=INK, width=6, r=27)
     c.text(318 + hw / 2, 1869, handle, F2("lilita", 36), hx(CK["BLUE"]), anchor="mm")
     c.text(1036, 1876, _extra(br, "issue", "ISSUE #1").upper(), F2("bangers", 46), YEL, anchor="rm", tr=2, stroke=4, sfill=INK)
+    # POLISH v1 (batch 6): a sparse star sprinkle in the bare top strip
+    # of the band (y 1460-1478, clear of the slanted top line, the plate
+    # and the badge) — comic-book sparkle over the halftone dots.
+    # POLISH v2b (Sierra: "lets better the stars its hard to see them
+    # atm"): the r 7-10 stars with no outline vanished into the blue
+    # at chat size. Now bigger (r 12-15), sharper (inner 0.35), and
+    # with a black outline (width 2) so they pop against the blue.
+    # POLISH v2d (Sierra: "still hard to see against the black"): the
+    # black outline blended with the black halftone dots and the black
+    # lines around them. Now ALL yellow (the highest contrast against
+    # blue — white was too low-contrast) with a WHITE outline (width
+    # 3) instead of black, so they pop against the blue AND the black
+    # dots. Same 7 positions, y centred at 1468.
+    for (sx, sy, sr) in [(90, 1468, 14), (210, 1468, 12), (390, 1468, 15),
+                         (530, 1468, 13), (700, 1468, 14), (860, 1468, 12),
+                         (1000, 1468, 13)]:
+        _star(c, sx, sy, sr, YEL, outline=WHITE, ow=3, inner=0.35)
+    # POLISH v1 (batch 6): a comic-book barcode in the bare bottom gap
+    # (handle chip ends x 640, ISSUE #1 starts x 900) — a real cover
+    # element, not filler. Seeded so it is identical every render.
+    brnd = random.Random(9)
+    c.rect((680, 1846, 830, 1888), fill=WHITE, outline=INK, width=3, r=6)
+    bx = 688
+    while bx < 822:
+        bw = brnd.randint(3, 7)
+        c.rect((bx, 1852, bx + bw, 1882), fill=INK)
+        bx += bw + brnd.randint(2, 4)
+    # POLISH v2 (full thing): a "25¢" cover price in the bottom-left
+    # (below the badge, left of the handle chip) — old comics put the
+    # price right on the cover, and it pairs with the barcode.
+    c.ell((50, 1830, 110, 1890), fill=WHITE, outline=INK, width=3)
+    c.text(80, 1860, "25¢", F2("bangers", 28), INK, anchor="mm")
     bd = badge_clunker(330, br)
     c.comp(_shadow(lambda m: m.ell((40, 1500, 330, 1790), fill=(0, 0, 0, 255)), (0, 0, 0, 120), 6, (8, 10)))
     c.paste(bd, 0, 1480)
@@ -588,9 +711,14 @@ class OdometerCaptions(_Caps):
             for w in vis:
                 x, y = w["x"], ln["base"]
                 fill, shad = (MUST, ORANGE) if w["hi"] else (CREAM, TEAL)
-                c.text(x + 8 * k, y + 8 * k, w["t"], f, COCOA, anchor="ls", stroke=9 * k, sfill=COCOA)
-                c.text(x + 5 * k, y + 5 * k, w["t"], f, shad, anchor="ls", stroke=9 * k, sfill=COCOA)
-                c.text(x, y, w["t"], f, fill, anchor="ls", stroke=9 * k, sfill=COCOA)
+                # POLISH v2 (batch 5): no plate around the words (Sierra:
+                # "i dont like the square around the words") — the
+                # contrast comes from a much heavier outline and a deeper
+                # shadow instead, so the words read over bright sky with
+                # nothing boxed around them. Size stays 92.
+                c.text(x + 12 * k, y + 12 * k, w["t"], f, COCOA, anchor="ls", stroke=14 * k, sfill=COCOA)
+                c.text(x + 8 * k, y + 8 * k, w["t"], f, shad, anchor="ls", stroke=14 * k, sfill=COCOA)
+                c.text(x, y, w["t"], f, fill, anchor="ls", stroke=14 * k, sfill=COCOA)
                 c.text(x, y, w["t"], f, fill, anchor="ls")
         cv.comp(c.im)
 
@@ -627,7 +755,7 @@ def badge_odometer(size=1024, br=None):
         c.rect((x - 29, 478, x + 29, 562), fill=CREAM, r=8)
         c.text(x, 545, ch, F2("courierb", 80), COCOA, anchor="ms")
     top, bot = _words2(br.name)
-    top = top.upper(); bot = (bot or (br.tagline.split(".")[0] if br.tagline else "") or "")
+    top = top.upper(); bot = (bot or (L.tagline_text(br).split(".")[0] if br.tagline else "") or "")
     c.text(512, 300, top, F2("shrikhand", fit2("shrikhand", top, 560, 120)), COCOA, anchor="ms")
     c.text(512, 856, bot, F2("josefin", fit2("josefin", bot, 520, 58, 700, tr=12), 700), COCOA, anchor="ms", tr=12)
     im = c.out()
@@ -661,6 +789,16 @@ def frame_odometer(br: Brand):
     handle = br.handle or ""
     c.rect((nm_x - 245, 1796, nm_x + 245, 1844), fill=TEAL, r=24)
     c.text(nm_x, 1830, handle, F2("josefin", 32, 700), CREAM, anchor="ms", tr=3)
+    # POLISH v2 (batch 5): a retro "MILE 420" road sign fills the bare
+    # top-right of the band (probed: "Dusty" ends x 886, "Odometer" top
+    # is y 1592, stripes end y 1516 — the sign sits clear at
+    # (905,1522)-(1070,1590)). Ties to the badge's "00420". And a
+    # dashed cream road centre line across the strip between the chip
+    # (ends 1844) and the bottom stripes (start 1880).
+    c.rect((905, 1522, 1070, 1590), fill=MUST, outline=COCOA, width=4, r=12)
+    c.text(987, 1558, "MILE 420", F2("josefin", 26, 700), COCOA, anchor="ms", tr=3)
+    for dx in range(360, 1010, 65):
+        c.line([(dx, 1862), (dx + 40, 1862)], fill=CREAM, width=5)
     for i, col in enumerate([TEAL, ORANGE, MUST]):
         c.rect((0, 1880 + i * 14, 1080, 1880 + i * 14 + 14), fill=col)
     bd = badge_odometer(290, br)
@@ -740,7 +878,7 @@ def badge_dashcam(size=1024, br=None):
     c.ell((770, 150, 830, 210), fill=RED)
     c.text(744, 196, "REC", F2("chakrab", 58), WHITE, anchor="rs", tr=4)
     a, b = _words2(br.name)
-    a = a.upper(); b = (b or (br.tagline.split(",")[0] if br.tagline else "") or "")
+    a = a.upper(); b = (b or (L.tagline_text(br).split(",")[0] if br.tagline else "") or "")
     c.text(512, 800, a, F2("chakrab", fit2("chakrab", a, 780, 112, tr=6)), WHITE, anchor="ms", tr=6)
     c.text(512, 900, b, F2("spacemonob", fit2("spacemonob", b or " ", 700, 62, tr=14)), AMB, anchor="ms", tr=14)
     im = c.out()
@@ -758,6 +896,12 @@ def frame_dashcam(br: Brand):
     c.text(40, 1431, "SPD 47 MPH", f, WHITE, anchor="ls", tr=2)
     c.text(300, 1431, "G-SENSOR OK", f, MINT, anchor="ls", tr=2)
     c.text(1040, 1431, "LOOP 3/5", f, AMB, anchor="rs", tr=2)
+    # POLISH v2c (Sierra: "put the gps back"): the GPS is back in the
+    # bottom info bar, between G-SENSOR and LOOP — where it was in
+    # v2. (The move under the CAM chip was the wrong thing; Sierra
+    # corrected it.) Mint, with a lock dot. Miami / Vice City coords.
+    c.ell((540, 1412, 552, 1424), fill=MINT)
+    c.text(560, 1431, "GPS 25.7617N 80.1918W", F2("spacemonob", 22), MINT, anchor="ls", tr=1)
     for (x, y, dx, dy) in [(34, 34, 1, 1), (1046, 34, -1, 1), (34, 1356, 1, -1), (1046, 1356, -1, -1)]:
         c.line([(x, y + dy * 76), (x, y), (x + dx * 76, y)], fill=MINT, width=7)
     c.rect((60, 58, 262, 118), fill=hx(DC["G0"], 205), r=14)
@@ -775,8 +919,39 @@ def frame_dashcam(br: Brand):
     for i in range(0, 28):
         c.line([(i * 40, 1450), (i * 40, H)], fill=gl2, width=2)
     c.rect((0, 1450, W, 1458), fill=MINT)
+    # POLISH v1 (batch 6): dashcam static — a sparse speckle of
+    # pre-blended opaque dots across the band, drawn right after the
+    # grid so the text and badge sit on top. (Translucent fills on this
+    # canvas punch transparent holes that read as black — see Rovers
+    # v2 — so every dot is pre-blended with _mix, never low-alpha.)
+    srnd = random.Random(13)
+    for _ in range(180):
+        sx, sy = srnd.randint(20, 1060), srnd.randint(1462, 1908)
+        sr = srnd.randint(1, 2)
+        scol = srnd.choice([_mix(G0, MINT, 0.18), _mix(G0, WHITE, 0.12), _mix(G0, DIM, 0.15)])
+        c.ell((sx - sr, sy - sr, sx + sr, sy + sr), fill=scol)
     c.text(50, 1500, "SYSTEM LOG  //  CH-04", F2("spacemono", 24), DIM, anchor="ls", tr=2)
     c.text(1030, 1500, "STORAGE 71%", F2("spacemono", 24), DIM, anchor="rs", tr=2)
+    # POLISH v2 (full thing): a storage bar under the "STORAGE 71%"
+    # text — makes the number visual. Outline + 71% filled in mint.
+    # POLISH v2b (Sierra: "fix storage to where it doesnt overlay
+    # words"): the bar sat at y 1512-1526, overlapping the tail of
+    # the event-log line ("ZONE B" ends at x ~833, the bar started
+    # at x 830). Now dropped to y 1540-1554, below the log line and
+    # above the radar.
+    # POLISH v2d (Sierra: "make the storage bar smaller ... right
+    # under the words storage instead of spaced out"): the bar was
+    # 200px wide and 40px below the text — wider than the words and
+    # floating. Now it measures the "STORAGE 71%" text and sits
+    # directly under it (8px gap), exactly the text's width, 10px
+    # tall.
+    _stw = c.tw("STORAGE 71%", F2("spacemono", 24), 2)
+    _sx0 = 1030 - _stw
+    c.rect((_sx0, 1508, 1030, 1518), outline=DIM, width=2)
+    c.rect((_sx0, 1508, _sx0 + _stw * 0.71, 1518), fill=MINT)
+    # POLISH v1 (batch 6): one event-log line in the bare strip between
+    # the SYSTEM LOG header and the name — the moment the clip caught.
+    c.text(392, 1532, "22:14:07  MOTION DETECTED - ZONE B", F2("spacemono", 20), AMB, anchor="ls", tr=1)
     bd = badge_dashcam(300, br)
     c.comp(_shadow(lambda m: m.rect((50, 1560, 350, 1860), fill=(0, 0, 0, 255), r=50), (0, 0, 0, 140), 10, (0, 8)))
     c.paste(bd, 50, 1548)
@@ -799,6 +974,54 @@ def frame_dashcam(br: Brand):
         c.rect((x, 1860, x + w, 1896), outline=col, width=3, r=18)
         c.text(x + w / 2, 1886, t, F2("chakram", 24), col, anchor="ms", tr=2)
         x += w + 14
+    # POLISH v2 (full thing): three pure-shape instruments in the
+    # band's empty right strip and bottom-right — no words, just
+    # graphics, filling the dead space with working dashcam gear.
+    # (1) Radar sweep (top of the right strip): a CCTV radar — dark
+    # disc, mint ring, range rings, a sweep beam, and a blip where
+    # it caught something.
+    # POLISH v2b (Sierra: "move the gauges down a tad"): both dials
+    # dropped 12px.
+    # POLISH v2d (Sierra: "make the gauges smaller"): both dials
+    # shrunk from r 55 to r 45, with the rings, blip, ticks, and
+    # needle scaled to match.
+    _rx, _ry, _rr = 965, 1627, 45
+    c.ell((_rx - _rr, _ry - _rr, _rx + _rr, _ry + _rr), fill=G1, outline=MINT, width=2)
+    c.ell((_rx - 30, _ry - 30, _rx + 30, _ry + 30), outline=DIM, width=1)
+    c.ell((_rx - 15, _ry - 15, _rx + 15, _ry + 15), outline=DIM, width=1)
+    c.line([(_rx - _rr, _ry), (_rx + _rr, _ry)], fill=DIM, width=1)
+    c.line([(_rx, _ry - _rr), (_rx, _ry + _rr)], fill=DIM, width=1)
+    _sa = math.radians(-45)
+    c.line([(_rx, _ry), (_rx + _rr * math.cos(_sa), _ry + _rr * math.sin(_sa))], fill=MINT, width=2)
+    _ba = math.radians(120)
+    _bx, _by = _rx + 25 * math.cos(_ba), _ry + 25 * math.sin(_ba)
+    c.ell((_bx - 4, _by - 4, _bx + 4, _by + 4), fill=MINT)
+    # (2) Speedometer gauge (bottom of the right strip): a real
+    # instrument, not a readout. Dark disc, mint ring, tick marks
+    # across the top, and an amber needle at 47 MPH (matching the
+    # SPD readout in the bottom bar).
+    _gx, _gy, _gr = 965, 1767, 45
+    c.ell((_gx - _gr, _gy - _gr, _gx + _gr, _gy + _gr), fill=G1, outline=MINT, width=2)
+    for _ta in [180, 210, 240, 270, 300, 330, 360]:
+        _a = math.radians(_ta)
+        c.line([(_gx + 38 * math.cos(_a), _gy + 38 * math.sin(_a)),
+                (_gx + 43 * math.cos(_a), _gy + 43 * math.sin(_a))], fill=MINT, width=2)
+    _na = math.radians(180 + (47 / 100) * 180)
+    c.line([(_gx, _gy), (_gx + 41 * math.cos(_na), _gy + 41 * math.sin(_na))], fill=AMB, width=3)
+    c.ell((_gx - 5, _gy - 5, _gx + 5, _gy + 5), fill=AMB)
+    # (3) Mini route map — a horizontal strip map (roads, a highlighted
+    # mint route, and the car as a dot on it). Pure shapes, no words.
+    # POLISH v2c (Sierra: "the thing on the very bottom right under
+    # the gauges right next to the word loop on ... move it under the
+    # profile pic"): the map moved from the bottom-right (next to
+    # LOOP ON) to under the badge (the profile pic), at (60,1856)-
+    # (290,1916) — below the badge, left of the chips.
+    c.rect((60, 1856, 290, 1916), fill=G1, outline=DIM, width=2)
+    c.line([(70, 1896), (280, 1896)], fill=DIM, width=2)
+    c.line([(160, 1866), (160, 1906)], fill=DIM, width=2)
+    c.line([(70, 1866), (280, 1906)], fill=DIM, width=2)
+    c.line([(70, 1896), (220, 1896)], fill=MINT, width=3)
+    c.ell((210, 1891, 220, 1901), fill=MINT, outline=WHITE, width=2)
     return c.out(), {"game_y": 0}
 
 
@@ -877,14 +1100,50 @@ def frame_rovers(br: Brand):
     c.hole([(0, 0), (W, 0), (W, WIN_H), (0, WIN_H)])
     for i in range(8):
         c.rect((0, 1450 + i * 60, W, 1450 + (i + 1) * 60), fill=GREEN if i % 2 == 0 else GREEN2)
+    # POLISH v2 (batch 5): faint grass speckle across the pitch — the
+    # stripes alone read flat at chat size. Fixed seed so it renders
+    # identically every time. Pre-blended with _mix (opaque) — a
+    # translucent fill here would punch a hole to the black frame
+    # background. Drawn before the lines/panel so they sit on top.
+    _rnd = random.Random(11)
+    for _ in range(220):
+        _sx = _rnd.randint(8, 1072); _sy = _rnd.randint(1466, 1912)
+        _stripe = hx(RV["GREEN"]) if ((_sy - 1450) // 60) % 2 == 0 else hx(RV["GREEN2"])
+        c.ell((_sx - 2, _sy - 2, _sx + 2, _sy + 2), fill=_mix(_stripe, hx(RV["CHALK"]), 0.12))
+    # POLISH v3 (Sierra's soccer refs, Dec 1): halftone dots (image 1,
+    # the ball-in-net banner) — a halftone field across the pitch, the
+    # dots growing along a diagonal sweep like the banner's dot bands.
+    # Same pre-blended rule as the speckle (opaque, no alpha trap).
+    for _hy in range(1470, 1912, 24):
+        for _hx in range(8, 1072, 24):
+            if 120 <= _hx <= 1056 and 1510 <= _hy <= 1752:
+                continue   # hidden behind the navy panel, skip
+            _d = abs(_hx * -470 - (_hy - 1920) * 1080) / 1177.8
+            _r = 1.5 + 2.5 * max(0.0, 1.0 - _d / 180.0)
+            _stripe = hx(RV["GREEN"]) if ((_hy - 1450) // 60) % 2 == 0 else hx(RV["GREEN2"])
+            c.ell((_hx - _r, _hy - _r, _hx + _r, _hy + _r), fill=_mix(_stripe, hx(RV["CHALK"]), 0.18))
     c.rect((0, 1450, W, 1462), fill=CHALK)
     chalk190 = _mix(nv, ch, 190 / 255)                               # chalk at 75% on the navy base, as in the original still
     c.ell((540 - 330, 1920 - 330, 540 + 330, 1920 + 330), outline=chalk190, width=6)
     c.line([(0, 1892), (W, 1892)], fill=chalk190, width=6)
-    pan = [(150, 1510), (1056, 1510), (1026, 1752), (120, 1752)]
+    # POLISH v4 (Sierra: "best combo, high skilled quality"): the navy
+    # panel becomes a premium pennant banner — pointed right end, chalk
+    # outline, scarf-style coral stripe top AND bottom, drop shadow kept
+    # for depth. (An inner border was tried and dropped: it crosses the
+    # coral tagline bar. A diagonal weave was tried and dropped: the
+    # lines can't be clipped to the pennant cleanly.)
+    pan = [(150, 1510), (1056, 1510), (1075, 1631), (1026, 1752), (120, 1752)]
     c.poly([(x + 10, y + 12) for x, y in pan], fill=_mix(nv, (0, 0, 0), 110 / 255))
-    c.poly(pan, fill=NAVY)
+    c.poly(pan, fill=NAVY, outline=CHALK, width=3)
     c.poly([(150, 1510), (1056, 1510), (1052, 1522), (146, 1522)], fill=CORAL)
+    c.poly([(120, 1752), (1026, 1752), (1028, 1744), (122, 1744)], fill=CORAL)
+    # POLISH v4b (Sierra: "something above the words on the navy as
+    # well"): a chalk rule with a coral star, centred over the name
+    # (name top probed at y 1589, coral strip ends 1522 — 67px of room).
+    # Rule split so the star sits in the gap, not on the line.
+    c.line([(400, 1555), (685, 1555)], fill=CHALK, width=3)
+    c.line([(715, 1555), (1000, 1555)], fill=CHALK, width=3)
+    _star(c, 700, 1555, 12, CORAL)
     nm = br.name.upper()
     sz = fit2("barlowxb", nm, 640, 150)
     c.text(1006, 1648, nm, F2("barlowxb", sz), CHALK, anchor="rs")
@@ -892,22 +1151,64 @@ def frame_rovers(br: Brand):
     tag = L.tagline_text(br).rstrip(".")
     c.text(696 + 7, 1722, tag, F2("barlowbi", fit2("barlowbi", tag or " ", 620, 44, tr=5)), CHALK, anchor="mm", tr=5)
     handle = br.handle or ""
-    _para(c, 380, 1792, 700, 1850, 14, CHALK)
+    # POLISH v5b (Sierra: "try 1 + 3"): the handle chip becomes a tag —
+    # pointed left end, navy outline, drop shadow. Tag shape is a
+    # pentagon: the old _para parallelogram with a point on the left,
+    # pointing back toward the badge. Shadow offset (5,6) so it clears
+    # the goal net below (net top y 1858).
+    _tag = [(394, 1792), (714, 1792), (700, 1850), (380, 1850), (360, 1821)]
+    c.poly([(x + 5, y + 6) for x, y in _tag], fill=_mix(nv, (0, 0, 0), 110 / 255))
+    c.poly(_tag, fill=CHALK, outline=NAVY, width=3)
     c.text(540 + 7, 1822, handle, F2("barlowbi", fit2("barlowbi", handle or " ", 290, 38, tr=2)), NAVY, anchor="mm", tr=2)
     c.text(1030, 1822, "FULL TIME: 88'", F2("barlowb", 34), CHALK, anchor="rm", tr=2)
     bd = badge_rovers(320, br)
     c.comp(_shadow(lambda m: m.ell((40, 1500, 340, 1800), fill=(0, 0, 0, 255)), (0, 0, 0, 130), 8, (6, 10)))
     c.paste(bd, 28, 1486)
-    # scoreboard bug (top-left)
-    y0, y1 = 58, 126
-    c.poly([(x + 6, y + 8) for x, y in [(54, y0), (590, y0), (590, y1), (54, y1)]], fill=(0, 0, 0, 90))
-    c.rect((54, y0, 150, y1), fill=CHALK)
-    c.paste(badge_rovers(64, br), 70, y0 + 2)
+    # scoreboard bug (top-left) — POLISH v2b (Sierra: "make the score a
+    # little smaller"): the 1.25x enlargement overshot. Now 1.125x around
+    # its top-left corner (54,58): 68 -> 76 tall, right end 590 -> 657.
+    # Segments, shield and text all scaled. Stays above the caption safe
+    # box.
+    y0, y1 = 58, 134
+    c.poly([(x + 7, y + 9) for x, y in [(54, y0), (657, y0), (657, y1), (54, y1)]], fill=(0, 0, 0, 90))
+    c.rect((54, y0, 162, y1), fill=CHALK)
+    c.paste(badge_rovers(72, br), 70, y0 + 2)
     ini = br.initials[:4]; opp = _extra(br, "opp", "TRF")
-    c.rect((150, y0, 262, y1), fill=NAVY); c.text(206, y1 - 16, ini, F2("barlowbi", fit2("barlowbi", ini, 100, 52, tr=3)), CHALK, anchor="ms", tr=3)
-    c.rect((262, y0, 392, y1), fill=CHALK); c.text(327, y1 - 12, "3 – 0", F2("barlowbi", 58), NAVY, anchor="ms")
-    c.rect((392, y0, 504, y1), fill=NAVY); c.text(448, y1 - 16, opp, F2("barlowbi", 52), CHALK, anchor="ms", tr=3)
-    c.rect((504, y0, 590, y1), fill=CORAL); c.text(547, y1 - 16, "88'", F2("barlowbi", 52), CHALK, anchor="ms")
+    c.rect((162, y0, 288, y1), fill=NAVY); c.text(225, y1 - 16, ini, F2("barlowbi", fit2("barlowbi", ini, 112, 58, tr=3)), CHALK, anchor="ms", tr=3)
+    c.rect((288, y0, 434, y1), fill=CHALK); c.text(361, y1 - 12, "3 – 0", F2("barlowbi", 65), NAVY, anchor="ms")
+    c.rect((434, y0, 560, y1), fill=NAVY); c.text(497, y1 - 16, opp, F2("barlowbi", 58), CHALK, anchor="ms", tr=3)
+    c.rect((560, y0, 657, y1), fill=CORAL); c.text(608, y1 - 16, "88'", F2("barlowbi", 58), CHALK, anchor="ms")
+    # POLISH v2 (batch 5): the bottom-right of the pitch was bare green
+    # below "FULL TIME: 88'". A corner treatment — the pitch's own
+    # corner arc, a corner flag on a pole at the corner, and a ball
+    # resting just inside the arc.
+    c.ell((1010, 1850, 1150, 1990), outline=chalk190, width=6)
+    c.line([(1074, 1852), (1074, 1920)], fill=CHALK, width=5)
+    c.poly([(1074, 1852), (1074, 1882), (1038, 1867)], fill=CORAL)
+    _soccer_ball(c, 1000, 1870, 16, CHALK, NAVY, 3)
+    # POLISH v2b (Sierra: "i feel like it needs more"): mirror the
+    # corner treatment on the bottom-left — the pitch's other corner was
+    # still bare below the badge. Corner arc, flag, ball, same as the
+    # right. Plus three small stars in the band's bare top strip,
+    # echoing the badge's stars.
+    c.ell((-70, 1850, 70, 1990), outline=chalk190, width=6)
+    c.line([(6, 1852), (6, 1920)], fill=CHALK, width=5)
+    c.poly([(6, 1852), (6, 1882), (42, 1867)], fill=CORAL)
+    _soccer_ball(c, 80, 1870, 16, CHALK, NAVY, 3)
+    _star(c, 480, 1486, 10, CHALK)
+    _star(c, 540, 1486, 12, CORAL)
+    _star(c, 600, 1486, 10, CHALK)
+    # POLISH v3 (Sierra's soccer refs, Dec 1): a goal net with a ball
+    # (image 1, the ball-in-net banner) in the open bottom-middle,
+    # below the handle chip and inside the big arc. Square mesh so the
+    # lines stay inside the frame — no clipping needed.
+    _gx0, _gy0, _gx1, _gy1 = 495, 1858, 585, 1913
+    c.rect((_gx0, _gy0, _gx1, _gy1), outline=CHALK, width=3)
+    for _mx in range(_gx0 + 15, _gx1, 15):
+        c.line([(_mx, _gy0), (_mx, _gy1)], fill=chalk190, width=1)
+    for _my in range(_gy0 + 13, _gy1, 13):
+        c.line([(_gx0, _my), (_gx1, _my)], fill=chalk190, width=1)
+    _soccer_ball(c, 540, 1885, 14, CHALK, NAVY, 2)
     return c.out(), {"game_y": 0}
 
 
