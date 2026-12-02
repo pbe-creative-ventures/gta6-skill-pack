@@ -37,7 +37,7 @@ In this pack, **Slim** and **Slimspen** are a filled-in example stand-in for *yo
 
 ## What's new in v2.10.1
 
-The PBE team (Ren, Tyson) hand-polished the Shorts looks. House and Neon stay as they were. The other 19 looks use the upgraded art, with your tagline drawn exactly as you write it. The look menu and thumbs were remade so you can compare every look on the same channel.
+The pack now has 18 looks. House and Neon stay as they were. 16 looks were polished by the PBE team (Ren, Tyson), with your tagline drawn exactly as you write it. Three looks were retired. The look menu and thumbs were remade so you can compare every look on the same channel.
 
 ## What's new in v2.10
 
@@ -140,14 +140,14 @@ After the first pass, you look the cuts over — with your agent if you want —
 </p>
 
 <p align="center">
-  <a href="looks/menu.png"><img src="assets/brand/looks-21.png" alt="21 looks, pick by number. Numbers 1 to 6 are PBE looks: House, Neon, Pixel, Luxe, Hazard, Pastel. Numbers 7 to 21 were made by the PBE team: The Wreckage Times, Captain Clunker, Dusty Odometer, Backseat Footage, Rear-End Rovers FC, The Night Desk, Tape Deck TV, Redline Radio, Panel Punch, Spray Lane, The Case File, The Getaway Grill, Low Tide, sudo drive, Spray &amp; Pray. Tap the picture to open the full numbered menu." width="100%"></a>
+  <a href="looks/menu.png"><img src="assets/brand/looks-18.png" alt="18 looks, pick by number. Numbers 1 to 6 are PBE looks: House, Neon, Pixel, Luxe, Hazard, Pastel. Numbers 7 to 18 were made by the PBE team: The Wreckage Times, Captain Clunker, Dusty Odometer, Backseat Footage, Rear-End Rovers FC, The Night Desk, Tape Deck TV, Redline Radio, The Case File, The Getaway Grill, Low Tide, sudo drive. Tap the picture to open the full numbered menu." width="100%"></a>
 </p>
 
 <details>
-<summary>Watch all 21 move (a silent loop)</summary>
+<summary>Watch all 18 move (a silent loop)</summary>
 
 <p align="center">
-  <img src="looks/loop.gif" alt="A silent loop of the same clip in all 21 looks, one after another, each with its number in the corner." width="300">
+  <img src="looks/loop.gif" alt="A silent loop of the same clip in all 18 looks, one after another, each with its number in the corner." width="300">
 </p>
 
 Prefer a video? Open [loop.mp4](looks/loop.mp4). Want the numbered picture? Open [menu.png](looks/menu.png).

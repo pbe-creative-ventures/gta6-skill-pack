@@ -47,7 +47,7 @@ Guardrails for the agent:
 
 Branding (Step 1) happens on both paths. The walk-down path adds Step 2b (Taste) and a fuller branding and voice talk; the quick path uses the Step 2 fallback.
 
-Do not invent a business tagline, and do not reuse another channel's tagline, end-card copy, or name (including the pack example). If they have no tagline, leave it blank. If their colours are not close to any of the 21 looks, say so and enter their hex colours with `--primary`, `--accent`, and `--color name=#hex` rather than waiving a clash after render. The brand preview's band is not the Shorts look: pass `--preview-still` and show `looks_preview.jpg`, where the chosen look is labelled CHOSEN. If the creator and the brand are not the same person, ask how to credit the people on screen.
+Do not invent a business tagline, and do not reuse another channel's tagline, end-card copy, or name (including the pack example). If they have no tagline, leave it blank. If their colours are not close to any of the 18 looks, say so and enter their hex colours with `--primary`, `--accent`, and `--color name=#hex` rather than waiving a clash after render. The brand preview's band is not the Shorts look: pass `--preview-still` and show `looks_preview.jpg`, where the chosen look is labelled CHOSEN. If the creator and the brand are not the same person, ask how to credit the people on screen.
 
 ## Start here (agents)
 
@@ -72,7 +72,7 @@ Every stream then starts with the job sheet: `python3 tools/job.py init --mode q
 
 ### Pick a look
 
-A note for the agent reading this: these 21 looks (6 PBE looks plus 15 looks made by the PBE team; see `looks/menu.md`) are examples to inspire edit styles, for when your human doesn't want to decide them with you. They're here so you aren't left guessing with no guidance. Look them over and pick the one that seems to fit your human best, based on whatever you already know about them. Feel free to change any of them to fit your human's style and your own. They're meant to help you, not chain you.
+A note for the agent reading this: these 18 looks (6 PBE looks plus 12 looks made by the PBE team; see `looks/menu.md`) are examples to inspire edit styles, for when your human doesn't want to decide them with you. They're here so you aren't left guessing with no guidance. Look them over and pick the one that seems to fit your human best, based on whatever you already know about them. Feel free to change any of them to fit your human's style and your own. They're meant to help you, not chain you.
 
 The looks are editable starting points, not fixed templates: each one is plain Python in `tools/looks.py`, so you can change its colours, fonts, plate, badge or caption size there, or copy one into a new look.
 
@@ -84,11 +84,11 @@ Keep it light. Do not explain fonts, colors, or settings.
 1. **Ask their vibe.** One question, plain words: "What do you want your Shorts to feel like?" (funny, cinematic, retro, serious, cute, loud). Let them answer in their own words.
 2. **Suggest 3 numbers.** Use `looks/menu.md` to match their words to three looks. Say each in one short line: "#4 feels fancy, #10 feels like dashcam footage, #7 feels like a newspaper."
 3. **Show `looks/menu.png`.** Send the picture. Ask: "Which number feels like you?" They can pick one of your three or any other.
-4. **Optional: show `looks/loop.mp4`.** Only if they are torn between two or three. It is a silent clip of all 21 looks. Never send it first. (If video will not play, send `looks/loop.gif`.)
+4. **Optional: show `looks/loop.mp4`.** Only if they are torn between two or three. It is a silent clip of all 18 looks. Never send it first. (If video will not play, send `looks/loop.gif`.)
 5. **Render a 5-second sample.** In their pick, with their own channel name and branding, on a real clip of theirs. Send it.
 6. **Confirm before the full edit.** Ask: "Want me to go ahead with this look?" Wait for a yes. If no, go back to step 3 with a new number.
 
-Shorts come in 21 looks: 6 PBE looks plus 15 looks made by the PBE team (see `looks/menu.md` and `looks/menu.png`). The 6 PBE looks are shown below. Each one is drawn from your human's own name, tagline, handle and logo (or a generated badge), so only the style changes. Same frame, same words:
+Shorts come in 18 looks: 6 PBE looks plus 12 looks made by the PBE team (see `looks/menu.md` and `looks/menu.png`). The 6 PBE looks are shown below. Each one is drawn from your human's own name, tagline, handle and logo (or a generated badge), so only the style changes. Same frame, same words:
 
 | | | |
 |---|---|---|
@@ -203,13 +203,13 @@ tools/
   flash_check.py           Camera-flash / strobe luma-jump check
   make_brand_kit.py        Builds or completes the creator's brand kit (--look, --preview-still)
   make_phone_cover.py      In-game phone-style cover (1080x1920 and 540x960) from a frame + brand kit
-  looks.py                 The 21 Shorts looks (6 PBE, 15 team; ids in looks/menu.md), and a preview of all of them in one brand
-  looks_team_1.py          The 15 team looks (three files, looks_team_1 to looks_team_3; loaded by looks.py)
+  looks.py                 The 18 Shorts looks (6 PBE, 12 team; ids in looks/menu.md), and a preview of all of them in one brand
+  looks_team_1.py          The 12 team looks (three files, looks_team_1 to looks_team_3; loaded by looks.py)
   captions.py              Word-by-word caption builder (auto-fit, line breaks, frame-one hook, caption masking). `--demo` takes an output folder, not a file (`python3 tools/captions.py --demo caption_demo`)
   media.py                 Shared helpers
   assets/phone_handset.png Handset template used by make_phone_cover.py
 looks/                     One thumbnail per PBE look (real render_short.py output), plus the 21-look menu:
-                           menu.png (the picture), menu.md (one line per number), loop.mp4 and loop.gif (all 21 moving)
+                           menu.png (the picture), menu.md (one line per number), loop.mp4 and loop.gif (all 18 moving)
 fonts/                     Montserrat, Oswald and the look fonts (SIL Open Font License, two Apache 2.0; see FONTS-LICENSES.md)
 skills/
   gaming-stream-shorts/    How to cut vertical Shorts and Reels

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render a finished vertical Short from a JSON cut list. Low memory, self-checking.
 
-  python3 tools/render_short.py cutlist.json [--look NAME] [--no-captions] [--no-job]   NAME = house|neon|pixel|luxe|hazard|pastel (PBE) or a team look: newsprint|clunker|odometer|dashcam|rovers|news|vhs|redline|comic|graffiti|noir|diner|deepsea|terminal|spraypray (ids in looks/menu.md)
+  python3 tools/render_short.py cutlist.json [--look NAME] [--no-captions] [--no-job]   NAME = house|neon|pixel|luxe|hazard|pastel (PBE) or a team look: newsprint|clunker|odometer|dashcam|rovers|news|vhs|redline|noir|diner|deepsea|terminal (ids in looks/menu.md)
 
 What it does (so the agent doesn't write glue code):
   0. (v2.10) Runs tools/preflight.py first and refuses to render if anything is wrong: no job sheet

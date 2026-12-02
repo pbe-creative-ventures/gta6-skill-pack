@@ -76,63 +76,70 @@ def badge_noir(size):
 
 
 def badge_diner(size):
-    """Tyson v6: a red kettle grill in a cream circle with a red ring."""
+    """Tyson v6: a red kettle grill in a cream circle with a red ring.
+    Flatter, wider lid; soft highlight blob; thin light bar; inner ring;
+    light base shelf above the wheels. Drawn to match diner-polished-v6.png.
+    """
     im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     RED, CREAM, CHAR, SILVER, WHT = hx("#D7263D"), hx("#FFF3E0"), hx("#1A1712"), hx("#D4D4D4"), hx("#FFFFFF")
+    LIDLIT = hx("#F6E4D4")
     cx, cy, r = 0.5 * size, 0.5 * size, 0.47 * size
-    ring = max(3, int(0.075 * size))
+    ring = max(3, int(0.092 * size))
     d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=CREAM, outline=RED, width=ring)
-    # thin inner pinstripe, just inside the red ring
-    inset = r - ring - max(2, int(0.012 * size))
+    # thin inner cream ring, inset from the red ring (v6)
+    inset = r - ring - max(3, int(0.028 * size))
     d.ellipse([cx - inset, cy - inset, cx + inset, cy + inset],
-              outline=WHT, width=max(2, int(0.012 * size)))
+              outline=hx("#FFF8EE"), width=max(2, int(0.016 * size)))
     ink = CHAR
     sw = max(2, int(0.020 * size))
-    # lid — rounded, narrower than the panel, sitting above it
-    lx0, ly0 = cx - 0.23 * size, cy - 0.32 * size
-    lx1, ly1 = cx + 0.23 * size, cy - 0.015 * size
-    d.rounded_rectangle([lx0, ly0, lx1, ly1], radius=0.12 * size, fill=RED, outline=ink, width=sw)
-    # thermometer, upper-left of the lid face
-    tr = 0.042 * size
-    tcx, tcy = cx - 0.06 * size, cy - 0.22 * size
-    d.ellipse([tcx - tr, tcy - tr, tcx + tr, tcy + tr], fill=WHT, outline=ink, width=max(1, sw // 2))
-    # thin highlight bar on the lower lid
-    d.rounded_rectangle([cx - 0.16 * size, cy - 0.09 * size, cx + 0.16 * size, cy - 0.05 * size],
-                        radius=0.012 * size, fill=hx("#F7C4CC"), outline=ink, width=max(1, sw // 2))
+    # lid — flatter and wider than the cabinet, lightly rounded
+    lx0, ly0 = cx - 0.28 * size, cy - 0.250 * size
+    lx1, ly1 = cx + 0.28 * size, cy - 0.018 * size
+    d.rounded_rectangle([lx0, ly0, lx1, ly1], radius=0.11 * size, fill=RED, outline=ink, width=sw)
+    # soft highlight blob, upper-right on the lid (as in Tyson's v6)
+    br = 0.032 * size
+    bx, by = cx + 0.10 * size, cy - 0.185 * size
+    d.ellipse([bx - br, by - br, bx + br, by + br], fill=WHT, outline=ink, width=max(1, sw // 2))
+    # thin light bar across the lower lid
+    d.rounded_rectangle([cx - 0.205 * size, cy - 0.080 * size, cx + 0.205 * size, cy - 0.050 * size],
+                        radius=0.012 * size, fill=LIDLIT, outline=ink, width=max(1, int(0.008 * size)))
     # control panel
-    px0, py0 = cx - 0.30 * size, cy - 0.02 * size
-    px1, py1 = cx + 0.30 * size, cy + 0.09 * size
-    d.rounded_rectangle([px0, py0, px1, py1], radius=0.018 * size, fill=SILVER, outline=ink, width=sw)
+    px0, py0 = cx - 0.285 * size, cy - 0.02 * size
+    px1, py1 = cx + 0.285 * size, cy + 0.085 * size
+    d.rounded_rectangle([px0, py0, px1, py1], radius=0.016 * size, fill=SILVER, outline=ink, width=sw)
     # side shelves
-    sh_h0, sh_h1 = cy + 0.005 * size, cy + 0.065 * size
-    d.rectangle([px0 - 0.09 * size, sh_h0, px0, sh_h1], fill=RED, outline=ink, width=sw)
-    d.rectangle([px1, sh_h0, px1 + 0.09 * size, sh_h1], fill=RED, outline=ink, width=sw)
-    # knobs: red, four black, red
-    knobs = [(-0.22, RED, 0.022), (-0.12, CHAR, 0.030), (-0.04, CHAR, 0.030),
-             (0.04, CHAR, 0.030), (0.12, CHAR, 0.030), (0.22, RED, 0.022)]
+    sh_h0, sh_h1 = cy + 0.008 * size, cy + 0.062 * size
+    d.rectangle([px0 - 0.08 * size, sh_h0, px0, sh_h1], fill=RED, outline=ink, width=sw)
+    d.rectangle([px1, sh_h0, px1 + 0.08 * size, sh_h1], fill=RED, outline=ink, width=sw)
+    # four black knobs (v6 has no red end knobs)
+    knobs = [(-0.165, 0.028), (-0.055, 0.028), (0.055, 0.028), (0.165, 0.028)]
     ky = (py0 + py1) / 2
-    for kx, col, kr in knobs:
+    for kx, kr in knobs:
         d.ellipse([cx + kx * size - kr * size, ky - kr * size,
-                   cx + kx * size + kr * size, ky + kr * size], fill=col, outline=ink, width=max(1, sw // 2))
+                   cx + kx * size + kr * size, ky + kr * size], fill=CHAR, outline=ink, width=max(1, sw // 2))
     # cabinet
-    bx0, by0 = cx - 0.22 * size, cy + 0.09 * size
-    bx1, by1 = cx + 0.22 * size, cy + 0.34 * size
-    d.rounded_rectangle([bx0, by0, bx1, by1], radius=0.02 * size, fill=RED, outline=ink, width=sw)
+    bx0, by0 = cx - 0.205 * size, cy + 0.085 * size
+    bx1, by1 = cx + 0.205 * size, cy + 0.325 * size
+    d.rounded_rectangle([bx0, by0, bx1, by1], radius=0.018 * size, fill=RED, outline=ink, width=sw)
     # chrome rail under the panel
-    d.rectangle([bx0 + 0.01 * size, by0, bx1 - 0.01 * size, by0 + 0.03 * size], fill=SILVER, outline=ink, width=max(1, sw // 2))
-    d.line([(cx, by0 + 0.03 * size), (cx, by1 - 0.01 * size)], fill=ink, width=sw)
+    d.rectangle([bx0 + 0.008 * size, by0, bx1 - 0.008 * size, by0 + 0.026 * size], fill=SILVER, outline=ink, width=max(1, sw // 2))
+    d.line([(cx, by0 + 0.026 * size), (cx, by1 - 0.028 * size)], fill=ink, width=sw)
     # door handles
-    hw, hh = 0.065 * size, 0.022 * size
-    hy = cy + 0.16 * size
-    for hx_ in (cx - 0.12 * size, cx + 0.12 * size):
+    hw, hh = 0.055 * size, 0.02 * size
+    hy = cy + 0.145 * size
+    for hx_ in (cx - 0.11 * size, cx + 0.11 * size):
         d.rounded_rectangle([hx_ - hw / 2, hy, hx_ + hw / 2, hy + hh],
-                            radius=0.008 * size, fill=SILVER, outline=ink, width=max(1, sw // 2))
-    # legs + wheels
-    for wx in (cx - 0.17 * size, cx + 0.17 * size):
-        d.rectangle([wx - 0.012 * size, by1, wx + 0.012 * size, by1 + 0.035 * size], fill=SILVER, outline=ink, width=max(1, sw // 2))
-        wr = 0.026 * size
-        d.ellipse([wx - wr, by1 + 0.03 * size, wx + wr, by1 + 0.03 * size + wr * 2], fill=CHAR)
+                            radius=0.007 * size, fill=SILVER, outline=ink, width=max(1, sw // 2))
+    # light base shelf bar above the wheels (v6)
+    shelf_y0 = by1 - 0.028 * size
+    d.rounded_rectangle([bx0 + 0.004 * size, shelf_y0, bx1 - 0.004 * size, by1],
+                        radius=0.008 * size, fill=SILVER, outline=ink, width=max(1, sw // 2))
+    # short legs + small wheels under the shelf
+    for wx in (cx - 0.145 * size, cx + 0.145 * size):
+        d.rectangle([wx - 0.01 * size, by1, wx + 0.01 * size, by1 + 0.022 * size], fill=SILVER, outline=ink, width=max(1, sw // 2))
+        wr = 0.022 * size
+        d.ellipse([wx - wr, by1 + 0.018 * size, wx + wr, by1 + 0.018 * size + wr * 2], fill=CHAR)
     return im
 
 def badge_deepsea(size):
@@ -673,9 +680,12 @@ def frame_diner(br: Brand):
 
     # daily specials bar — thin cream outline, cream type, handle as written
     cv.draw(lambda d: d.rounded_rectangle(B((40, 1828, 1040, 1912)), radius=16 * S, fill=CHAR, outline=CREAM, width=2 * S))
-    cv.draw(lambda d: d.text((70 * S, 1870 * S), "DAILY SPECIALS  •  BURGER 2FOR1  •  PIE  •  MILKSHAKE", font=F("lilita", 24), fill=CREAM, anchor="ls"))
+    # v6 uses a condensed, lighter-weight face, not bold rounded Lilita
+    fspec = F("oswald", 24, 400)
+    fhand = F("oswald", 24, 400)
+    cv.draw(lambda d: d.text((70 * S, 1870 * S), "DAILY SPECIALS  •  BURGER 2FOR1  •  PIE  •  MILKSHAKE", font=fspec, fill=CREAM, anchor="ls"))
     if br.handle:
-        cv.draw(lambda d: d.text((1010 * S, 1870 * S), br.handle, font=F("lilita", 24), fill=CREAM, anchor="rs"))
+        cv.draw(lambda d: d.text((1010 * S, 1870 * S), br.handle, font=fhand, fill=CREAM, anchor="rs"))
     return cv.out(), {"game_y": 0}
 
 def frame_deepsea(br: Brand):
@@ -1189,14 +1199,15 @@ def render_all(suffix=""):
 # ---- Registers this set into the pack's looks module.
 # "graffiti" is taken by another team look, so this one is registered as "spraypray" (alias: team-graffiti).
 def register():
+    # Spray & Pray (spraypray) was retired in v2.10.1. Its frame/caption code stays
+    # in this file for backup, but is not registered. Old ids fail in resolve_look.
     looks.FRAMES.update({"noir": frame_noir, "diner": frame_diner, "deepsea": frame_deepsea,
-                         "terminal": frame_terminal, "spraypray": frame_graffiti})
+                         "terminal": frame_terminal})
     looks.STYLES.update({"noir": NoirCaptions, "diner": DinerCaptions, "deepsea": DeepseaCaptions,
-                         "terminal": TerminalCaptions, "spraypray": GraffitiCaptions})
-    for k in ["noir", "diner", "deepsea", "terminal", "spraypray"]:
+                         "terminal": TerminalCaptions})
+    for k in ["noir", "diner", "deepsea", "terminal"]:
         if k not in looks.LOOKS:
             looks.LOOKS.append(k)
-    looks.ALIASES.update({"team-graffiti": "spraypray", "spray-and-pray": "spraypray"})
 
 
 register()

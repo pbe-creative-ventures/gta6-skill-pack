@@ -1,9 +1,8 @@
-# Look menu: 21 looks, one line each
+# Look menu: 18 looks, one line each
 
 Plain-words guide to the numbers on `menu.png`. Use it to match a human's vibe to a number.
 Every line is: number, name, how it feels, who it suits.
 Look ids (the names the tools use) are in brackets.
-Numbers never change. A new look gets the next number.
 
 1. House [house] - Clean, calm, trustworthy. Teal band, gold highlight word. Good for: almost any channel, and the safe default if they are unsure.
 2. Neon [neon] - Glowing night-city arcade. Purple and cyan, shiny frame. Good for: night driving, speed, hype.
@@ -19,12 +18,11 @@ Numbers never change. A new look gets the next number.
 12. The Night Desk [news] - Live TV news with a red LIVE tag and a news ticker. Good for: mock-serious reporting and "live from the scene" bits.
 13. Tape Deck TV [vhs] - Worn VHS tape with a play-mode label. Good for: retro, throwback, slightly spooky humor.
 14. Redline Radio [redline] - Car dashboard gauge and radio, white-and-red captions. Good for: speed, engines, racing-minded channels.
-15. Panel Punch [comic] - Bold comic-book panels on a yellow band with burst shapes. Good for: loud, animated, action-and-joke channels.
-16. Spray Lane [graffiti] - Street-art spray paint and bright tags. Good for: urban, rebellious, youthful channels.
-17. The Case File [noir] - Black-and-white detective file, typewriter style, magnifying glass. Good for: crime stories, mystery, serious-funny narration.
-18. The Getaway Grill [diner] - Retro diner menu board in red and cream. Good for: cheerful, nostalgic, food-and-fun channels.
-19. Low Tide [deepsea] - Underwater porthole with teal glow. Good for: calm, moody, dreamy or mysterious channels.
-20. sudo drive [terminal] - Green-on-black computer terminal, typed captions. Good for: tech-minded, hacker-humor, nerdy channels.
-21. Spray & Pray [spraypray] - Brick wall with spray-painted neon captions. Good for: gritty street energy, big personality, loud channels.
+15. The Case File [noir] - Black-and-white detective file, typewriter style, magnifying glass. Good for: crime stories, mystery, serious-funny narration.
+16. The Getaway Grill [diner] - Retro diner menu board in red and cream. Good for: cheerful, nostalgic, food-and-fun channels.
+17. Low Tide [deepsea] - Underwater porthole with teal glow. Good for: calm, moody, dreamy or mysterious channels.
+18. sudo drive [terminal] - Green-on-black computer terminal, typed captions. Good for: tech-minded, hacker-humor, nerdy channels.
+
+Panel Punch (comic), Spray Lane (graffiti) and Spray & Pray (spraypray) were retired in v2.10.1. If an old cut list still names one of those ids, the tools stop with a clear message and list the 18 looks that remain.
 
 If a human is torn between two numbers, show `loop.mp4` (or `loop.gif`), then do a 5-second sample.

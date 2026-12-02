@@ -37,6 +37,17 @@ LOOKS = ["house", "neon", "pixel", "luxe", "hazard", "pastel"]
 ALIASES = {"default": "house", "pbe": "house", "nightshift": "neon", "synthwave": "neon", "retro": "pixel",
            "8bit": "pixel", "pixel-porch": "pixel", "late-lap": "luxe", "editorial": "luxe", "crash-test": "hazard",
            "industrial": "hazard", "mochi": "pastel", "kawaii": "pastel", "cute": "pastel"}
+# Retired in v2.10.1 (ids kept so old cut lists fail with a clear message, not a crash).
+RETIRED_LOOKS = {
+    "comic": "Panel Punch",
+    "graffiti": "Spray Lane",
+    "spraypray": "Spray & Pray",
+}
+RETIRED_ALIASES = {
+    "panel-punch": "comic", "panelpunch": "comic",
+    "spray-lane": "graffiti", "spraylane": "graffiti",
+    "team-graffiti": "spraypray", "spray-and-pray": "spraypray", "sprayandpray": "spraypray",
+}
 
 FONT_FILES = dict(
     orbitron="Orbitron-VariableFont_wght.ttf", press="PressStart2P-Regular.ttf",
@@ -50,6 +61,12 @@ _FC = {}
 def resolve_look(name) -> str:
     n = (name or "house").strip().lower()
     n = ALIASES.get(n, n)
+    n = RETIRED_ALIASES.get(n, n)
+    if n in RETIRED_LOOKS:
+        raise SystemExit(
+            f"look '{name}' ({RETIRED_LOOKS[n]}) was retired in v2.10.1 and is no longer in the pack. "
+            f"Pick one of: {', '.join(LOOKS)}"
+        )
     if n not in LOOKS:
         raise SystemExit(f"unknown look '{name}'. Pick one of: {', '.join(LOOKS)}")
     return n
@@ -1110,7 +1127,7 @@ def main():
     print(json.dumps({"out": a.out, "looks": [t[0] for t in tiles]}))
 
 
-# ---- Team looks (15): registered here, above the __main__ guard ----
+# ---- Team looks (12 in v2.10.1; three ids retired): registered here, above the __main__ guard ----
 if __name__ == "__main__":
     sys.modules.setdefault("looks", sys.modules[__name__])  # so the team files register into THIS module when run directly
 for _m in ("looks_team_1", "looks_team_2", "looks_team_3"):

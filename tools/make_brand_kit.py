@@ -29,7 +29,7 @@ never substituted for it. Taglines are drawn exactly as written (no forced upper
 Extra colours: --secondary, --highlight, --ink, --surface, and --color name=#hex (repeat).
 Long-form look: --longform-look broadcast (default) | film | crest saves the pick in kit.json (tools/longform_looks.py --list;
   --brand brand --still frame.jpg --out preview.jpg shows all three over a real frame).
-Looks: --look house|neon|pixel|luxe|hazard|pastel (PBE) or a team look id (newsprint|clunker|odometer|dashcam|rovers|news|vhs|redline|comic|graffiti|noir|diner|deepsea|terminal|spraypray; see looks/menu.md) saves the pick in kit.json (render_short.py
+Looks: --look house|neon|pixel|luxe|hazard|pastel (PBE) or a team look id (newsprint|clunker|odometer|dashcam|rovers|news|vhs|redline|noir|diner|deepsea|terminal; see looks/menu.md) saves the pick in kit.json (render_short.py
 uses it); --preview-still FRAME also writes looks_preview.jpg with every look in this brand, to pick from.
 
 Existing pieces: pass --existing-intro16 FILE, --existing-endscreen16 FILE etc. and they are
@@ -389,7 +389,7 @@ def main():
     ap.add_argument("--endcard-subline", default="", help="the creator's own words; never pack filler")
     for k in ("intro16", "intro9", "endscreen16", "endscreen9", "band"):
         ap.add_argument(f"--existing-{k}")
-    ap.add_argument("--look", default="house", help="look for Shorts: house, neon, pixel, luxe, hazard, pastel, or a team look id: newsprint, clunker, odometer, dashcam, rovers, news, vhs, redline, comic, graffiti, noir, diner, deepsea, terminal, spraypray (see looks/menu.md)")
+    ap.add_argument("--look", default="house", help="look for Shorts: house, neon, pixel, luxe, hazard, pastel, or a team look id: newsprint, clunker, odometer, dashcam, rovers, news, vhs, redline, noir, diner, deepsea, terminal (see looks/menu.md)")
     ap.add_argument("--longform-look", default="broadcast", help="long-form look: broadcast (the default), film or crest (tools/longform_looks.py --list)")
     ap.add_argument("--preview-still", help="1080x1920 frame (game in the top 1450 px): writes looks_preview.jpg")
     ap.add_argument("--out", default="brand")

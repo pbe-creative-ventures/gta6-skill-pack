@@ -781,9 +781,12 @@ def main():
 
 # Registers at import time (idempotent).
 def register():
-    L.FRAMES.update(FRAMES)
-    L.STYLES.update(STYLES)
-    for k in ["news", "vhs", "redline", "comic", "graffiti"]:
+    # Panel Punch (comic) and Spray Lane (graffiti) were retired in v2.10.1.
+    # Their frame/caption code stays in this file for backup, but is not registered.
+    active = ["news", "vhs", "redline"]
+    L.FRAMES.update({k: FRAMES[k] for k in active})
+    L.STYLES.update({k: STYLES[k] for k in active})
+    for k in active:
         if k not in L.LOOKS:
             L.LOOKS.append(k)
 
