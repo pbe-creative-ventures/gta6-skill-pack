@@ -6,7 +6,8 @@
 Implements recipes L1-L6 so the agent doesn't write glue code:
   L1  story segments from checked pulls, snapped to whole frames
   L2  ident (brand/intro_16x9.mp4), no black lead-in guesswork
-  L3  title and act cards (PNG in brand colours) over a slowed, darkened clip
+  L3  title and act cards (PNG in brand colours) over a slowed, graded clip, in the chosen long-form look
+      (broadcast is the default; film and crest are alternates; see tools/longform_looks.py)
   L4  word-by-word captions (punch 72 px, connectors 44 px, y ~880, max width 1500)
   L5  end screen (brand/endscreen_16x9.png, middle kept clear)
   L6  join, pack sounds, loudness_check.fix, sync and flash checks
@@ -20,6 +21,7 @@ file's seconds, or VOD seconds if you set pull_start (auto-shifted):
 {
   "brand": "brand",
   "words": "work/words.json",
+  "longform_look": "broadcast",     (optional: broadcast | film | crest; falls back to kit.json, then broadcast)
   "pull_start": 1290,
   "word_fixes": {},
   "punch_words": ["mission"],
@@ -30,12 +32,15 @@ file's seconds, or VOD seconds if you set pull_start (auto-shifted):
     {"kind": "title", "source": "work/raw.mp4", "in": 14.5, "dur": 2.5,
      "kicker": "CHANNEL NAME", "text": "I JUST WANTED TO DO ONE MISSION", "sub": "GTA 6"},
     {"kind": "act", "source": "work/raw.mp4", "in": 14.5, "dur": 2.5, "label": "Act 1"},
-    {"kind": "video", "source": "work/raw.mp4", "in": 14.5, "out": 21.5},
+    {"kind": "video", "source": "work/raw.mp4", "in": 14.5, "out": 21.5,
+     "lower_third": {"text": "CHANNEL NAME", "sub": "optional second line", "at": 0.5, "dur": 4}},
     {"kind": "endscreen", "dur": 12}
   ],
   "sounds": [{"file": "sounds/wav/PBE_08_car-crash.wav", "at": 3.3, "db": -14}],
   "out": "final/LF.mp4"
 }
+An endscreen segment normally shows brand/endscreen_16x9.png. Give it a "source" and "in" and it shows
+the look's own end card over that footage instead (name, and the creator's own end-card words from kit.json).
 A video segment may also set its own "pull_start" when words are in VOD time and
 the pulls start at different VOD seconds. Paths are relative to the cut list folder.
 """
@@ -52,6 +57,7 @@ from media import probe, media_duration  # noqa: E402
 import sync_check, loudness_check, flash_check  # noqa: E402
 import preflight as PF  # noqa: E402
 import wordfix as WF  # noqa: E402
+import longform_looks as LL  # noqa: E402
 APPLIED = {}
 
 W, H = 1920, 1080
@@ -195,85 +201,56 @@ def render_ident(path, fps, out):
     return nfr / fps
 
 
-def draw_card_png(kind, text, kicker, sub, colors, dest):
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    accent, light = colors["accent"], colors["light"]
-    if kind == "title":
-        if kicker:
-            fk = load_oswald(36, 600)
-            d.text((960, 280), kicker.upper(), font=fk, fill=accent + (255,), anchor="mm")
-            bb = d.textbbox((960, 280), kicker.upper(), font=fk, anchor="mm")
-            d.rectangle([bb[0], bb[3] + 10, bb[2], bb[3] + 16], fill=accent + (255,))
-        lines = []
-        raw = (text or "").strip()
-        if raw:
-            # wrap to at most 2 lines at 92 px, shrink if needed
-            size = 92
-            while size >= 56:
-                f = load_oswald(size, 700)
-                words = raw.split()
-                # greedy wrap to 2 lines
-                best = None
-                for i in range(1, len(words) + 1):
-                    a, b = " ".join(words[:i]), " ".join(words[i:])
-                    wa = d.textlength(a, font=f) if a else 0
-                    wb = d.textlength(b, font=f) if b else 0
-                    if wa <= 1600 and wb <= 1600:
-                        width = max(wa, wb)
-                        if best is None or width < best[0]:
-                            best = (width, a, b, f, size)
-                if best:
-                    lines = [best[1]] + ([best[2]] if best[2] else [])
-                    f, size = best[3], best[4]
-                    break
-                size -= 4
-            if not lines:
-                f = load_oswald(56, 700)
-                lines = [raw]
-            y = 520 if kicker else 500
-            gap = size + 16
-            top = y - ((len(lines) - 1) * gap) / 2
-            for i, ln in enumerate(lines):
-                d.text((960, top + i * gap), ln, font=f, fill=light + (255,), anchor="mm")
-        if sub:
-            fs = load_oswald(32, 500)
-            d.text((960, 820), sub, font=fs, fill=light + (200,), anchor="mm")
-    else:
-        # act card: centred title. A small kicker badge is used only when it is different
-        # from the title, so the same words are never printed twice.
-        label = (text or "").strip()
-        kicker_txt = (kicker or "").strip()
-        f = load_oswald(64, 700)
-        d.text((960, 540), label, font=f, fill=light + (255,), anchor="mm")
-        if kicker_txt and kicker_txt.lower() != label.lower():
-            bar = load_oswald(28, 600)
-            d.rounded_rectangle((80, 70, 80 + 600, 70 + 90), radius=8, fill=colors["dark"] + (200,))
-            d.text((90 + 290, 115), kicker_txt.upper(), font=bar, fill=accent + (255,), anchor="mm")
-    im.save(dest)
+def draw_card_png(kind, text, kicker, sub, colors, dest, look=None, kit=None):
+    """Title, act or end card as a transparent PNG, in the chosen long-form look (default broadcast)."""
+    kit = dict(kit or {})
+    if not kit.get("colors"):      # callers that only have colour tuples
+        kit["colors"] = {k: "#%02X%02X%02X" % tuple(v) for k, v in colors.items()}
+    text = (text or "").strip()
+    LL.draw_card(look or LL.DEFAULT_LOOK, "end" if kind == "end" else kind, text, kicker, sub, kit, dest)
     return dest
 
 
-def render_card(kind, src, t_in, dur, fps, png, out, speed=0.5):
-    """L3: PNG over a slowed, darkened clip (or a dark frame if there is no source)."""
+def render_card(kind, src, t_in, dur, fps, png, out, speed=0.5, look=None):
+    """L3: PNG over a slowed, graded clip (or a dark frame if there is no source). The card fades in
+    (broadcast also slides in from the left over 0.45 s)."""
+    look = LL.resolve_look(look)
     nfr = max(1, int(round(float(dur) * fps)))
     td = nfr / fps
+    ov = (f"[1:v]format=rgba,fade=t=in:st=0:d=0.5:alpha=1[ov];"
+          f"[bg][ov]overlay=x='{LL.overlay_expr(look)}':y=0:eval=frame,fps={fps},format=yuv420p[v];")
     if src:
         t0 = snap_to_frame(src, float(t_in))
         src_len = td * float(speed)
         extra = ["-ss", f"{t0:.6f}", "-t", f"{src_len + 0.2:.6f}", "-i", src, "-loop", "1", "-i", png]
         setpts = f"setpts=PTS/{max(speed, 0.01)}" if abs(float(speed) - 1) > 1e-6 else "null"
         vf = (f"[0:v]{setpts},scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,"
-              f"crop=1920:1080,eq=brightness=-0.25:saturation=0.8,boxblur=6:1[bg];"
-              f"[bg][1:v]overlay=0:0,fps={fps},format=yuv420p[v];"
+              f"crop=1920:1080,{LL.bg_filter(look)}[bg];" + ov +
               f"anullsrc=r=48000:cl=stereo,atrim=end={td:.6f}[a]")
     else:
         extra = ["-f", "lavfi", "-i", f"color=c=0x111114:s=1920x1080:r={fps}:d={td + 0.2:.3f}",
                  "-loop", "1", "-i", png]
-        vf = (f"[0:v][1:v]overlay=0:0,fps={fps},format=yuv420p[v];"
-              f"anullsrc=r=48000:cl=stereo,atrim=end={td:.6f}[a]")
+        vf = ("[0:v]null[bg];" + ov + f"anullsrc=r=48000:cl=stereo,atrim=end={td:.6f}[a]")
     encode_chunk(vf, src or png, fps, nfr, out, extra)
     return td
+
+
+def add_lower_third(chunk, spec, kit, look, fps, work, idx):
+    """Burn a lower third onto a finished video chunk (fade in and out; broadcast slides in)."""
+    at = float(spec.get("at", 0.5))
+    ldur = float(spec.get("dur", 4.0))
+    text = spec.get("text") or LL.brand_name(kit)
+    png = str(Path(work) / f"l3_{idx:02d}.png")
+    LL.draw_lower_third(look, text, spec.get("sub", ""), kit, png)
+    out = str(Path(work) / f"chunk_{idx:02d}_l3.mkv")
+    ex = LL.overlay_expr(look).replace("t/0.45", f"max(t-{at:.3f},0)/0.45")
+    vf = (f"[1:v]format=rgba,fade=t=in:st=0:d=0.4:alpha=1,fade=t=out:st={max(ldur - 0.4, 0.4):.3f}:d=0.4:alpha=1,"
+          f"setpts=PTS+{at:.3f}/TB[ov];[0:v][ov]overlay=x='{ex}':y=0:eval=frame:eof_action=pass,format=yuv420p[v]")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", chunk, "-loop", "1", "-framerate", str(fps),
+                    "-t", f"{at + ldur:.3f}", "-i", png, "-filter_complex", vf, "-map", "[v]", "-map", "0:a",
+                    "-c:v", "libx264", "-crf", "16", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+                    "-c:a", "copy", out], check=True)
+    return out
 
 
 def render_endscreen(png, dur, fps, out):
@@ -402,6 +379,10 @@ def main():
     brand = Path(resolve(base, cl.get("brand", "brand")))
     kit = json.loads((brand / "kit.json").read_text()) if (brand / "kit.json").exists() else {}
     colors = kit_colors(kit)
+    try:
+        look = LL.pick_look(kit, cl)
+    except ValueError as e:
+        sys.exit(f"ERROR: {e}")
     accent = tuple(kit.get("caption_accent_gradient", [])) or "gold"
     out = Path(resolve(base, cl["out"])); out.parent.mkdir(parents=True, exist_ok=True)
     segs = cl["segments"]
@@ -415,7 +396,8 @@ def main():
     if not fps:
         fps = 30.0
     work = Path(tempfile.mkdtemp(prefix="render_lf_", dir=str(out.parent)))
-    report = {"out": str(out), "checks": {}, "warnings": list(pf_warn), "captions_off_on_purpose": captions_off}
+    report = {"out": str(out), "longform_look": look, "checks": {}, "warnings": list(pf_warn),
+              "captions_off_on_purpose": captions_off}
 
     seg_starts, t = [], 0.0
     chunk_files = []
@@ -432,10 +414,15 @@ def main():
         elif kind in ("title", "act"):
             png = str(work / f"card_{i:02d}.png")
             text = seg.get("text") or seg.get("label") or ""
-            draw_card_png(kind, text, seg.get("kicker", ""), seg.get("sub", ""), colors, png)
+            draw_card_png(kind, text, seg.get("kicker", ""), seg.get("sub", ""), colors, png, look=look, kit=kit)
             src = seg.get("_resolved")
             dur = render_card(kind, src, seg.get("in", 0), seg.get("dur", 2.5), fps, png, f,
-                              speed=float(seg.get("speed", 0.5)))
+                              speed=float(seg.get("speed", 0.5)), look=look)
+        elif kind == "endscreen" and seg.get("_resolved"):
+            png = str(work / f"card_{i:02d}.png")
+            draw_card_png("end", "", "", "", colors, png, look=look, kit=kit)
+            dur = render_card("end", seg["_resolved"], seg.get("in", 0), seg.get("dur", 12), fps, png, f,
+                              speed=float(seg.get("speed", 0.5)), look=look)
         elif kind == "endscreen":
             png = resolve(base, seg.get("file") or str(brand / "endscreen_16x9.png"))
             dur = render_endscreen(png, seg.get("dur", 12), fps, f)
@@ -443,6 +430,8 @@ def main():
             src = seg["_resolved"]
             t0, t1 = float(seg["in"]), float(seg["out"])
             dur = render_video(src, t0, t1, fps, f)
+            if seg.get("lower_third"):
+                f = add_lower_third(f, seg["lower_third"], kit, look, fps, work, i)
             caption_timeline.append((t, t + dur, t0, t1, seg.get("pull_start", cl.get("pull_start", 0)) or 0))
             if dur >= 4.0 and sync_pick is None:
                 sync_pick = (t + 0.2, src, t0 + 0.2, min(6.0, dur - 0.5))

@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.10.1-rc2 (Dec 2026) — long-form look, self-check, absurd clips (local only)
+
+Built on rc1. Still a release candidate: not live, not pushed, not on Payhip or the website.
+
+1. **Long-form looks.** New `tools/longform_looks.py`. **Broadcast** is the default (a name bug with a LIVE pill, a plate that slides in with a big act number, a lower third that sits on the action). **Film title** (`film`) and **Compass crest** (`crest`) are selectable alternates, each with a plain name and a one-line description (`python3 tools/longform_looks.py --list`). Choose with `"longform_look"` in the cut list, or `--longform-look` on `make_brand_kit.py`; cut list wins, then the kit, then Broadcast. Plain-language names are also accepted (`sports`, `letterbox`, `emblem`, and so on).
+2. `render_longform.py` draws the title, act and end cards in that look. A video segment can carry a `lower_third`, and an endscreen segment with `source` and `in` shows the look's end card over footage (the creator's own words only; blank if none). The default endscreen is still `brand/endscreen_16x9.png`.
+3. `preflight.py` rejects an unknown `longform_look` (with the list) and a `lower_third` on a segment that is not a video segment. Small text stays at 34 px or more, and the lower third stays above the caption zone.
+4. `python3 tools/longform_looks.py --brand brand --still FRAME.png --out preview.jpg` draws the look over a real frame, which is also the picture for the self-check.
+5. **Agent self-check** (AGENTS.md, Step 4, item 8): before showing any option to a human, view your own work over real footage, zoomed in, and ask whether a human would call it premium.
+6. **Absurd clips** (Shorts skill, 3.4.9): GTA 6's viral clips are the absurd ones, so lean in, with the nudity blur and the creator's never-post list still applying.
+
 ## v2.10.1-rc (Dec 2026) — tester fixes, local only
 
 Fixes from the first Quick and Walk-down tester runs. This is a release candidate: it is not live, not pushed, and not on Payhip or the website.

@@ -27,6 +27,8 @@ No logo, mascot or avatar yet? The kit will not silently fill in initials. Pass 
 to build a starter badge, which is noted loudly. If a mascot is given, it is used; initials are
 never substituted for it. Taglines are drawn exactly as written (no forced uppercase).
 Extra colours: --secondary, --highlight, --ink, --surface, and --color name=#hex (repeat).
+Long-form look: --longform-look broadcast (default) | film | crest saves the pick in kit.json (tools/longform_looks.py --list;
+  --brand brand --still frame.jpg --out preview.jpg shows all three over a real frame).
 Looks: --look house|neon|pixel|luxe|hazard|pastel (PBE) or a team look id (newsprint|clunker|odometer|dashcam|rovers|news|vhs|redline|comic|graffiti|noir|diner|deepsea|terminal|spraypray; see looks/menu.md) saves the pick in kit.json (render_short.py
 uses it); --preview-still FRAME also writes looks_preview.jpg with every look in this brand, to pick from.
 
@@ -388,12 +390,18 @@ def main():
     for k in ("intro16", "intro9", "endscreen16", "endscreen9", "band"):
         ap.add_argument(f"--existing-{k}")
     ap.add_argument("--look", default="house", help="look for Shorts: house, neon, pixel, luxe, hazard, pastel, or a team look id: newsprint, clunker, odometer, dashcam, rovers, news, vhs, redline, comic, graffiti, noir, diner, deepsea, terminal, spraypray (see looks/menu.md)")
+    ap.add_argument("--longform-look", default="broadcast", help="long-form look: broadcast (the default), film or crest (tools/longform_looks.py --list)")
     ap.add_argument("--preview-still", help="1080x1920 frame (game in the top 1450 px): writes looks_preview.jpg")
     ap.add_argument("--out", default="brand")
     a = ap.parse_args()
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import looks as LK
     look = LK.resolve_look(a.look)
+    import longform_looks as LL
+    try:
+        lf_look = LL.resolve_look(a.longform_look)
+    except ValueError as e:
+        sys.exit(f"ERROR: {e}")
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     P, A, L = hx(a.primary), hx(a.accent), hx(a.light)
     D = hx(a.dark) if a.dark else mix(P, (0, 0, 0), 0.55)
@@ -519,6 +527,8 @@ def main():
            "logo_provided": bool(a.logo), "avatar_provided": bool(a.avatar), "mascot_provided": bool(a.mascot),
            "avatar": "avatar.png" if a.avatar else "",
            "mascot": "mascot.png" if a.mascot else "",
+           "longform_look": lf_look,
+           "endcard_headline": (a.endcard_headline or "").strip(), "endcard_subline": (a.endcard_subline or "").strip(),
            "colors": colors,
            "caption_accent_gradient": grad, "caption_connector": "white",
            "fonts": {"captions": "Montserrat (OFL)", "band_and_cards": "Oswald (OFL)"},

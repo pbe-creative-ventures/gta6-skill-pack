@@ -4,6 +4,7 @@ Creator / channel name:
 Short name or initials (for small spots):
 Tagline (kept exactly as written; never forced into capitals):
 Look for Shorts (house, neon, pixel, luxe, hazard, pastel; README "Pick a look"; all 21 are in looks/menu.md and looks/menu.png):
+Look for the long-form (broadcast is the default; film and crest are alternates; `python3 tools/longform_looks.py --list`):
 
 ## What they already have (path or "none")
 | Item | Have it? | Where (path / link) | Notes |

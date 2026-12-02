@@ -282,6 +282,38 @@ def check(cl_path, no_captions=False, no_job=False, job_path=None):
                 json.loads(wfp.read_text())
             except json.JSONDecodeError as e:
                 E.append(f"{wfp} is not valid JSON ({e}). FIX: repair it (python3 tools/wordfix.py list --brand {brand}).")
+    if lf:
+        try:
+            import longform_looks as LL
+            kitp = brand / "kit.json"
+            kit_lk = ""
+            if kitp.exists():
+                try:
+                    kit_lk = json.loads(kitp.read_text()).get("longform_look", "")
+                except json.JSONDecodeError:
+                    pass
+            for where, val in (("the cut list", cl.get("longform_look")), ("brand/kit.json", kit_lk)):
+                if val:
+                    LL.resolve_look(val)
+        except ValueError as e:
+            E.append(str(e) + " FIX: set longform_look to one of those names (or remove it for the default, broadcast).")
+        for i, s_ in enumerate(segs):
+            lt = s_.get("lower_third")
+            if lt is None:
+                continue
+            if not isinstance(lt, dict):
+                E.append(f"segment {i + 1}: lower_third must be an object like {{\"text\": \"NAME\", \"sub\": \"...\", \"at\": 0.5, \"dur\": 4}}.")
+                continue
+            try:
+                at, ld = float(lt.get("at", 0.5)), float(lt.get("dur", 4.0))
+            except (TypeError, ValueError):
+                E.append(f"segment {i + 1}: lower_third at/dur must be numbers (seconds into the segment).")
+                continue
+            seg_len = float(s_.get("out", 0)) - float(s_.get("in", 0)) if s_.get("kind", "video") == "video" else 0
+            if s_.get("kind", "video") != "video":
+                E.append(f"segment {i + 1}: lower_third only goes on a video segment, not {s_.get('kind')!r}.")
+            elif at + ld > seg_len + 0.05:
+                W.append(f"segment {i + 1}: lower_third runs to {at + ld:.1f} s but the segment is {seg_len:.1f} s long; it will be cut off.")
     look = cl.get("look")
     if look:
         try:

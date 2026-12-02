@@ -80,6 +80,8 @@ Read `job/JOB.md` (or run `python3 tools/job.py status`). It lists what's made, 
 
 The first pass is a first pass. When you hand it over, include the rulings and a short "still needs a human touch" list (anything you couldn't check yourself: listening on a phone, words you fixed by hand, a crop that needs their eye). Your human's notes make the second pass. That's the normal shape of the work, not a sign the first pass failed.
 
+Before you show anything, do the self-check in AGENTS.md, Step 4, item 8: view your own work over real footage, zoomed in, and ask whether a human would call it premium. For the long-form, `python3 tools/longform_looks.py --brand brand --still FRAME.png --out preview.jpg` draws it over a real frame.
+
 ## Where things are
 
 | You need | Read or run |
