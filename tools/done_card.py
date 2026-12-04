@@ -73,6 +73,12 @@ def card_text(job, errors, warnings, base):
     L += ["", "## Named moments", "",
           "**Named moments:** " + (nm or "write every moment your human named into job/checklist.md before you cut, and mark each used (which cut), saved, or dropped with a reason."),
           ""]
+    L += ["", "## Posting card (nothing posts without your human's yes)", "",
+          "1. Needs a yes before anything goes up: each final file, title, description, cover, pinned comment, Instagram caption and Related video target.",
+          "2. Waits until after publish: a Short's Related video can only be set on its edit page once it is published, and only to a video already live. Post the long-form first, or come back and set it when the long-form goes up.",
+          "3. Instagram captions can't hold clickable links. Say \"link in bio\" and keep the bio pointing at the YouTube channel; the bio is edited only in the Instagram mobile app.",
+          "4. When a long-form from this VOD goes live later, go back and add Related video and the \"Full video:\" line to the Shorts already posted from it (Shorts skill, section 16).",
+          ""]
     L += ["", "## Fresh eyes", "",
           "Before your human sees the files, a second agent that did **not** make the clips should review them. Follow `skills/fresh-eyes/SKILL.md`. This card is not that review; it only checks that every output is accounted for.",
           ""]

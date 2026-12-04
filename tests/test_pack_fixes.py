@@ -186,6 +186,13 @@ class SelfCheckOnDoneCard(unittest.TestCase):
         self.assertIn("setup reaches the payoff in about 2 to 5 seconds", card)
         self.assertIn("Named moments:", card)
 
+    def test_card_has_posting_card(self):
+        import done_card as DC
+        card = DC.card_text(fresh_job(), [], [], None)
+        self.assertIn("## Posting card", card)
+        for needle in ("Needs a yes", "after publish", "Related video", "can't hold clickable links"):
+            self.assertIn(needle, card)
+
 
 class NamedMoments(unittest.TestCase):
     def test_init_writes_the_two_starter_files(self):
