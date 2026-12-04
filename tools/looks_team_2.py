@@ -24,7 +24,7 @@ pack's fonts/ via looks.F as a fallback.
 
 Demo frame: the pack ships no full-res copy of the demo frame (the "Auto Drive"
 still the six looks wear). The frame used here was recovered from the six 360x640
-stills in looks/ (see demo-frame-notes in the README): house is the cleanest single
+stills in looks/: house is the cleanest single
 source, its caption zone patched from the other looks, upscaled 3x to 1080x1450.
 The overlays are drawn at full res; only the game window is upscaled, so it is
 softer than a native frame. If PBE has the native frame, re-render with --still.

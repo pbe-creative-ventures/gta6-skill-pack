@@ -186,7 +186,7 @@ Always build the in-game phone cover unless the creator already has their own co
 ```
 README.md                  Overview for humans
 AGENTS.md                  This file (start here, agents)
-LICENSE.md                 What you may do with the pack
+LICENSE                    What you may do with the pack
 TESTER-NOTES.md            A simple log for a first run
 CHANGELOG.md               What changed in each version (look-up only)
 reference/                 Look-up only; open a file when a step names it

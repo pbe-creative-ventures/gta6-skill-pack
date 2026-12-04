@@ -27,4 +27,4 @@ This is the install entry for the whole pack. After `npx skills add pbe-creative
 2. Nothing posts without a yes from the human.
 3. Do not invent claims, stats, or a story the clip does not show.
 
-License terms for the guides, tools, fonts, and sounds are in `LICENSE.md`.
+License terms for the guides, tools, fonts, and sounds are in `LICENSE`.
