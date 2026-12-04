@@ -66,6 +66,14 @@
   ],
   "file": ""
  },
+ "highlights": {
+  "id": "HL",
+  "status": "skipped",
+  "title_working": "",
+  "reason": "this sample is a story-video plan only; the stream's moments need their setup, so none passes the cold-landing test (long-form skill, 3B)",
+  "moments": [],
+  "file": ""
+ },
  "shorts": [
   {
    "id": "S1",

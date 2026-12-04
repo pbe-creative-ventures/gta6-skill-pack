@@ -14,9 +14,11 @@ It is written first, read back whenever you lose your place, and checked before 
   python3 tools/job.py checkpoint spine|clips|look|outro approved|ruled [--note "..."]
   python3 tools/job.py outro off|on [--source existing|final_frame|custom] [--file F] [--dur 1.5] --why "..." [--by agent|human]
   python3 tools/job.py mark ID made --file PATH | skipped --reason "..." | waiting --on "..."
+                       (ID is LF = story video, HL = highlights video, S1, S2 ... = Shorts, COVERS, PACKAGING, TOUCH_UP_LIST)
   python3 tools/job.py log "what just happened"
   python3 tools/job.py check --stage cut|render|done   exit 1 with each problem and its fix
-                       cut = spine set, long-form planned (or skipped with a reason), Shorts listed
+                       cut = spine set (only needed when you make a story video), story video (LF) and highlights
+                             video (HL) each planned or skipped with a reason, Shorts listed
                        render = cut + spine, clips and look decided, and the outro copied from setup (VOICE.md); preflight runs this
                        done = render + every deliverable made (file exists, PASS report), skipped (reason) or waiting (on what)
 
@@ -78,8 +80,16 @@ def find_job(path=None, start=None):
     return None
 
 
+HL_DEFAULT = {"id": "HL", "status": "planned", "title_working": "", "reason": "", "moments": [], "file": ""}
+
+
 def load(path):
-    return json.loads(Path(path).read_text())
+    job = json.loads(Path(path).read_text())
+    # Older job sheets have no highlights slot. Give them a PLANNED one (never "made"), so `check`
+    # asks you to plan it or skip it with a reason.
+    if "highlights" not in job:
+        job["highlights"] = json.loads(json.dumps(HL_DEFAULT))
+    return job
 
 
 def save(path, job):
@@ -99,6 +109,7 @@ def deliverables(job):
     out = []
     lf = job.get("longform") or {}
     out.append(("LF", "long-form", lf))
+    out.append(("HL", "long-form", job.get("highlights") or HL_DEFAULT))
     for s in job.get("shorts") or []:
         out.append((s.get("id", "?"), "short", s))
     for k in ("covers", "packaging", "touch_up_list"):
@@ -129,19 +140,27 @@ def check(job, stage="cut", base=None):
         E.append("mode is not set. FIX: quick if your human didn't answer the first message, walkdown if they chose "
                  "the questions: python3 tools/job.py init --mode walkdown (or --mode custom; both are the walk-down path).")
     sp = job.get("spine") or {}
-    if blank(sp.get("sentence")):
-        E.append("the story spine is empty, and it is the gate before cutting. FIX: name the one thing this stream "
+    lf = job.get("longform") or {}
+    hl = job.get("highlights") or HL_DEFAULT
+    # The story spine is required only when you are making a story video (LF). A highlights-only job,
+    # or Shorts only with both long-form slots skipped, does not need one.
+    spine_needed = lf.get("status") != "skipped"
+    if spine_needed and blank(sp.get("sentence")):
+        E.append("the story spine is empty, and it is the gate before cutting a story video. FIX: name the one thing this stream "
                  "keeps coming back to, in one sentence: python3 tools/job.py spine \"...\" --story \"...\" "
-                 "(skills/stream-job/SKILL.md, step 2).")
-    elif len(re.findall(r"[.!?](\s|$)", sp["sentence"].strip())) > 1:
+                 "(skills/stream-job/SKILL.md, step 2). No story video this time? python3 tools/job.py mark LF skipped "
+                 "--reason \"...\" and the spine isn't needed.")
+    elif spine_needed and len(re.findall(r"[.!?](\s|$)", sp["sentence"].strip())) > 1:
         W.append("the spine is more than one sentence. If you need two, you may have two stories; pick the one "
                  "the stream returns to most.")
-    if not blank(sp.get("sentence")) and blank(sp.get("story")):
+    if spine_needed and not blank(sp.get("sentence")) and blank(sp.get("story")):
         W.append("no story paragraph under the spine. Write how it starts, what keeps getting in the way, and how "
                  "it ends. If it reads like a list of clips, it isn't a story yet.")
     cps = job.get("checkpoints") or {}
     rul = job.get("rulings") or []
     need_cp = ["spine"] if stage == "cut" else list(CHECKPOINTS)
+    if not spine_needed:
+        need_cp = [c for c in need_cp if c != "spine"]
     for c in need_cp:
         st = (cps.get(c) or {}).get("status", "todo")
         if st == "todo" and c == "spine" and blank(sp.get("sentence")):
@@ -173,7 +192,6 @@ def check(job, stage="cut", base=None):
                      "--source existing|final_frame|custom.")
         elif ou.get("decision") == "on" and blank(ou.get("file")):
             E.append("outro is on but has no file. FIX: --file brand/endscreen_9x16.png or their own end card/clip.")
-    lf = job.get("longform") or {}
     shorts = job.get("shorts") or []
     if not shorts and lf.get("status") != "skipped":
         E.append("no Shorts are planned. FIX: list the Shorts in job.json (shorts: [...]); each serves the spine "
@@ -191,16 +209,38 @@ def check(job, stage="cut", base=None):
             E.append(f"chapter {c.get('id')}: {e}")
     if lf.get("status") == "skipped":
         if blank(lf.get("reason")):
-            E.append("the long-form is skipped with no written reason. FIX: python3 tools/job.py mark LF skipped "
+            E.append("the story video (LF) is skipped with no written reason. FIX: python3 tools/job.py mark LF skipped "
                      "--reason \"...\" (for example: 'the stream is 25 minutes of one moment; nothing to tie together'). "
-                     "'Two Shorts is enough' is not a reason: the job is Shorts plus a long-form.")
+                     "'Two Shorts is enough' is not a reason by itself.")
     elif not (lf.get("chapters") or []):
         (E if stage == "cut" else W).append(
-            "the long-form has no chapters. FIX: plan it first: 3 to 5 chapters with VOD times that tell the spine "
+            "the story video (LF) has no chapters. FIX: plan it first: 3 to 5 chapters with VOD times that tell the spine "
             "(long-form skill, section 4), then pick Shorts from inside them. Or skip it with a written reason.")
+    # ---- the highlights video (HL): a second, optional long-form slot, planned from moments
+    if hl.get("status") == "skipped":
+        if blank(hl.get("reason")):
+            E.append("the highlights video (HL) is skipped with no written reason. FIX: python3 tools/job.py mark HL skipped "
+                     "--reason \"...\" (for example: 'no moment lands without setup'). "
+                     "'Two Shorts is enough' is not a reason by itself.")
+    else:
+        moments = hl.get("moments") or []
+        if not moments:
+            (E if stage == "cut" else W).append(
+                "the highlights video (HL) has no moments. FIX: plan it (list moments with vod_in, vod_out and a short why; "
+                "long-form skill, sections 3A and 3B), or skip it with a written reason: "
+                "python3 tools/job.py mark HL skipped --reason \"...\".")
+        for m in moments:
+            try:
+                a, b = tsec(m.get("vod_in")), tsec(m.get("vod_out"))
+                if a is None or b is None or b <= a:
+                    E.append(f"highlight moment {m.get('id', '?')}: vod_in/vod_out missing or out <= in. FIX: give VOD times like 1:15:27.")
+            except ValueError as e:
+                E.append(f"highlight moment {m.get('id', '?')}: {e}")
+            if blank(m.get("why")):
+                W.append(f"highlight moment {m.get('id', '?')}: no 'why'. Say in a line why it lands with no setup (long-form skill, 3B).")
     for s in shorts:
         sid = s.get("id", "?")
-        if blank(s.get("serves_spine")) and not s.get("standalone"):
+        if spine_needed and blank(s.get("serves_spine")) and not s.get("standalone"):
             W.append(f"{sid}: no 'serves_spine' line. Say how it serves the spine, or set \"standalone\": true and "
                      f"say why it's still worth posting.")
         if s.get("from_chapter") and chap_ids and s["from_chapter"] not in chap_ids:
@@ -327,6 +367,11 @@ def render_md(job, base=None):
         L += ["", "## Long-form chapters (Shorts come from inside these)", ""]
         for c in lf["chapters"]:
             L.append(f"1. **{c.get('id')} {c.get('name', '')}** ({c.get('vod_in')} to {c.get('vod_out')}): {c.get('serves_spine', '')}")
+    hl = job.get("highlights") or {}
+    if hl.get("moments"):
+        L += ["", "## Highlights video moments (HL)", ""]
+        for m in hl["moments"]:
+            L.append(f"1. **{m.get('id', '')}** ({m.get('vod_in')} to {m.get('vod_out')}): {m.get('why', '')}")
     if job.get("shorts"):
         L += ["", "## Shorts", ""]
         for s in job["shorts"]:
@@ -494,7 +539,7 @@ def main(argv=None):
         if args.status == "made" and not args.file:
             sys.exit("made needs --file PATH (the finished file).")
         if args.status == "skipped" and blank(args.reason):
-            sys.exit("skipped needs --reason \"...\" in plain words. 'Two Shorts is enough' is not a reason.")
+            sys.exit("skipped needs --reason \"...\" in plain words. 'Two Shorts is enough' is not a reason by itself.")
         if args.status == "waiting" and blank(args.on):
             sys.exit("waiting needs --on \"what your human needs to do or decide\".")
         old = target.get("status", "planned")

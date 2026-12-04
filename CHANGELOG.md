@@ -10,6 +10,7 @@
 6. **Editing style for each video type** (long-form skill, 6A) and **length and the final say** (2A).
 7. **Goal-neutral wording sweep.** Humor is now one example among others in the moment-finding, scoring, ending, replay, keyword and caption-template text (see the list in the review notes for this change).
 8. Every new section has a separate Quick path and Walk-down path. No answer from your human still means the Quick path.
+9. **A second long-form slot for the highlights video.** The job sheet, template, done card and `make_cutlist.py` now have **LF** (story video) and **HL** (highlights video). Both are optional; each ends made, skipped with a written reason, or waiting. `python3 tools/make_cutlist.py --only HL` writes `cutlists/HL.json` from the moments. The story spine is needed only when you make a story video. Old job sheets get a planned HL slot when read.
 
 ## v2.10.1 (Dec 2, 2026) — Shorts look polish
 

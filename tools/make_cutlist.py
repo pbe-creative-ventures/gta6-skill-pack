@@ -10,7 +10,7 @@ to pull when a beat isn't covered yet.
 
   python3 tools/make_cutlist.py --job job/job.json --dry-run            show the plan, write nothing
   python3 tools/make_cutlist.py --job job/job.json                      write cutlists/*.json
-  python3 tools/make_cutlist.py --job job/job.json --only S2 [--only LF]
+  python3 tools/make_cutlist.py --job job/job.json --only S2 [--only LF] [--only HL]
 
 Then: python3 tools/preflight.py cutlists/S1.json, and render it (render_short.py / render_longform.py).
 The cut lists are ordinary JSON: edit x positions, sounds or the hook by hand after this if you like.
@@ -23,6 +23,7 @@ What it reads from job.json (see templates/job.json):
   shorts[].beats       [{"vod_in": "1:15:27", "vod_out": "1:15:33", "x": 580, "replay": {"vod_in": .., "vod_out": ..}}]
   shorts[].hook, .thread (mini-arcs), .punch_words, .sounds, .type ("single" | "mini_arc")
   longform.chapters[]  {"id", "name", "vod_in", "vod_out", "clips": [["1:15:27", "1:15:40"], ...]}
+  highlights.moments[] {"id", "vod_in", "vod_out", "why", "label" (optional)}  -> cutlists/HL.json (render it with render_longform.py, same as LF)
   pulls[]              {"file": "work/pull_C3.mp4", "vod_start": 4470}  (the --start you gave pull_window.py)
   vod.words            the transcript in VOD seconds (scan/words.json)
   outro, creator.brand_dir, window (optional {"w","h","y"})
@@ -143,7 +144,7 @@ def main():
     import argparse
     ap = argparse.ArgumentParser(description="Job sheet -> cut lists (dry run first).")
     ap.add_argument("--job", default=None)
-    ap.add_argument("--only", action="append", help="ID to write (S1, S2, LF); repeatable")
+    ap.add_argument("--only", action="append", help="ID to write (S1, S2, LF, HL); repeatable")
     ap.add_argument("--dry-run", action="store_true", help="print the plan; write nothing")
     ap.add_argument("--out-dir", default="cutlists")
     args = ap.parse_args()
@@ -413,6 +414,53 @@ def main():
               "out": rel(f"final/LF_{slug(lf.get('title_working') or job['spine']['sentence'])}_v1.mp4")}
         plans.append(("LF", "long-form", cl, lines, problems, total,
                       f"LF \"{lf.get('title_working', '')}\", spine: {job['spine']['sentence']}"))
+
+    # ---- highlights video (HL): a second long-form slot, built from moments instead of chapters
+    hl = job.get("highlights") or {}
+    if hl.get("status") != "skipped" and hl.get("moments") and (not args.only or "HL" in args.only):
+        segs, lines, problems = [{"kind": "ident"}], [], []
+        first = None
+        for n, m in enumerate(hl["moments"], 1):
+            try:
+                ca, cb = parse_clip_pair([m.get("vod_in"), m.get("vod_out")], job.get("shorts") or [], m.get("id") or f"H{n}", 1)
+                a, b = JOB.tsec(ca), JOB.tsec(cb)
+            except ValueError as e:
+                problems.append(str(e))
+                lines.append(f"  {m.get('id', n)}: [NOT A TIME PAIR]")
+                continue
+            a, b, notes = snap(a, b) if words else (a, b, [])
+            p = find_pull(a, b)
+            mid = m.get("id") or f"H{n}"
+            if not p:
+                problems.append(f"{mid} ({JOB.hms(a)}-{JOB.hms(b)}) isn't inside any pull. Pull it: "
+                                f"{need_pull('HL_' + mid, a, b)} and add it to \"pulls\".")
+                lines.append(f"  {mid}: {JOB.hms(a)}-{JOB.hms(b)}  [NEEDS A PULL]")
+                continue
+            v = {"kind": "video", "source": rel(p["file"]), "pull_start": p["vod_start"],
+                 "in": round(a - p["vod_start"], 3), "out": round(b - p["vod_start"], 3)}
+            if m.get("label"):
+                v["label"] = m["label"]
+            if first is None:
+                first = v
+            segs.append(v)
+            lines.append(f"  {mid}: {JOB.hms(a)}-{JOB.hms(b)} ({b - a:.1f}s): {m.get('why', '')}" + (" (" + "; ".join(notes) + ")" if notes else ""))
+            if words:
+                lines.append(f"      said: \"{said(a, b)[:150]}\"")
+                lines.append(f"      just before (3s): \"{said(a - 3.0, a).strip()[:120] or '(silence / no words)'}\"")
+                lines.append(f"      just after (3s): \"{said(b, b + 3.0).strip()[:120] or '(silence / no words)'}\"")
+        if first:
+            segs.insert(1, {"kind": "title", "source": first["source"], "in": first["in"], "dur": 2.5,
+                            "kicker": ((job.get("creator") or {}).get("name") or "").upper(),
+                            "text": (hl.get("title_working") or "HIGHLIGHTS").upper()[:60], "sub": "GTA 6"})
+        segs.append({"kind": "endscreen", "dur": 12})
+        total = sum(x.get("out", 0) - x.get("in", 0) for x in segs if x.get("kind") == "video")
+        if total and total < 300:
+            lines.append(f"  NOTE: {total:.0f}s of footage is under 5 minutes. Check the length with your human before it is posted (long-form skill, 2A).")
+        cl = {"job": rel(str(jp)), "brand": rel(brand_dir), "words": rel(words_p), "punch_words": [],
+              "mask_captions": True, "loudness_target": -16, "segments": segs, "sounds": [],
+              "out": rel(f"final/HL_{slug(hl.get('title_working') or 'highlights')}_v1.mp4")}
+        plans.append(("HL", "long-form", cl, lines, problems, total,
+                      f"HL \"{hl.get('title_working', '')}\" (highlights video, {len(hl['moments'])} moments)"))
 
     # ---- report
     for w in W:

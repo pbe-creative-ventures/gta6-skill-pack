@@ -22,6 +22,7 @@ Decided by: agent
 | ID | What | Status | File / reason / waiting on |
 |---|---|---|---|
 | LF | long-form | planned | We Saved a Whale in GTA 6 (It Ate Her) |
+| HL | long-form | skipped | this sample is a story-video plan only; the stream's moments need their setup, so none passes the cold-landing test (long-form skill, 3B) |
 | S1 | short | planned | I Went Looking for Sharks in GTA 6 |
 | COVERS | covers | planned |  |
 | PACKAGING | packaging | planned |  |

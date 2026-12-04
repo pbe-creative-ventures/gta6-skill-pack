@@ -26,7 +26,7 @@ def card_text(job, errors, warnings, base):
     creator = (job.get("creator") or {}).get("name") or "creator"
     title = (job.get("vod") or {}).get("title") or (job.get("vod") or {}).get("url") or "stream"
     L = [f"# Done card: {creator} / {title}", "",
-         "Written by tools/done_card.py from the job sheet. Every deliverable is made, skipped with a reason, or waiting on someone. A missing file or a blank reason fails this card.",
+         "Written by tools/done_card.py from the job sheet. Every deliverable is made, skipped with a reason, or waiting on someone. A missing file or a blank reason fails this card. Two long-form slots are listed side by side: LF (the story video) and HL (the highlights video). Both are optional, but each one must be made, skipped with a written reason, or waiting.",
          "", f"**Mode:** {job.get('mode') or 'NOT SET'}  |  **Checked:** {joblib.now()}", ""]
     if job.get("_example"):
         L += [f"**{job['_example']}**", ""]
@@ -44,7 +44,8 @@ def card_text(job, errors, warnings, base):
         else:
             detail = st
         related = [e for e in errors if e.lower().startswith(did.lower()) or f"{did} " in e or e.startswith(f"{did}:") or e.startswith(f"{did} (")]
-        check = "FAIL" if related else ("ok" if st in joblib.STATES else "FAIL")
+        no_reason = st == "skipped" and joblib.blank(d.get("reason"))
+        check = "FAIL" if (related or no_reason) else ("ok" if st in joblib.STATES else "FAIL")
         L.append(f"| {did} | {kind} | {st} | {detail} | {check} |")
     L += ["", "## Rulings (your human can undo any of these)", ""]
     rul = job.get("rulings") or []
