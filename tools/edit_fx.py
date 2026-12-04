@@ -13,7 +13,7 @@ renders a finished Short on its own.
 
   pushin   A slow zoom toward the payoff, ending tighter than it started, to lean the viewer in.
            python3 tools/edit_fx.py pushin work/pull_C2.mp4 --in 14.5 --out-time 17.0 --zoom 1.15 --out work/fx_push.mp4
-           --cx / --cy (0 to 1) aim the zoom; default is the centre. Keep zoom at 1.2 or less so the picture stays sharp.
+           --cx / --cy (0 to 1) aim the zoom; default is the centre. Keep zoom at about 1.25 or less so the picture stays sharp.
 
   silence  Mute the game and voice for a moment right before the payoff, so the payoff hits harder.
            python3 tools/edit_fx.py silence work/pull_C2.mp4 --in 14.5 --out-time 17.4 --at 17.0 --dur 0.5 --out work/fx_quiet.mp4
@@ -64,7 +64,7 @@ def do_pushin(a, info):
     if a.tout <= a.tin:
         fail("--out-time must be after --in. FIX: give the push-in's start and end in the source clip.")
     if not 1.02 <= a.zoom <= 1.3:
-        fail("--zoom should be 1.02 to 1.3. FIX: past about 1.2 the picture goes soft; 1.1 to 1.15 reads as a push-in.")
+        fail("--zoom should be 1.02 to 1.3. FIX: past about 1.25 the picture goes soft; 1.1 to 1.25 reads as a push-in.")
     if not (0 <= a.cx <= 1 and 0 <= a.cy <= 1):
         fail("--cx and --cy are 0 to 1 (0.5 is the centre).")
     w, h = info["v"]["width"], info["v"]["height"]

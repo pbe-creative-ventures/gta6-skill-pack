@@ -155,24 +155,32 @@ Treat these recipes as the minimum standard. If you have no better option, use t
 
 Every effect must make the payoff hit harder, never cover a weak moment. Don't add effects to hide a weak moment.
 
-The copy-paste commands are in section 11, L7 to L13. Run them from the pack root so `fonts/` and `sounds/` resolve. `render_longform.py` cannot apply a punch-in, a push-in zoom, slow motion, a freeze frame, an instant replay, an on-screen label or arrow, or a silence before the payoff. Do those with the hand-ffmpeg recipes (L7 to L11 and L13), then join with L6 and run the QA checks in section 9. The renderer can still mix pack sounds from the cut list (`sounds`) and burn captions. Use L12 when you need to place a hit, or a word from the human's voice, by hand.
+What the tools can and cannot do. Use a tool when one covers the effect: it runs the checks for you.
+
+| Effect | How |
+|---|---|
+| Pack sound hit, captions | cut list: `"sounds"`; captions are on by default |
+| Freeze, push-in, silence before the payoff | `python3 tools/edit_fx.py freeze / pushin / silence` makes a clip and prints the cut-list segment for it (add `--cutlist-dir` if your cut list is not in `cutlists/`) |
+| Punch-in, slow motion, instant replay, label or arrow, a word cut from your human's voice | by hand: `reference/edit-recipes.md`, L7 to L12, then join with L6 |
+
+Hand edits, then QA: a hand-made piece goes through the section 9 checks before your human sees it.
 
 Light default:
 
 1. On a story video, add effects rarely, or not at all. Chapter cards and captions are enough unless one payoff truly needs a single punch-in, a short slow-mo, or a sound hit.
 2. On a highlights video, use at most one slow-mo or punch-in and one sound hit on the payoff, plus captions. Skip the freeze, the replay, and extra labels unless a stranger would miss the detail without one.
 
-Concrete recipes (all in section 11):
+What each effect is for (recipe numbers point into `reference/edit-recipes.md`):
 
-1. **Punch-in or push-in (L7).** A punch-in is a tight 1.15x to 1.25x crop on the impact or the subject, held under 1 second. A push-in slowly moves from 1.0x to about 1.25x over the beat. Check that the subject is not cut off.
+1. **Punch-in or push-in (L7; a push-in can also be `edit_fx.py pushin`).** A punch-in is a tight 1.15x to 1.25x crop on the impact or the subject, held under 1 second. A push-in slowly moves from 1.0x to about 1.25x over the beat. Check that the subject is not cut off.
 2. **Slow motion (L8).** Slow the key 1 to 2 seconds around the payoff to 0.5x. Try the smoother option (L8b) first; if it fails, looks smeary, or takes too long, use the basic option (L8a).
-3. **Freeze frame (L9).** Hold the peak frame for 0.3 to 0.8 seconds, only if it adds a beat of suspense. Add a hit sound or a one-word label if it helps.
+3. **Freeze frame (`edit_fx.py freeze`, or L9).** Hold the peak frame for 0.3 to 0.8 seconds, only if it adds a beat of suspense. Add a hit sound or a one-word label if it helps.
 4. **Instant replay (L10).** Play the moment in real time first, then repeat the key 1 to 2 seconds at 0.5x from a tighter crop, once, with a REPLAY label. Skip this if the payoff is a line of speech rather than something visual.
 5. **Label or arrow (L11).** One or two words, placed where they don't cover the face, the minimap, or the payoff. Use an arrow only if a stranger would miss the detail.
 6. **Sound hit (L12).** Use the human's own spoken words first: cut the word or shout from the VOD and place it on the payoff. If you still need a stock sound, use a pack sound (`sounds/wav/`, see section 6C) on the action frame, under the voice, starting around -14 to -16 dB, and duck the game about 3 to 6 dB under the hit.
-7. **One silence before the payoff (L13).** Hold a still, or dip the audio to silence, for about 0.3 to 0.5 seconds just before the payoff, then cut to the hit. Don't do this on every moment.
+7. **One silence before the payoff (`edit_fx.py silence`, or L13).** Hold a still, or dip the audio to silence, for about 0.3 to 0.5 seconds just before the payoff, then cut to the hit. Don't do this on every moment.
 
-If a recipe in section 11 won't run, or you need an effect those recipes don't cover:
+If a recipe won't run, or you need an effect those recipes don't cover:
 
 1. Name the effect and why it helps the payoff.
 2. Search for a current, free, scriptable way to do it (an ffmpeg filter, an open-source editor you can run from the command line, or a tool your human already pays for and has allowed you to use).
@@ -186,7 +194,15 @@ Treat these recipes as the minimum standard. If you have no better option, use t
 
 Every effect must make the payoff hit harder, never cover a weak moment. Don't add effects to hide a weak moment.
 
-The copy-paste commands are in section 11, L7 to L13. Run them from the pack root so `fonts/` and `sounds/` resolve. `render_longform.py` cannot apply a punch-in, a push-in zoom, slow motion, a freeze frame, an instant replay, an on-screen label or arrow, or a silence before the payoff. Do those with the hand-ffmpeg recipes (L7 to L11 and L13), then join with L6 and run the QA checks in section 9. The renderer can still mix pack sounds from the cut list (`sounds`) and burn captions. Use L12 when you need to place a hit, or a word from the human's voice, by hand.
+What the tools can and cannot do. Use a tool when one covers the effect: it runs the checks for you.
+
+| Effect | How |
+|---|---|
+| Pack sound hit, captions | cut list: `"sounds"`; captions are on by default |
+| Freeze, push-in, silence before the payoff | `python3 tools/edit_fx.py freeze / pushin / silence` makes a clip and prints the cut-list segment for it (add `--cutlist-dir` if your cut list is not in `cutlists/`) |
+| Punch-in, slow motion, instant replay, label or arrow, a word cut from your human's voice | by hand: `reference/edit-recipes.md`, L7 to L12, then join with L6 |
+
+Hand edits, then QA: a hand-made piece goes through the section 9 checks before your human sees it.
 
 Pick one strong moment from this stream. Edit it two ways and show both to your human:
 
@@ -195,21 +211,21 @@ Pick one strong moment from this stream. Edit it two ways and show both to your 
 
 Ask which fits their channel. Follow that pick for the rest of this video, and write their reasons down for next time.
 
-Concrete recipes (all in section 11):
+What each effect is for (recipe numbers point into `reference/edit-recipes.md`):
 
-1. **Punch-in or push-in (L7).** A punch-in is a tight 1.15x to 1.25x crop on the impact or the subject, held under 1 second. A push-in slowly moves from 1.0x to about 1.25x over the beat. Check that the subject is not cut off.
+1. **Punch-in or push-in (L7; a push-in can also be `edit_fx.py pushin`).** A punch-in is a tight 1.15x to 1.25x crop on the impact or the subject, held under 1 second. A push-in slowly moves from 1.0x to about 1.25x over the beat. Check that the subject is not cut off.
 2. **Slow motion (L8).** Slow the key 1 to 2 seconds around the payoff to 0.5x. Try the smoother option (L8b) first; if it fails, looks smeary, or takes too long, use the basic option (L8a).
-3. **Freeze frame (L9).** Hold the peak frame for 0.3 to 0.8 seconds, only if it adds a beat of suspense. Add a hit sound or a one-word label if it helps.
+3. **Freeze frame (`edit_fx.py freeze`, or L9).** Hold the peak frame for 0.3 to 0.8 seconds, only if it adds a beat of suspense. Add a hit sound or a one-word label if it helps.
 4. **Instant replay (L10).** Play the moment in real time first, then repeat the key 1 to 2 seconds at 0.5x from a tighter crop, once, with a REPLAY label. Skip this if the payoff is a line of speech rather than something visual.
 5. **Label or arrow (L11).** One or two words, placed where they don't cover the face, the minimap, or the payoff. Use an arrow only if a stranger would miss the detail.
 6. **Sound hit (L12).** Use the human's own spoken words first: cut the word or shout from the VOD and place it on the payoff. If you still need a stock sound, use a pack sound (`sounds/wav/`, see section 6C) on the action frame, under the voice, starting around -14 to -16 dB, and duck the game about 3 to 6 dB under the hit.
-7. **One silence before the payoff (L13).** Hold a still, or dip the audio to silence, for about 0.3 to 0.5 seconds just before the payoff, then cut to the hit. Don't do this on every moment.
+7. **One silence before the payoff (`edit_fx.py silence`, or L13).** Hold a still, or dip the audio to silence, for about 0.3 to 0.5 seconds just before the payoff, then cut to the hit. Don't do this on every moment.
 
-If a recipe in section 11 won't run, or you need an effect those recipes don't cover:
+If a recipe won't run, or you need an effect those recipes don't cover:
 
 1. Name the effect and why it helps the payoff.
 2. Search for a current, free, scriptable way to do it (an ffmpeg filter, an open-source editor you can run from the command line, or a tool your human already pays for and has allowed you to use).
-3. Tell your human the name, the cost, and the licence, and wait for a yes before you use a paid tool. If they say no, stay on the free recipes in section 11.
+3. Tell your human the name, the cost, and the licence, and wait for a yes before you use a paid tool. If they say no, stay on the free recipes in `reference/edit-recipes.md`.
 4. Test it on one 5-second clip and watch the result together if they want to see it.
 5. Keep the pack's QA checks (loudness, flashes, caption sync, section 9). Don't skip a check because a new tool wrote the file.
 
@@ -267,7 +283,7 @@ SOURCES file format (one block per sound):
 
 ## 7. Branding
 
-1. Carry the creator's look through the ident, title card, act bands, handle tag, end screen and thumbnail, using brand/ from AGENTS.md, Step 1. The title, act and lower-third styling comes from the long-form look (Broadcast by default; see L3 in section 11). If they gave 3D renders or custom graphics (their branding folders), use them on the title card, end card and thumbnail before falling back to the logo.
+1. Carry the creator's look through the ident, title card, act bands, handle tag, end screen and thumbnail, using brand/ from AGENTS.md, Step 1. The title, act and lower-third styling comes from the long-form look (Broadcast by default; see L3 in `reference/edit-recipes.md`). If they gave 3D renders or custom graphics (their branding folders), use them on the title card, end card and thumbnail before falling back to the logo.
 2. If this is a test or the creator is still choosing a look, pick one consistent palette and typeface, use it everywhere, and say what was invented versus what came from their kit.
 3. Spelling of every handle, URL and display name must match the real accounts, letter by letter.
 4. Do not claim the creator is live right now in a video that will be watched later.
@@ -311,126 +327,6 @@ Offer the creator a short package they can accept, change or reject. Do not uplo
 3. The number of Shorts follows the stream: more good moments and a longer VOD mean more Shorts. The long-form is always one story, not one video per moment.
 4. After the creator posts the long-form, go back and attach the same-VOD links to the Shorts and Reels, as in the Shorts skill, section 16.
 
-## 11. 16:9 recipes (v2)
+## 11. 16:9 recipes
 
-Prefer `python3 tools/render_longform.py cutlist.json`. It does L1–L6 (ident, title/act cards, segments, captions, end screen, join, sounds, loudness, sync and flash checks) with the same frame-snap and checks as render_short.py. A skipped content-sync is a WARN, not a PASS. If you ever need to do a step by hand, replace values in CAPS, use the pack root tools/, render one piece at a time with the SAME settings, then join with the concat demuxer; never build the whole episode in one filter graph. loudness_check.py now reads the container duration when a stream duration is N/A, so it works on the .mkv parts below. True peak must stay at or below -1.5 dBTP.
-
-L1. A story segment from a checked pull (pull_window.py), re-encoded:
-```
-ffmpeg -ss IN -t DUR -i work/raw.mp4 -vf "scale=1920:1080:flags=lanczos,fps=FPS,format=yuv420p" \
-  -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_segment.mkv
-```
-
-L2. Ident without a black lead-in. Use brand/intro_16x9.mp4. If the creator only has a VERTICAL ident, cut its black lead-in and put it on a blurred copy of itself (never on black):
-```
-ffmpeg -i ident.mp4 -vf "blackdetect=d=0.05:pix_th=0.10" -an -f null - 2>&1 | grep black_end   # first black_end = START
-ffmpeg -ss START -i ident.mp4 -filter_complex "[0:v]split[a][b];[a]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,boxblur=30:2,eq=brightness=-0.15[bg];[b]scale=-2:1080[fg];[bg][fg]overlay=(W-w)/2:0,fps=FPS,format=yuv420p" \
-  -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/01_ident.mkv
-```
-
-L3. Title card and act cards (2 to 3 s) built as PNGs in the brand colours (Oswald from fonts/, accent from kit.json), shown over a slowed, darkened clip of the act's first moment:
-```
-ffmpeg -ss IN -t 2.5 -i work/raw.mp4 -loop 1 -i cards/act1.png -filter_complex "[0:v]scale=1920:1080,eq=brightness=-0.25:saturation=0.8,boxblur=6:1[bg];[bg][1:v]overlay=0:0:shortest=1,fps=FPS,format=yuv420p" \
-  -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_act1.mkv
-```
-Act band (small, top-left, during the act): overlay a 600x90 PNG with enable='between(t,0,4)'.
-
-`tools/render_longform.py` does L3 for you in the chosen long-form look (`tools/longform_looks.py`), so you only need the hand recipe above if you build a step yourself. The default is **Broadcast**; the other two are alternates your human can pick:
-   1. **Broadcast** (`broadcast`, the default): a live-sports package: a name bug, a plate that slides in, a big act number, and a lower third that sits on the action.
-   2. **Film title** (`film`): letterbox bars, a serif title and a thin accent line over softly graded, grainy footage.
-   3. **Compass crest** (`crest`): a round crest with the channel's initials, then the name in a serif, over softly graded footage.
-Choose with `"longform_look"` in the cut list (it wins), or `--longform-look` on `make_brand_kit.py` (saved in kit.json), else Broadcast. A video segment can carry `"lower_third": {"text": "NAME", "sub": "optional", "at": 0.5, "dur": 4}`; keep it to one or two per cut, over a moment where nothing important sits at the bottom left. An endscreen segment with `"source"` and `"in"` shows the look's own end card over footage, using the creator's own end-card words from kit.json (blank if they have none). Without `"source"` it shows `brand/endscreen_16x9.png` as before. Preview any look over a real frame with `python3 tools/longform_looks.py --brand brand --still FRAME.png --out preview.jpg`, and look at it zoomed in before you show it. Use a different real moment for the act card, the end card and the lower third; the same beach shot three times looks like a template.
-
-L4. Captions in 16:9: use tools/captions.py with punch 72 px / connectors 44 px, break_lines(max_w=1500), centred x 960, y about 880; this clears the minimap (bottom-left) and the end-screen centre. Pipe frames the same way render_short.py does (one frame in memory at a time).
-
-L5. End screen (10 to 15 s, middle kept clear for YouTube's elements):
-```
-ffmpeg -loop 1 -t 12 -i brand/endscreen_16x9.png -f lavfi -t 12 -i anullsrc=r=48000:cl=stereo -vf "fps=FPS,format=yuv420p" \
-  -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le parts/99_end.mkv
-```
-
-L6. Join, add pack sounds, fix loudness, check:
-```
-ls parts/*.mkv | sed "s/^/file '/;s/$/'/" > parts.txt
-ffmpeg -f concat -safe 0 -i parts.txt -c copy master_premix.mkv
-python3 tools/loudness_check.py fix master_premix.mkv master.mp4 --target -16
-python3 tools/sync_check.py streams master.mp4
-python3 tools/sync_check.py ref master.mp4 work/raw.mp4 --final-start T_IN_MASTER --ref-start T_IN_PULL --len 6
-python3 tools/flash_check.py master.mp4
-```
-
-L7 to L13 apply the edit toolkit (section 6B) by hand. `render_longform.py` does not do these yet: punch-in or push-in zoom, slow motion, freeze frame, instant replay, on-screen labels or arrows, or a silence before the payoff. Cut those pieces with the recipes below, then join with L6 (or the concat line in the recipe) and run the QA checks in section 9. Pack sounds on the cut list still work in the renderer (`sounds: [{"file": "...", "at": ..., "db": ...}]`); use L12 when you need to place a hit or a word from the human's voice yourself. Replace values in CAPS. Run the commands from the pack root so `fonts/` and `sounds/` resolve. The numbers below are for 16:9 (1920x1080). For a vertical Short, use 1080x1920, keep labels out of the top 288 px and the bottom 672 px (Shorts skill, section 5), and see R16 to R22 in that skill's section 14.
-
-L7. Punch-in or push-in zoom. A punch-in is a tight 1.25x crop (1.15x is the soft end; round crop width and height to even numbers). Change the crop `x` and `y` if the subject is not in the centre. A push-in slowly moves from 1.0x to 1.25x over DUR seconds (change the `t/2` to match DUR, in seconds).
-```
-# Static punch-in, 1.25x, centred (16:9). 1920/1.25=1536, 1080/1.25=864.
-ffmpeg -ss IN -t DUR -i work/raw.mp4 \
-  -vf "scale=1920:1080:flags=lanczos,crop=1536:864:(1920-1536)/2:(1080-864)/2,scale=1920:1080:flags=lanczos,unsharp=5:5:0.4,fps=FPS,format=yuv420p" \
-  -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_punch.mkv
-
-# Push-in from 1.0x to 1.25x over 2 seconds (16:9). Change t/2 if DUR is not 2.
-ffmpeg -ss IN -t 2 -i work/raw.mp4 \
-  -vf "scale=1920:1080:flags=lanczos,scale=w='trunc(1920*(1+0.25*t/2)/2)*2':h='trunc(1080*(1+0.25*t/2)/2)*2':eval=frame:flags=lanczos,crop=1920:1080,unsharp=5:5:0.4,fps=FPS,format=yuv420p" \
-  -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_push.mkv
-```
-
-L8. Slow motion at 0.5x. A 2-second slice becomes 4 seconds. For 0.5x, `setpts=2.0*PTS` and `atempo=0.5`. `atempo` accepts 0.5 to 2.0; for slower than 0.5x, chain it (0.25x is `atempo=0.5,atempo=0.5`). Try L8b first; if it fails, looks smeary, or takes too long, use L8a. L8b is slower to render (a 2-second 1080p slice took about 30 seconds in testing).
-```
-# L8a. Basic 0.5x.
-ffmpeg -ss IN -t 2 -i work/raw.mp4 \
-  -filter_complex "[0:v]setpts=2.0*PTS,fps=FPS,format=yuv420p[v];[0:a]atempo=0.5[a]" \
-  -map "[v]" -map "[a]" -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_slow.mkv
-
-# L8b. Smoother 0.5x (invents in-between frames, then slows).
-ffmpeg -ss IN -t 2 -i work/raw.mp4 \
-  -filter_complex "[0:v]minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:vsbmc=1,setpts=2.0*PTS,fps=FPS,format=yuv420p[v];[0:a]atempo=0.5[a]" \
-  -map "[v]" -map "[a]" -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_slow_smooth.mkv
-```
-
-L9. Freeze the last frame of a short slice (here 1 second of footage plus a 0.5-second hold). For a 0.3 to 0.8 second hold, change `stop_duration` and `pad_dur`, and set `-t` to slice plus hold. The hold is silent unless you add a sound with L12 afterwards.
-```
-ffmpeg -ss IN -t 1 -i work/raw.mp4 \
-  -filter_complex "[0:v]scale=1920:1080:flags=lanczos,fps=FPS,format=yuv420p,tpad=stop_mode=clone:stop_duration=0.5[v];[0:a]apad=pad_dur=0.5[a]" \
-  -map "[v]" -map "[a]" -t 1.5 -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_freeze.mkv
-```
-
-L10. Instant replay: real time first, then the key 1.5 seconds at 0.5x from a 1.25x crop, with a REPLAY label. `KEY_IN` is the start of the key slice in the source.
-```
-ffmpeg -ss IN -t 2 -i work/raw.mp4 \
-  -vf "scale=1920:1080:flags=lanczos,fps=FPS,format=yuv420p" \
-  -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_live.mkv
-ffmpeg -ss KEY_IN -t 1.5 -i work/raw.mp4 \
-  -filter_complex "[0:v]scale=1920:1080:flags=lanczos,crop=1536:864:(1920-1536)/2:(1080-864)/2,scale=1920:1080:flags=lanczos,setpts=2.0*PTS,fps=FPS,format=yuv420p,drawtext=fontfile=fonts/Montserrat-Black.ttf:text='REPLAY':fontcolor=white:fontsize=64:borderw=4:bordercolor=black:x=(w-text_w)/2:y=80[v];[0:a]atempo=0.5[a]" \
-  -map "[v]" -map "[a]" -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_replay.mkv
-printf "file 'parts/NN_live.mkv'\nfile 'parts/NN_replay.mkv'\n" > parts/NN_replay.txt
-ffmpeg -f concat -safe 0 -i parts/NN_replay.txt -c copy parts/NN_live_and_replay.mkv
-```
-
-L11. On-screen label and arrow. First make a small downward-pointing arrow (once per job). Then overlay a one- or two-word label and the arrow. Loop the arrow so the overlay lasts the whole clip (`-loop 1` and `-t DUR`). In the `overlay` filter, `W` and `w` are ffmpeg's own width variables (output and overlay), not the frame size. Place the label so it doesn't cover the face, the minimap, or the payoff. For a Short, put the label around y=320, not in the top 288 px or the bottom 672 px.
-```
-ffmpeg -f lavfi -i "color=c=black@0.0:s=80x120:d=1:r=1,format=rgba" -frames:v 1 \
-  -vf "geq=r=255:g=200:b=0:a='if(lte(Y\,H-1-(2*H/W)*abs(X-W/2)),255,0)'" work/arrow.png
-ffmpeg -ss IN -t DUR -i work/raw.mp4 -loop 1 -i work/arrow.png -filter_complex \
-  "[0:v]scale=1920:1080:flags=lanczos,fps=FPS,format=yuv420p,drawtext=fontfile=fonts/Montserrat-Black.ttf:text='LOOK HERE':fontcolor=white:fontsize=56:borderw=4:bordercolor=black:x=(w-text_w)/2:y=120[v1];[v1][1:v]overlay=x=(W-w)/2:y=200:shortest=1[v]" \
-  -map "[v]" -map 0:a -t DUR -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_label.mkv
-```
-
-L12. Sound-hit placement. Cut a word or shout from the VOD first (times from the transcript, `scan/words.json`), and prefer this over a stock sound. Then place the hit at AT seconds into the clip (here 1.0 s = `adelay=1000`). `HIT.wav` may be `work/word_hit.wav` or a pack sound such as `sounds/wav/PBE_03_slow-mo-sub-drop.wav`. `volume=0.25` on the hit is about -12 dB; start around 0.20 to 0.25 (-14 to -12 dB) and only go louder if it disappears on a phone. Duck the game to 0.6 (about -4 dB) while the hit plays (set the end time to AT plus the hit's length).
-```
-ffmpeg -ss WORD_IN -t WORD_DUR -i work/raw.mp4 -vn -ac 2 -ar 48000 work/word_hit.wav
-ffmpeg -ss IN -t DUR -i work/raw.mp4 -i HIT.wav -filter_complex \
-  "[1:a]adelay=1000:all=1,volume=0.25[hit];[0:a]volume=enable='between(t,1.0,2.8)':volume=0.6[game];[game][hit]amix=inputs=2:duration=first:dropout_transition=0[a]" \
-  -map 0:v -map "[a]" -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_hit.mkv
-```
-
-L13. One silence (or a still) for 0.4 seconds just before the payoff, then the payoff. The example uses a payoff at 2 seconds and a 2-second payoff slice. Change `2`, `2.4` (`PAY_IN` + 0.4), and the second `-t` to match your times. The first command holds the last frame of the setup and goes silent for 0.4 seconds.
-```
-ffmpeg -ss 0 -t 2 -i work/raw.mp4 \
-  -filter_complex "[0:v]scale=1920:1080:flags=lanczos,fps=FPS,format=yuv420p,tpad=stop_mode=clone:stop_duration=0.4[v];[0:a]apad=pad_dur=0.4,volume=enable='gte(t,2)':volume=0[a]" \
-  -map "[v]" -map "[a]" -t 2.4 -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_pre.mkv
-ffmpeg -ss 2 -t 2 -i work/raw.mp4 \
-  -vf "scale=1920:1080:flags=lanczos,fps=FPS,format=yuv420p" \
-  -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_payoff.mkv
-printf "file 'parts/NN_pre.mkv'\nfile 'parts/NN_payoff.mkv'\n" > parts/NN_rhythm.txt
-ffmpeg -f concat -safe 0 -i parts/NN_rhythm.txt -c copy parts/NN_silence_then_payoff.mkv
-```
+The copy-paste recipes L1 to L13 are in `reference/edit-recipes.md`, Part 2, under the same numbers. Prefer `python3 tools/render_longform.py cutlist.json`, which does L1 to L6 with its checks. Open the reference only when a step here names a recipe. Hand edits, then QA (section 9).
