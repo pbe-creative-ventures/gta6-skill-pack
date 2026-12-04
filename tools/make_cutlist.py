@@ -259,6 +259,9 @@ def main():
         sid = s["id"]
         if args.only and sid not in args.only:
             continue
+        if s.get("status") != "skipped":
+            for g in JOB.longform_gate(job, root, sid):
+                W.append(f"{sid}: {g} (the render of this Short will be refused until then)")
         if s.get("status") == "skipped":
             print(f"skip {sid}: marked skipped ({s.get('reason') or 'no reason given'}), no cut list written.")
             continue
@@ -319,7 +322,7 @@ def main():
               "pull_start": ps0, "brand": rel(brand_dir), "words": rel(words_p),
               "punch_words": punch, "hook": {"text": hook.upper(), "until": 3.0}, "window": win or dict(DEFAULT_WINDOW),
               "segments": segs, "sounds": s.get("sounds") or [], "loudness_target": -16,
-              "out": rel(f"final/{sid}_{slug(s.get('title_working') or hook)}_v1.mp4")}
+              "short_id": sid, "out": rel(f"final/{sid}_{slug(s.get('title_working') or hook)}_v1.mp4")}
         if s.get("thread"):
             cl["thread"] = {"text": s["thread"].upper()}
         if tag:

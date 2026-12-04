@@ -121,5 +121,59 @@ class CropFit(unittest.TestCase):
             self.assertTrue([e for e in E if "doesn't fit" in e and "remove" in e], E)
 
 
+class LongFormFirst(unittest.TestCase):
+    def job(self, make="both", lf="planned", hl="skipped", standalone=False):
+        j = fresh_job()
+        j["make"] = make
+        j["longform"].update(status=lf, file="final/LF_v1.mp4" if lf == "made" else "")
+        j["highlights"].update(status=hl, reason="x" if hl == "skipped" else "", file="")
+        j["shorts"][0].update(standalone=standalone)
+        return j
+
+    def test_blocked_until_long_form_exported(self):
+        g = JOB.longform_gate(self.job(), None, "S1")
+        self.assertTrue(g and "LF" in g[0], g)
+
+    def test_made_but_file_missing_is_still_blocked(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue(JOB.longform_gate(self.job(lf="made"), d, "S1"))
+            (Path(d) / "final").mkdir(); (Path(d) / "final" / "LF_v1.mp4").write_bytes(b"x")
+            self.assertEqual(JOB.longform_gate(self.job(lf="made"), d, "S1"), [])
+
+    def test_highlights_slot_counts_too(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "final").mkdir(); (Path(d) / "final" / "LF_v1.mp4").write_bytes(b"x")
+            g = JOB.longform_gate(self.job(lf="made", hl="planned"), d, "S1")
+            self.assertTrue(g and "HL" in g[0], g)
+
+    def test_shorts_only_and_skipped_long_forms_and_standalone_still_work(self):
+        self.assertEqual(JOB.longform_gate(self.job(make="shorts", lf="skipped"), None, "S1"), [])
+        self.assertEqual(JOB.longform_gate(self.job(lf="skipped"), None, "S1"), [])
+        self.assertEqual(JOB.longform_gate(self.job(standalone=True), None, "S1"), [])
+
+    def test_preflight_refuses_a_short_before_the_long_form(self):
+        import preflight as PF
+        with tempfile.TemporaryDirectory() as d:
+            if not plan_project(d, 1280, 720):
+                self.skipTest("ffmpeg cannot make the test clip")
+            jp = Path(d) / "job" / "job.json"
+            j = json.loads(jp.read_text())
+            j.update(make="both"); j["longform"].update(status="planned", reason=""); j["shorts"][0]["standalone"] = False
+            j["spine"] = {"sentence": "The run keeps almost working.", "story": "starts, gets in the way, ends", "decided_by": "agent"}
+            j["longform"]["chapters"][0].update(vod_in=100, vod_out=110)
+            j["checkpoints"]["spine"] = {"status": "approved"}
+            jp.write_text(json.dumps(j))
+            r, cl = cutlist_window(Path(d))
+            self.assertIsNotNone(cl, r.stdout + r.stderr)
+            self.assertIn("long-form first order", r.stdout)            # the plan warns
+            self.assertEqual(cl["short_id"], "S1")
+            E, _, _ = PF.check(Path(d) / "cutlists" / "S1.json", no_captions=True)
+            self.assertTrue([e for e in E if "long-form first order" in e], E)
+            j["longform"].update(status="skipped", reason="no story in this stream")
+            jp.write_text(json.dumps(j))
+            E, _, _ = PF.check(Path(d) / "cutlists" / "S1.json", no_captions=True)
+            self.assertFalse([e for e in E if "long-form first order" in e], E)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

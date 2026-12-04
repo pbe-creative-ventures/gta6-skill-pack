@@ -349,6 +349,39 @@ def check(job, stage="cut", base=None):
     return E, W
 
 
+# ------------------------------------------------------------------ the order: long-forms first, then Shorts
+def longform_gate(job, base=None, short_id=None):
+    """Why a Short may not be rendered yet, as a list of messages (empty = go ahead).
+
+    One order for every job: the long-form video(s) this job makes (LF, HL) are finished and exported first,
+    then the Shorts are cut from them. A long-form slot counts as exported when it is 'made' and its file exists.
+    Not blocked: Shorts-only jobs (make shorts, or both long-form slots skipped) and a Short marked
+    "standalone": true (a moment worth posting on its own).
+    """
+    if (job.get("make") or "both") == "shorts":
+        return []
+    if short_id:
+        sh = next((s for s in job.get("shorts") or [] if str(s.get("id", "")).upper() == str(short_id).upper()), None)
+        if sh and sh.get("standalone"):
+            return []
+    slots = [("LF", job.get("longform") or {}), ("HL", job.get("highlights") or HL_DEFAULT)]
+    open_ = []
+    for did, d in slots:
+        if d.get("status") == "skipped":
+            continue
+        f = d.get("file")
+        fp = (Path(base) / f) if (f and base and not Path(f).is_absolute()) else (Path(f) if f else None)
+        if d.get("status") != "made" or blank(f) or (base is not None and fp is not None and not fp.exists()):
+            open_.append(did)
+    if not open_:
+        return []
+    names = " and ".join(open_)
+    return [f"the long-form first order: {names} {'is' if len(open_) == 1 else 'are'} planned for this job but not exported yet. "
+            f"Finish and export {names} first, record it (python3 tools/job.py mark {open_[0]} made --file PATH), then cut the Shorts from it. "
+            f"Not making {names}? python3 tools/job.py mark {open_[0]} skipped --reason \"...\" (or python3 tools/job.py make shorts). "
+            f"A Short that stands on its own: set \"standalone\": true on it."]
+
+
 # ------------------------------------------------------------------ readable view
 def next_action(job, base=None):
     E, _ = check(job, "cut", base)

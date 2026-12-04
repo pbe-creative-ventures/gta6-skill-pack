@@ -120,6 +120,11 @@ def check(cl_path, no_captions=False, no_job=False, job_path=None):
             E += [f"job sheet: {e}" for e in je]
             W += [f"job sheet: {w}" for w in jw]
             info["job"] = str(jp)
+            if not lf:
+                import re as _re
+                m_ = _re.match(r"(S\d+)_", Path(str(cl.get("out") or "")).name)
+                sid = cl.get("short_id") or (m_.group(1) if m_ else None)
+                E += [f"job sheet: {g}" for g in JOB.longform_gate(job, jb, sid)]
             ou = job.get("outro") or {}
             if not lf:
                 if ou.get("decision") == "off" and cl.get("outro"):
