@@ -43,14 +43,14 @@ Caption style (section 6) is the PBE word-by-word metallic style, updated Nov 25
 
 ## 3. Find the moment
 
-A note for the agent reading this: loud is not the same as good. The scan signals below help you FIND candidates fast. They don't decide what's worth a stranger's time. Story does. This section works on its own, even if your human never answers a question. Sections 3A to 3D, right after it, add what counts as a moment, how to read your human's live reactions, a scan by activity, and a checklist for every moment you find. Each has a Quick path and a Walk-down path, and no answer from your human means the Quick path.
+**Judge first, then scan.** Read 3A (what counts as a moment) before you run any scan below; it is the yardstick for everything the scan turns up. Loud is not the same as good: the scan signals help you FIND candidates fast, but they don't decide what's worth a stranger's time. Story does. Sections 3A to 3D, right after this list, cover what counts as a moment, how to read your human's live reactions, a scan by activity, and a checklist for every moment you find. Each has a Quick path and a Walk-down path, and no answer from your human means the Quick path.
 
 Before you pick: the story spine is named and the long-form chapters are planned (stream-job steps 4 and 5). Pick each Short from inside a chapter and give it a `serves_spine` line on the job sheet. A moment that serves no chapter can still be a Short; mark it `"standalone": true` and say why it's worth a stranger's time.
 
 Order of making: when the job includes a long-form (LF or HL), cut and export it first, then cut the Shorts from it. `render_short.py` refuses to start until that export exists. A Shorts-only job (`job.py make shorts`, or LF and HL both skipped with a reason) and a `"standalone": true` Short are not held up.
 
 1. Start from a hint if there is one (a timestamp, a clip the streamer liked, a chat clip, a "clip that"). If your human did the optional Taste setup (AGENTS.md, Step 2b), read TASTE.md first and let it weight everything below, including any on/off settings in it (they are off unless your human turned them on). If there is no TASTE.md, use this section as written. Nothing is missing.
-2. Find candidates. Scan these signals and note where they cluster. They are ways to find moments, not the definition of a good one:
+2. Find candidates, judged by 3A. Scan these signals and note where they cluster. They are ways to find moments, not the definition of a good one:
    1. Loudness spikes in the audio (recipe R2): screams, laughs, cheers, gasps, sudden game impacts.
    2. Transcript with word timestamps (recipe R3): exclamations, "no way", "did you see that", callouts, and also the quiet setup lines ("I have a plan", "watch this", "this'll be easy").
    3. Repeats in the transcript: the same plan, place, word or complaint coming back across the stream. That is where callbacks, running gags or themes (a running joke is one example) and mini-arcs hide.
