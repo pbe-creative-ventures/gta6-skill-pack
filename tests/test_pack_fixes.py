@@ -298,5 +298,29 @@ class SoundLicence(unittest.TestCase):
         self.assertTrue(E and "not listed" in E[0], E)
 
 
+class StoryHighlightsOverlap(unittest.TestCase):
+    def lf_hl(self, moment_in, moment_out):
+        lf = {"status": "planned", "chapters": [{"id": "C1", "vod_in": "10:00", "vod_out": "15:00"}]}
+        hl = {"status": "planned", "moments": [{"id": "H1", "vod_in": moment_in, "vod_out": moment_out, "why": "x"}]}
+        return lf, hl
+
+    def test_shared_time_warns_and_points_to_3a(self):
+        W = JOB.lf_hl_overlap(*self.lf_hl("14:30", "15:30"))
+        self.assertEqual(len(W), 1, W)
+        self.assertIn("H1", W[0]); self.assertIn("C1", W[0]); self.assertIn("3A", W[0])
+
+    def test_separate_time_is_quiet(self):
+        self.assertEqual(JOB.lf_hl_overlap(*self.lf_hl("20:00", "20:30")), [])
+
+    def test_touching_edges_are_not_overlap(self):
+        self.assertEqual(JOB.lf_hl_overlap(*self.lf_hl("15:00", "15:20")), [])
+
+    def test_check_includes_the_warning(self):
+        job = fresh_job()
+        job["longform"], job["highlights"] = self.lf_hl("14:00", "14:20")
+        _, W = JOB.check(job, stage="plan")
+        self.assertTrue(any("shares" in w for w in W), W)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

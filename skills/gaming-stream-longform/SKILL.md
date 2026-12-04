@@ -74,7 +74,7 @@ By default the job is one long-form story (sections 3 and 4); that is the "story
 
 ### Quick path
 
-Moments that need context go in a story-style video. Moments that land with no setup go in a highlights video. A moment never appears in both. If unsure, ask: would a stranger get it in 3 seconds? If yes, it's a highlight. If no, it's story.
+Moments that need context go in a story-style video. Moments that land with no setup go in a highlights video. A moment never appears in both (`job.py check` warns when a highlight moment shares VOD time with a story chapter). If unsure, ask: would a stranger get it in 3 seconds? If yes, it's a highlight. If no, it's story.
 
 1. **Only enough for one video?** If one side has too few moments to stand on its own, make one video and save the rest for a future VOD. Don't pad.
 2. **What makes a story spine.** A story video needs a thread: a mission, a running gag, a rivalry, or a goal for the day. If there isn't one, it's not a story video.
@@ -83,7 +83,7 @@ Moments that need context go in a story-style video. Moments that land with no s
 
 ### Walk-down path
 
-Moments that need context go in a story-style video, and moments that land with no setup go in a highlights video. A moment never appears in both. Show your human the borderline ones and ask where each lands harder for their viewers. Note their reasons for next time.
+Moments that need context go in a story-style video, and moments that land with no setup go in a highlights video. A moment never appears in both (`job.py check` warns when a highlight moment shares VOD time with a story chapter). Show your human the borderline ones and ask where each lands harder for their viewers. Note their reasons for next time.
 
 1. **Only enough for one video?** If one side has too few moments to stand on its own, make one video and save the rest for a future VOD. Don't pad.
 2. **What makes a story spine.** A story video needs a thread: a mission, a running gag, a rivalry, or a goal for the day. If there isn't one, it's not a story video.

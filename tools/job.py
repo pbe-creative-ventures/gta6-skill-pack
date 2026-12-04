@@ -139,6 +139,39 @@ def mode_label(mode):
     return mode or "NOT SET"
 
 
+def lf_hl_overlap(lf, hl):
+    """Warnings for highlight moments that share VOD time with a story-video chapter.
+
+    A moment belongs to one long-form or the other (long-form skill, 3A and 3B): the same clip in both
+    makes a viewer who watches both see it twice. A warning, not an error, because the human may want it.
+    """
+    if lf.get("status") == "skipped" or hl.get("status") == "skipped":
+        return []
+    spans = []
+    for c in lf.get("chapters") or []:
+        try:
+            a, b = tsec(c.get("vod_in")), tsec(c.get("vod_out"))
+        except ValueError:
+            continue
+        if a is not None and b is not None and b > a:
+            spans.append((c.get("id", "?"), a, b))
+    W = []
+    for m in hl.get("moments") or []:
+        try:
+            a, b = tsec(m.get("vod_in")), tsec(m.get("vod_out"))
+        except ValueError:
+            continue
+        if a is None or b is None or b <= a:
+            continue
+        for cid, ca, cb in spans:
+            shared = min(b, cb) - max(a, ca)
+            if shared > 0:
+                W.append(f"highlight moment {m.get('id', '?')} ({hms(a)}-{hms(b)}) shares {shared:.0f}s with story chapter {cid} "
+                         f"({hms(ca)}-{hms(cb)}). A viewer who watches both would see it twice. FIX: decide which video it "
+                         f"belongs to (long-form skill, 3A and 3B) and move it out of the other, or keep it and log why in rulings.")
+    return W
+
+
 def check(job, stage="cut", base=None):
     """Return (errors, warnings). Each error says what is wrong and how to fix it."""
     E, W = [], []
@@ -251,6 +284,7 @@ def check(job, stage="cut", base=None):
                 E.append(f"highlight moment {m.get('id', '?')}: {e}")
             if blank(m.get("why")):
                 W.append(f"highlight moment {m.get('id', '?')}: no 'why'. Say in a line why it lands with no setup (long-form skill, 3B).")
+    W += lf_hl_overlap(lf, hl)
     for s in shorts:
         sid = s.get("id", "?")
         if s.get("status") == "skipped":
