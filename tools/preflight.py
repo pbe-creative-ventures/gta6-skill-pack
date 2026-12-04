@@ -75,6 +75,33 @@ def resolve(base, p):
     return str(pk) if pk.exists() else str(here)
 
 
+def sound_license_problem(sound_path, base):
+    """None if the sound is safe to render, else an error line with the fix.
+
+    Pack sounds (under sounds/) are CC0 and credited in sounds/LICENSE.md. Any other sound must be
+    logged in a SOURCES.md for this job (file, source link, licence, credit), because a sound with an
+    unknown licence can get a video muted, claimed or taken down after it is posted.
+    """
+    sp = Path(sound_path).resolve()
+    try:
+        sp.relative_to((PACK / "sounds").resolve())
+        return None
+    except ValueError:
+        pass
+    base = Path(base).resolve()
+    roots = [base, base.parent, base.parent.parent]
+    cands = [r / name for r in roots for name in ("SOURCES.md", "job/SOURCES.md", "work/SOURCES.md")]
+    log = next((c for c in cands if c.exists()), None)
+    if log is None:
+        return (f"sound {sp.name} is not a pack sound and there is no SOURCES.md for this job. A sound with an unknown "
+                f"licence can get the video muted or claimed after posting. FIX: copy templates/SOURCES.md to job/SOURCES.md "
+                f"and log this file (source link, licence: CC0, CC BY with credit, or public domain), or use a sound from sounds/wav/.")
+    if sp.name not in log.read_text():
+        return (f"sound {sp.name} is not a pack sound and is not listed in {log.name} ({log.parent.name}/). "
+                f"FIX: add a block for it (file, source link, licence, credit line), or use a sound from sounds/wav/.")
+    return None
+
+
 def is_longform(cl):
     return any("kind" in s for s in cl.get("segments") or []) or ("source" not in cl and "window" not in cl)
 
@@ -364,6 +391,9 @@ def check(cl_path, no_captions=False, no_job=False, job_path=None):
         if not os.path.exists(sf):
             E.append(f"sound {snd.get('file')} doesn't exist. FIX: use a path under sounds/wav/.")
             continue
+        lic = sound_license_problem(sf, base)
+        if lic:
+            E.append(lic)
         try:
             sd = _md(sf)
             end = float(snd.get("at") or 0) + sd

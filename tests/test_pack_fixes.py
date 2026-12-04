@@ -258,5 +258,45 @@ class JobFlagOrder(unittest.TestCase):
             self.assertEqual(json.loads((Path(d) / "job" / "job.json").read_text())["make"], "shorts")
 
 
+class SoundLicence(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.d = Path(self.tmp.name)
+        if not plan_project(self.d, 1280, 720):
+            self.skipTest("ffmpeg cannot make the test clip")
+        r, self.cl = cutlist_window(self.d)
+        self.assertIsNotNone(self.cl, r.stdout + r.stderr)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=800:duration=0.4",
+                        str(self.d / "work" / "whoosh.wav")], check=True)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def errors_with(self, sound_file):
+        import preflight as PF
+        cl = dict(self.cl, sounds=[{"file": str(sound_file), "at": 1.0, "db": -14}])
+        p = self.d / "cutlists" / "S1_snd.json"
+        p.write_text(json.dumps(cl))
+        E, _, _ = PF.check(p, no_captions=True)
+        return [e for e in E if "sound" in e]
+
+    def test_pack_sound_needs_no_log(self):
+        pack_sound = sorted((PACK / "sounds" / "wav").glob("*.wav"))[0]
+        self.assertEqual(self.errors_with(pack_sound), [])
+
+    def test_outside_sound_without_sources_fails(self):
+        E = self.errors_with(self.d / "work" / "whoosh.wav")
+        self.assertTrue(E and "SOURCES.md" in E[0], E)
+
+    def test_outside_sound_logged_in_sources_passes(self):
+        (self.d / "job" / "SOURCES.md").write_text("- File: work/whoosh.wav\n  Licence: CC0\n")
+        self.assertEqual(self.errors_with(self.d / "work" / "whoosh.wav"), [])
+
+    def test_sources_file_that_does_not_list_it_fails(self):
+        (self.d / "job" / "SOURCES.md").write_text("- File: work/other.wav\n  Licence: CC0\n")
+        E = self.errors_with(self.d / "work" / "whoosh.wav")
+        self.assertTrue(E and "not listed" in E[0], E)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -370,7 +370,7 @@ Use only sounds licensed for reuse: CC0, CC BY with the credit written down, or 
 4. If you generate a sound with a tool, read that tool's licence, log the tool and settings, and don't use it if the licence forbids this kind of video.
 5. A paid sound pack is your human's call, not yours to buy.
 6. Listen to every new sound on its own, before you drop it in the cut. If it doesn't read as itself on a phone speaker, skip it.
-7. Log every non-pack sound in a SOURCES file next to the job (use `templates/SOURCES.md`). Pack sounds are already credited in `sounds/LICENSE.md`; still note which ones you used.
+7. Log every non-pack sound in `job/SOURCES.md` (copy `templates/SOURCES.md`). Preflight fails a non-pack sound that is not listed there, because a sound with an unknown licence can get the video muted or claimed. Pack sounds are already credited in `sounds/LICENSE.md`; still note which ones you used.
 8. Mix: under the voice, start around -14 to -16 dB, duck the game 3 to 6 dB under the hit, and put the hit on the action frame (R21). Run `loudness_check`.
 
 SOURCES file format (one block per sound):
@@ -394,7 +394,7 @@ Use only sounds licensed for reuse: CC0, CC BY with the credit written down, or 
 4. If you generate a sound with a tool, read that tool's licence, log the tool and settings, and don't use it if the licence forbids this kind of video.
 5. A paid sound pack is your human's call, not yours to buy.
 6. Listen to every new sound on its own, and play it for your human on its own, before it goes in the cut. If it doesn't read as itself on a phone speaker, skip it. If they want a famous meme sound, tell them it is rarely free, show the licence you found (or that you didn't find one), and don't use it without their clear go-ahead.
-7. Log every non-pack sound in a SOURCES file next to the job (use `templates/SOURCES.md`). Pack sounds are already credited in `sounds/LICENSE.md`; still note which ones you used.
+7. Log every non-pack sound in `job/SOURCES.md` (copy `templates/SOURCES.md`). Preflight fails a non-pack sound that is not listed there, because a sound with an unknown licence can get the video muted or claimed. Pack sounds are already credited in `sounds/LICENSE.md`; still note which ones you used.
 8. Mix: under the voice, start around -14 to -16 dB, duck the game 3 to 6 dB under the hit, and put the hit on the action frame (R21). Run `loudness_check`.
 
 SOURCES file format (one block per sound):
