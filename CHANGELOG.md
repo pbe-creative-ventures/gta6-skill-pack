@@ -1,6 +1,23 @@
 # Changelog
 
+> **Reference only.** This is the history of past versions, kept for look-up. Agents: it is not part of the first read and not a to-do list. Follow AGENTS.md and the skills, which describe the pack as it is now.
+
 ## Unreleased (draft): fixes from the Dec 4 test run
+
+### Final pass (Dec 4)
+
+1. Reading order at the top of AGENTS.md (AGENTS.md, stream-job, then the skill for the step). `reference/` and this file are look-up only.
+2. Hand recipes (R1 to R22, L1 to L13) moved to `reference/edit-recipes.md` under the same numbers; 7A and 6B keep a can/cannot table.
+3. AGENTS.md Step 4 trimmed; tool-by-tool detail moved to `reference/per-stream-detail.md`.
+4. Leftover contradictions fixed (paths heading in stream-job, cover wording, README references now point at AGENTS.md).
+5. Shorts section 3 opens with "judge first, then scan" (3A before the scan).
+6. The 5-minute floor is for the story video only; a highlights video has no floor; never pad either.
+7. `tests/README.md`: `tests/test_pack_fixes.py` is the suite; older harnesses are retired.
+8. New `tools/edit_fx.py`: freeze, push-in and pre-payoff silence as clips for a cut list (preflight still checks them).
+9. Preflight fails a non-pack sound unless it is logged in `job/SOURCES.md`.
+10. The done card has a posting card (what needs a yes, what waits until after publish, Instagram captions hold no links).
+11. `job.py check` warns when a highlight moment shares VOD time with a story chapter.
+12. The first message names all three "what to make" options on both paths; `job.py init` reminds you to copy the saved choice; `--job` works before or after the command.
 
 1. **Read the whole pack first** (AGENTS.md, opening line; stream-job). Don't compare with an older version or work from a list of changes.
 2. **One order everywhere:** long-form(s) finished and exported first, then Shorts (AGENTS.md Step 4, stream-job, Shorts and long-form skills, make_cutlist). `preflight.py` / `render_short.py` refuse a Short until LF (and HL, if planned) is `made` with its file on disk. Shorts-only jobs and `"standalone": true` Shorts are not held up. Cut lists now carry `short_id`.

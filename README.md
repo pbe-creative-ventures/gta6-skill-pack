@@ -42,11 +42,7 @@ In this pack, **Slim** and **Slimspen** are a filled-in example stand-in for *yo
 4. **It doesn't quit halfway.** Every Short, video and cover gets finished, skipped for a reason, or handed back to you. Nothing gets lost.
 5. **Your brand, your call.** Add your face, your mascot, your colors and your exact tagline. Go hands-off with Quick, or check in at the big moments with Walk-down.
 
-The complete list is in [CHANGELOG.md](CHANGELOG.md).
-
-## What's new in v2.9.2
-
-Fixes from a real test run. The footage pull now grabs only the small pieces around a moment and keeps going if one stalls, instead of crashing or downloading the whole stream. A new blur tool covers in-game nudity with an opaque blur over private parts only, and follows them as they move. The cover tool uses your avatar and corner badge on its own, and fills the screen under a two-line hook. Agents also get clearer tips (check the transcript on key lines, cut lines about things that never show on screen, end on the punchline), a plain "still needs a human touch" list to hand you, and a simple outro rule.
+The complete list is in [CHANGELOG.md](CHANGELOG.md). Earlier "What's new" notes are in [reference/whats-new-history.md](reference/whats-new-history.md).
 
 ## Proof: one real first run
 
@@ -57,14 +53,6 @@ An agent that had never used the pack followed the Quick path on Slim's own stre
   <br>
   The cover from that run, on Slim's own channel.
 </p>
-
-## What's new in v2.9.1
-
-Desktop YouTube Studio can set a custom Shorts cover (upload the image under Thumbnail; if that option isn't shown, pick a mid-action frame). The zip now includes AGENTS.md, a pack-made sample frame, and the example cover below.
-
-## What's new in v2.9
-
-Phone-style covers for every Short. The pack builds a 9:16 cover from a mid-action frame, the channel handle, a short hook, and the creator's brand colors. You approve it before anything posts.
 
 <p align="center">
   <img src="assets/demo/cover-northpeak-540x960.jpg" width="270" height="480" alt="Example phone-style cover: a mid-action frame inside a hand-held phone, with a short hook and a placeholder channel name.">

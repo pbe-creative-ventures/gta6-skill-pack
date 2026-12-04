@@ -1,11 +1,14 @@
 # For agents: PBE's GTA 6 Skill Pack (v2.10.1)
 
-**Read this whole pack, start to finish, before you act on any of it.** Don't compare it with an older version of the pack first, and don't work from a list of what changed. This folder is the one version that counts, and the order, the checks and the tools only make sense together.
+**How to read this pack.** Read these in order, each in full, before you act:
 
-This file is for you, the agent. Your human's overview is in [README.md](README.md).
+1. This file, AGENTS.md: setup, the first message to your human, and the rules that hold on every job.
+2. `skills/stream-job/SKILL.md`: what the job is, in what order, and when it's done.
+3. The skill for the step you're on, when you reach it: `skills/gaming-stream-longform/SKILL.md`, then `skills/gaming-stream-shorts/SKILL.md` (and `skills/fresh-eyes/SKILL.md` only if you are the reviewer).
 
-The skills point to sections of this file by name ("Step 1", "Pick a look", "First message to your human"). Read `skills/stream-job/SKILL.md` next: it says what the job is, in what order, and when it's done.
+Look-up only, not part of the first read: `reference/` (hand recipes and tool-by-tool detail; open a file when a step names it), `CHANGELOG.md` (history of past versions) and README.md (your human's overview). Don't compare this pack with an older version or work from a list of what changed. This folder is the one version that counts, and the order, the checks and the tools only make sense together.
 
+The skills point to sections of this file by name ("Step 1", "Pick a look", "First message to your human").
 
 ## How this folder got here
 
@@ -185,7 +188,12 @@ README.md                  Overview for humans
 AGENTS.md                  This file (start here, agents)
 LICENSE.md                 What you may do with the pack
 TESTER-NOTES.md            A simple log for a first run
-CHANGELOG.md               What changed in each version
+CHANGELOG.md               What changed in each version (look-up only)
+reference/                 Look-up only; open a file when a step names it
+  edit-recipes.md          Hand ffmpeg recipes R1 to R22 (Shorts) and L1 to L13 (long-form)
+  per-stream-detail.md     Tool-by-tool detail for each per-stream step
+  whats-new-history.md     Earlier "What's new" notes
+tests/                     The pack's test suite (python3 tests/test_pack_fixes.py)
 requirements.txt           Pinned Python packages for Step 3
 examples/
   job-example/              A filled-in job sheet from a real stream (JOB.md, job.json)

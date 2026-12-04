@@ -8,7 +8,7 @@ description: >-
 ---
 # The stream job (start here)
 
-Read the whole pack, start to finish, before you act. Don't compare it with an older version first or work from a list of changes: this folder is the one version that counts.
+Reading order: AGENTS.md, then this file, then the skill for the step you're on. `reference/` and CHANGELOG.md are look-up only. Don't compare with an older version or work from a list of changes: this folder is the one version that counts.
 
 Pack v2.10. This is the short front page. It tells you what the job is, in what order, and when it's finished. The how-to for each piece lives in deeper files (the table at the end).
 

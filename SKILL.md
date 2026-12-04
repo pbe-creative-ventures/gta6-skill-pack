@@ -16,7 +16,7 @@ This is the install entry for the whole pack. After `npx skills add pbe-creative
 
 ## Start here
 
-1. Read `README.md`, then `AGENTS.md`.
+1. Read `AGENTS.md` first; it gives the reading order. `README.md` is the overview for your human.
 2. Start the job in `skills/stream-job/SKILL.md`. It sets the finish line, the story-first order, the Quick and Walk-down paths, and the job sheet.
 3. Use `skills/gaming-stream-shorts/SKILL.md` and `skills/gaming-stream-longform/SKILL.md` when you reach those steps.
 4. After the done card passes, a different agent can review the work with `skills/fresh-eyes/SKILL.md`. That review does not replace the human walk-down.
