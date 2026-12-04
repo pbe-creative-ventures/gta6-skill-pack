@@ -1,15 +1,15 @@
 ---
 name: gaming-stream-longform
 description: >-
-  Use when turning an owned or permitted gaming stream VOD into a long-form
-  YouTube story that ties together the Shorts cut from the same VOD, including
-  finding the story spine, acts and chapters, 16:9 edits with the creator's
+  Use when turning an owned or permitted gaming stream VOD into two long-forms:
+  a YouTube story video that ties together the Shorts cut from the same VOD, and
+  a highlights video. Covers finding the story spine, acts and chapters, 16:9 edits with the creator's
   branding and the included sound pack, packaging suggestions, and approval
   before posting.
 ---
 # Gaming Stream to Long-Form Story
 
-This skill is the long-form half of the pack. Use it together with `gaming-stream-shorts`. One VOD goes in. You get a set of Shorts, based on how good and long the stream was, and one long-form story that ties them together.
+This skill is the long-form half of the pack. Use it together with `gaming-stream-shorts`. One VOD goes in. You get a set of Shorts, based on how good and long the stream was, and two long-forms: one story video that ties them together, and a highlights video of moments that land on their own (section 3B).
 
 Pack v2.11 (Dec 2026). Start with `skills/stream-job/SKILL.md`. Since v2.10 the long-form is planned FIRST: you name the story spine, lay out the chapters with VOD times on the job sheet, and then pick the Shorts from inside those chapters. That's what keeps the long-form from becoming an afterthought. Do AGENTS.md, Steps 1 and 2 once first (brand/ folder and VOICE.md). The Taste setup (Step 2b, TASTE.md) is optional. If your human has no direction yet, use the fallback in those steps. If your human can't answer right now, proceed with that fallback, log the gates as skipped, and show your human the results before anything is posted. The long-form uses the same brand kit and voice as the Shorts, so the channel looks and sounds like one creator. Prefer `python3 tools/make_cutlist.py --only LF` (it writes the long-form cut list from the chapters; `--only HL` does the same for a highlights video, from its moments) and then `python3 tools/render_longform.py cutlists/LF.json` (fields: `templates/cutlist_longform_example.json`); the recipes below are the manual fallback.
 
@@ -70,7 +70,7 @@ Order of making is different from order of planning: you plan the chapters first
 
 ## 3A. Story video or highlights video?
 
-By default the job is one long-form story (sections 3 and 4); that is the "story video" below. When a stream also has strong moments that need no setup, you can make a second long-form, a "highlights video", from them. The job sheet and the done card track two long-form slots side by side: **LF** (the story video, planned from chapters) and **HL** (the highlights video, planned from moments with `vod_in`, `vod_out` and a short `why`). Both are optional: a stream may give a story video, a highlights video, both, or neither. Each slot must end made, skipped with a written reason ("two Shorts is enough" is not a reason by itself), or waiting (`python3 tools/job.py mark HL made --file PATH`, `skipped --reason "..."` or `waiting --on "..."`). `python3 tools/make_cutlist.py --only HL` writes `cutlists/HL.json` from the moments, and you render it with `render_longform.py` the same way as LF. The story spine is needed only when you make a story video. Which path? Walk-down if your human chose it, otherwise Quick (no answer means Quick). Each path below stands on its own.
+By default the job has two long-form slots. The first is the story video (sections 3 and 4). The second is a "highlights video", made from strong moments that need no setup. The job sheet and the done card track two long-form slots side by side: **LF** (the story video, planned from chapters) and **HL** (the highlights video, planned from moments with `vod_in`, `vod_out` and a short `why`). Both are optional: a stream may give a story video, a highlights video, both, or neither. Each slot must end made, skipped with a written reason ("two Shorts is enough" is not a reason by itself), or waiting (`python3 tools/job.py mark HL made --file PATH`, `skipped --reason "..."` or `waiting --on "..."`). `python3 tools/make_cutlist.py --only HL` writes `cutlists/HL.json` from the moments, and you render it with `render_longform.py` the same way as LF. The story spine is needed only when you make a story video. Which path? Walk-down if your human chose it, otherwise Quick (no answer means Quick). Each path below stands on its own.
 
 ### Quick path
 

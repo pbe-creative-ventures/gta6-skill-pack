@@ -2,7 +2,8 @@
 name: gta6-skill-pack
 description: >-
   PBE's GTA 6 Skill Pack. Use when turning a gaming stream VOD you own, or have
-  permission to use, into YouTube Shorts, Reels, and a long-form story, with the
+  permission to use, into YouTube Shorts, Reels, and two long-forms (a story video and a
+  highlights montage), with the
   creator's branding, word-by-word captions, phone-style covers, the included
   sound pack, and a human approval step before anything is posted. Use when
   someone says "GTA 6 skill pack", "PBE's GTA 6 Skill Pack", "clip this stream",

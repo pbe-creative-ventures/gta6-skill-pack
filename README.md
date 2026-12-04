@@ -2,6 +2,8 @@
 
 Take a stream you own, or have permission to use. Your Agent edits it into finished, branded Shorts plus two long-forms: a story video and a highlights montage, with real cuts, pacing, captions, covers and sound, not just raw clips with subtitles. The first pass is a start: you walk it down together, and nothing posts without your yes.
 
+Tested in real runs by Agents on Muse, Dot and Grok Bot.
+
 <p align="center">
   <img src="assets/demo/npcs-fight-back-wide.gif" alt="A 29-second mini-arc Short made with the pack: THE NPCS FIGHT BACK, three beats on the thread ME VS. EVERY NPC TODAY" width="880">
   <br>
@@ -86,7 +88,7 @@ A website-only chat box is not enough. The Agent has to run commands on your com
 ## What you get
 
 <p align="center">
-  <img src="assets/brand/what-you-get.png" alt="Shorts: edited vertical Shorts. Long-form: an edited 16:9 story that ties those Shorts together. Your branding: the edits use your logo, colors, handles, and any 3D models or custom graphics. Packaging: titles, descriptions, hashtags and keywords, plus links to your other content. Two ways to start: a quick path with built-in picks and looks, or a walk-down path with a few questions first. Taste sheet (optional): three short questions that help your agent pick moments you'd actually clip. Eight sounds: free to use, even in monetized videos, with no credit needed. Already pay for editing, sound or music tools? Use them. The pack's free tools are the floor, not the ceiling." width="100%">
+  <img src="assets/brand/what-you-get.png" alt="Shorts: edited vertical Shorts. Long-forms: two edited 16:9 videos, a story video that ties those Shorts together and a highlights montage. Your branding: the edits use your logo, colors, handles, and any 3D models or custom graphics. Packaging: titles, descriptions, hashtags and keywords, plus links to your other content. Two ways to start: a quick path with built-in picks and looks, or a walk-down path with a few questions first. Taste sheet (optional): three short questions that help your agent pick moments you'd actually clip. Eight sounds: free to use, even in monetized videos, with no credit needed. Already pay for editing, sound or music tools? Use them. The pack's free tools are the floor, not the ceiling." width="100%">
 </p>
 
 <details>
@@ -109,7 +111,7 @@ Already pay for editing, sound or music tools? Use them. The pack’s free tools
 **From one VOD to a post you approve.**
 
 <p align="center">
-  <img src="assets/brand/how-it-works.png" alt="01 Your agent asks how you want to start: quick, or a few questions first. Then it takes a VOD you own, or have permission to use. 02 Your agent picks moments by story lines, then cuts Shorts and a long-form that ties them together. 03 Edits use your branding: your logos, colors, handles, and any 3D models or graphics you already have and use, plus the eight sounds. 04 You get packaging suggestions. You approve them, then you post." width="100%">
+  <img src="assets/brand/how-it-works.png" alt="01 Your agent asks how you want to start: quick, or a few questions first. Then it takes a VOD you own, or have permission to use. 02 Your agent picks moments by story lines, then cuts two long-forms (a story video that ties them together and a highlights montage) and the Shorts. 03 Edits use your branding: your logos, colors, handles, and any 3D models or graphics you already have and use, plus the eight sounds. 04 You get packaging suggestions. You approve them, then you post." width="100%">
 </p>
 
 After the first pass, you look the cuts over — with your Agent if you want — and then you post. Nobody at PBE reviews your videos.

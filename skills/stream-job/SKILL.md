@@ -1,7 +1,7 @@
 ---
 name: stream-job
 description: >-
-  Use first, whenever you turn a creator's gaming stream VOD into Shorts and a long-form
+  Use first, whenever you turn a creator's gaming stream VOD into Shorts and two long-forms
   with PBE's GTA 6 Skill Pack. It sets the finish line, the story-first order, the Quick and
   Walk-down paths, and the job sheet you fill in and read back. The craft lives in the Shorts
   and long-form skills; this skill decides what gets made and when you're done.
@@ -18,7 +18,7 @@ An agent on an earlier version cut two good Shorts from a stream and stopped. It
 
 ## The job, in one line
 
-**One stream in → Shorts plus a long-form that ties them together, each with a cover and packaging, plus a touch-up list for your human.** There are two long-form slots, both optional: **LF**, the story video (planned from chapters), and **HL**, the highlights video (planned from moments that land with no setup; long-form skill, sections 3A and 3B). A stream may give one, both or neither. Any piece you don't make is skipped *with a written reason* or *waiting on your human*. Nothing just goes missing.
+**One stream in → Shorts plus two long-forms (a story video that ties them together and a highlights video), each with a cover and packaging, plus a touch-up list for your human.** There are two long-form slots, both optional: **LF**, the story video (planned from chapters), and **HL**, the highlights video (planned from moments that land with no setup; long-form skill, sections 3A and 3B). A stream may give one, both or neither. Any piece you don't make is skipped *with a written reason* or *waiting on your human*. Nothing just goes missing.
 
 ## The order
 
@@ -68,7 +68,7 @@ Everything else is a ruling: decide, write it down, keep going.
 
 | What it sounds like | The answer |
 |---|---|
-| "Two Shorts is enough." | The job is Shorts plus a long-form, or a written reason why there isn't one. |
+| "Two Shorts is enough." | The job is Shorts plus the long-forms (LF and HL), or a written reason for each one that isn't made. |
 | "The long-form is optional." | It's skippable, with a reason on the job sheet. It isn't forgettable. |
 | "I'll find the story after I cut the Shorts." | Story first. The Shorts come from inside the chapters. |
 | "There isn't a story in this stream." | Look for the complaint or goal your creator keeps coming back to. If there truly isn't one, write that down as the reason. |
