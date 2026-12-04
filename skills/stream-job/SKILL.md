@@ -94,6 +94,7 @@ Before you show anything, do the self-check in AGENTS.md, Step 4, item 8: view y
 | The spine, chapters, long-form structure | skills/gaming-stream-longform/SKILL.md, sections 3 and 4 |
 | What counts as a moment, your human's live reactions, the activity scan, the moment checklist | skills/gaming-stream-shorts/SKILL.md, sections 3A to 3D (each has a Quick and a Walk-down path) |
 | Story video vs highlights video, the cold-landing test, edit style by video type, length and the final say | skills/gaming-stream-longform/SKILL.md, sections 3A, 3B, 6A and 2A |
+| How to apply zooms, slow-mo, freezes, replays, labels and sound hits; where to find licensed sounds | skills/gaming-stream-longform/SKILL.md, sections 6B, 6C and 11 (L7 to L13); skills/gaming-stream-shorts/SKILL.md, sections 7A, 7B and 14 (R16 to R22) |
 | A filled-in job sheet from a real stream | examples/job-example/ (JOB.md and job.json) |
 | Job sheet commands | `python3 tools/job.py --help` |
 | Whole-stream scan that can resume | `python3 tools/scan_stream.py --help` |

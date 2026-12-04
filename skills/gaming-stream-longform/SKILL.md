@@ -128,7 +128,7 @@ Chapters should match the acts, start at 0:00, run at least 10 seconds each, and
 2. Duck or dip the game a little under a packed sound, about 3 to 6 dB, so the hit reads on a phone speaker.
 3. Put a sound on the frame where the action happens. The impact sounds in the pack (slow-mo sub drop, gong, glass break, car crash) work best exactly on the cut or the hit.
 4. One or two well-placed sounds beat a sound on every cut. If the real reaction is funny or strong, let it play.
-5. Only royalty-free or pack sounds. Credit any music bed in the description, with the source and licence.
+5. Only royalty-free or pack sounds. Credit any music bed in the description, with the source and licence. How to find and log them: section 6C.
 6. Check the mix on a phone speaker, not only on headphones.
 
 ## 6A. Editing style for each video type
@@ -137,11 +137,131 @@ Which path? Walk-down if your human chose it, otherwise Quick (no answer means Q
 
 ### Quick path
 
-A story video stays light. Let the game audio and the human's voice carry it, use chapter cards, and add effects rarely. A highlights video can use the full toolkit: zooms, slow motion, freeze frames, replays, sound hits and punchy captions. Every effect must make the payoff hit harder, never cover a weak moment. Use the human's own spoken words as sound hits before stock sounds, and use only sounds licensed for reuse (CC0, CC BY with credit, or public domain).
+A story video stays light. Let the game audio and the human's voice carry it, use chapter cards, and add effects rarely. A highlights video can use the full toolkit: zooms, slow motion, freeze frames, replays, sound hits and punchy captions. Every effect must make the payoff hit harder, never cover a weak moment. Use the human's own spoken words as sound hits before stock sounds, and use only sounds licensed for reuse (CC0, CC BY with credit, or public domain). How to apply the toolkit: section 6B. Where to find more licensed sounds: section 6C.
 
 ### Walk-down path
 
-A story video stays light, carried by the game audio and the human's voice, with chapter cards and rare effects. A highlights video can use the full toolkit: zooms, slow motion, freeze frames, replays, sound hits and punchy captions, but every effect must make the payoff hit harder. Show your human one moment edited two ways, light and full, and ask which fits their channel. Play any new sound for them on its own before using it, and use only sounds licensed for reuse (CC0, CC BY with credit, or public domain).
+A story video stays light, carried by the game audio and the human's voice, with chapter cards and rare effects. A highlights video can use the full toolkit: zooms, slow motion, freeze frames, replays, sound hits and punchy captions, but every effect must make the payoff hit harder. Show your human one moment edited two ways, light and full, and ask which fits their channel. Play any new sound for them on its own before using it, and use only sounds licensed for reuse (CC0, CC BY with credit, or public domain). How to apply the toolkit: section 6B. Where to find more licensed sounds: section 6C.
+
+## 6B. How to apply the edit toolkit
+
+Which path? Walk-down if your human chose it, otherwise Quick (no answer means Quick). Each path below stands on its own.
+
+### Quick path
+
+Treat these recipes as the minimum standard. If you have no better option, use the base example exactly as written. Then add your human's personal touches wherever you can, such as using their own spoken words as a sound hit, matching their channel colors or caption style, or repeating a running joke from their earlier videos.
+
+Every effect must make the payoff hit harder, never cover a weak moment. Don't add effects to hide a weak moment.
+
+The copy-paste commands are in section 11, L7 to L13. Run them from the pack root so `fonts/` and `sounds/` resolve. `render_longform.py` cannot apply a punch-in, a push-in zoom, slow motion, a freeze frame, an instant replay, an on-screen label or arrow, or a silence before the payoff. Do those with the hand-ffmpeg recipes (L7 to L11 and L13), then join with L6 and run the QA checks in section 9. The renderer can still mix pack sounds from the cut list (`sounds`) and burn captions. Use L12 when you need to place a hit, or a word from the human's voice, by hand.
+
+Light default:
+
+1. On a story video, add effects rarely, or not at all. Chapter cards and captions are enough unless one payoff truly needs a single punch-in, a short slow-mo, or a sound hit.
+2. On a highlights video, use at most one slow-mo or punch-in and one sound hit on the payoff, plus captions. Skip the freeze, the replay, and extra labels unless a stranger would miss the detail without one.
+
+Concrete recipes (all in section 11):
+
+1. **Punch-in or push-in (L7).** A punch-in is a tight 1.15x to 1.25x crop on the impact or the subject, held under 1 second. A push-in slowly moves from 1.0x to about 1.25x over the beat. Check that the subject is not cut off.
+2. **Slow motion (L8).** Slow the key 1 to 2 seconds around the payoff to 0.5x. Try the smoother option (L8b) first; if it fails, looks smeary, or takes too long, use the basic option (L8a).
+3. **Freeze frame (L9).** Hold the peak frame for 0.3 to 0.8 seconds, only if it adds a beat of suspense. Add a hit sound or a one-word label if it helps.
+4. **Instant replay (L10).** Play the moment in real time first, then repeat the key 1 to 2 seconds at 0.5x from a tighter crop, once, with a REPLAY label. Skip this if the payoff is a line of speech rather than something visual.
+5. **Label or arrow (L11).** One or two words, placed where they don't cover the face, the minimap, or the payoff. Use an arrow only if a stranger would miss the detail.
+6. **Sound hit (L12).** Use the human's own spoken words first: cut the word or shout from the VOD and place it on the payoff. If you still need a stock sound, use a pack sound (`sounds/wav/`, see section 6C) on the action frame, under the voice, starting around -14 to -16 dB, and duck the game about 3 to 6 dB under the hit.
+7. **One silence before the payoff (L13).** Hold a still, or dip the audio to silence, for about 0.3 to 0.5 seconds just before the payoff, then cut to the hit. Don't do this on every moment.
+
+If a recipe in section 11 won't run, or you need an effect those recipes don't cover:
+
+1. Name the effect and why it helps the payoff.
+2. Search for a current, free, scriptable way to do it (an ffmpeg filter, an open-source editor you can run from the command line, or a tool your human already pays for and has allowed you to use).
+3. Tell your human the name, the cost, and the licence BEFORE you use it. On the Quick path, use only free tools unless they already have a paid one you're allowed to use, and say so.
+4. Test it on one 5-second clip and watch the result.
+5. Keep the pack's QA checks (loudness, flashes, caption sync, section 9). Don't skip a check because a new tool wrote the file.
+
+### Walk-down path
+
+Treat these recipes as the minimum standard. If you have no better option, use the base example exactly as written. Then add your human's personal touches wherever you can, such as using their own spoken words as a sound hit, matching their channel colors or caption style, or repeating a running joke from their earlier videos.
+
+Every effect must make the payoff hit harder, never cover a weak moment. Don't add effects to hide a weak moment.
+
+The copy-paste commands are in section 11, L7 to L13. Run them from the pack root so `fonts/` and `sounds/` resolve. `render_longform.py` cannot apply a punch-in, a push-in zoom, slow motion, a freeze frame, an instant replay, an on-screen label or arrow, or a silence before the payoff. Do those with the hand-ffmpeg recipes (L7 to L11 and L13), then join with L6 and run the QA checks in section 9. The renderer can still mix pack sounds from the cut list (`sounds`) and burn captions. Use L12 when you need to place a hit, or a word from the human's voice, by hand.
+
+Pick one strong moment from this stream. Edit it two ways and show both to your human:
+
+1. **Light:** captions, and at most one slow-mo or punch-in and one sound hit on the payoff.
+2. **Full:** a slow-mo or punch-in, a freeze or a replay, a label or arrow if a stranger would miss the detail, a sound hit, and one short silence before the payoff.
+
+Ask which fits their channel. Follow that pick for the rest of this video, and write their reasons down for next time.
+
+Concrete recipes (all in section 11):
+
+1. **Punch-in or push-in (L7).** A punch-in is a tight 1.15x to 1.25x crop on the impact or the subject, held under 1 second. A push-in slowly moves from 1.0x to about 1.25x over the beat. Check that the subject is not cut off.
+2. **Slow motion (L8).** Slow the key 1 to 2 seconds around the payoff to 0.5x. Try the smoother option (L8b) first; if it fails, looks smeary, or takes too long, use the basic option (L8a).
+3. **Freeze frame (L9).** Hold the peak frame for 0.3 to 0.8 seconds, only if it adds a beat of suspense. Add a hit sound or a one-word label if it helps.
+4. **Instant replay (L10).** Play the moment in real time first, then repeat the key 1 to 2 seconds at 0.5x from a tighter crop, once, with a REPLAY label. Skip this if the payoff is a line of speech rather than something visual.
+5. **Label or arrow (L11).** One or two words, placed where they don't cover the face, the minimap, or the payoff. Use an arrow only if a stranger would miss the detail.
+6. **Sound hit (L12).** Use the human's own spoken words first: cut the word or shout from the VOD and place it on the payoff. If you still need a stock sound, use a pack sound (`sounds/wav/`, see section 6C) on the action frame, under the voice, starting around -14 to -16 dB, and duck the game about 3 to 6 dB under the hit.
+7. **One silence before the payoff (L13).** Hold a still, or dip the audio to silence, for about 0.3 to 0.5 seconds just before the payoff, then cut to the hit. Don't do this on every moment.
+
+If a recipe in section 11 won't run, or you need an effect those recipes don't cover:
+
+1. Name the effect and why it helps the payoff.
+2. Search for a current, free, scriptable way to do it (an ffmpeg filter, an open-source editor you can run from the command line, or a tool your human already pays for and has allowed you to use).
+3. Tell your human the name, the cost, and the licence, and wait for a yes before you use a paid tool. If they say no, stay on the free recipes in section 11.
+4. Test it on one 5-second clip and watch the result together if they want to see it.
+5. Keep the pack's QA checks (loudness, flashes, caption sync, section 9). Don't skip a check because a new tool wrote the file.
+
+## 6C. Finding and logging licensed sounds
+
+Which path? Walk-down if your human chose it, otherwise Quick (no answer means Quick). Each path below stands on its own.
+
+### Quick path
+
+Use only sounds licensed for reuse: CC0, CC BY with the credit written down, or public domain. Famous meme sounds (the ones people already know from other videos) are rarely free. Don't grab them from a random video or a "meme sound" pack unless the page for that exact file shows CC0, CC BY, or public domain.
+
+1. **The human's own spoken words first.** If they already said the reaction (a shout, a catchphrase, a short line), cut that word or line from the VOD and use it as the hit (L12) before any stock sound.
+2. **Next, the pack's 8 sounds** in `sounds/wav/`. `sounds/README.md` says what each is good for. `sounds/LICENSE.md` has the CC0 sources.
+3. **If you still need something the pack doesn't have,** search a library that lets you filter by licence. Freesound and Wikimedia Commons both do. Open the licence page for the exact file before you download it. If it is not CC0, CC BY (you must write the credit line), or public domain, skip it.
+4. If you generate a sound with a tool, read that tool's licence, log the tool and settings, and don't use it if the licence forbids this kind of video.
+5. A paid sound pack is your human's call, not yours to buy.
+6. Listen to every new sound on its own, before you drop it in the cut. If it doesn't read as itself on a phone speaker, skip it.
+7. Log every non-pack sound in a SOURCES file next to the job (use `templates/SOURCES.md`). Pack sounds are already credited in `sounds/LICENSE.md`; still note which ones you used.
+8. Mix: under the voice, start around -14 to -16 dB, duck the game 3 to 6 dB under the hit, and put the hit on the action frame (L12). Run `loudness_check`.
+
+SOURCES file format (one block per sound):
+
+```
+- File: work/sounds/whoosh.wav
+  Title: ...
+  Source: https://freesound.org/people/.../sounds/.../
+  Licence: CC0 1.0
+  Credit line (if CC BY): ...
+  Used at: HL H1, 0:12 (impact)
+```
+
+### Walk-down path
+
+Use only sounds licensed for reuse: CC0, CC BY with the credit written down, or public domain. Famous meme sounds (the ones people already know from other videos) are rarely free. Don't grab them from a random video or a "meme sound" pack unless the page for that exact file shows CC0, CC BY, or public domain.
+
+1. **The human's own spoken words first.** If they already said the reaction (a shout, a catchphrase, a short line), cut that word or line from the VOD and use it as the hit (L12) before any stock sound.
+2. **Next, the pack's 8 sounds** in `sounds/wav/`. `sounds/README.md` says what each is good for. `sounds/LICENSE.md` has the CC0 sources.
+3. **If you still need something the pack doesn't have,** search a library that lets you filter by licence. Freesound and Wikimedia Commons both do. Open the licence page for the exact file before you download it. If it is not CC0, CC BY (you must write the credit line), or public domain, skip it.
+4. If you generate a sound with a tool, read that tool's licence, log the tool and settings, and don't use it if the licence forbids this kind of video.
+5. A paid sound pack is your human's call, not yours to buy.
+6. Listen to every new sound on its own, and play it for your human on its own, before it goes in the cut. If it doesn't read as itself on a phone speaker, skip it. If they want a famous meme sound, tell them it is rarely free, show the licence you found (or that you didn't find one), and don't use it without their clear go-ahead.
+7. Log every non-pack sound in a SOURCES file next to the job (use `templates/SOURCES.md`). Pack sounds are already credited in `sounds/LICENSE.md`; still note which ones you used.
+8. Mix: under the voice, start around -14 to -16 dB, duck the game 3 to 6 dB under the hit, and put the hit on the action frame (L12). Run `loudness_check`.
+
+SOURCES file format (one block per sound):
+
+```
+- File: work/sounds/whoosh.wav
+  Title: ...
+  Source: https://freesound.org/people/.../sounds/.../
+  Licence: CC0 1.0
+  Credit line (if CC BY): ...
+  Used at: HL H1, 0:12 (impact)
+```
 
 ## 7. Branding
 
@@ -179,6 +299,7 @@ Offer the creator a short package they can accept, change or reject. Do not uplo
 11. The packaging set (title options, description, chapters, thumbnails, pinned comment, cross-link plan) is ready for the creator to approve.
 12. Creator approval of the final file and all of its text before anything is uploaded, sent or shared.
 13. If you also made a highlights video: every moment in it passed the cold-landing test (3B), no moment appears in both videos (3A), and the length was checked against 2A.
+14. Every added sound is logged in the job's SOURCES file, or is from the pack, and every effect still lets the payoff read (sections 6B and 6C).
 
 ## 10. How this pairs with Shorts
 
@@ -235,3 +356,78 @@ python3 tools/sync_check.py ref master.mp4 work/raw.mp4 --final-start T_IN_MASTE
 python3 tools/flash_check.py master.mp4
 ```
 
+L7 to L13 apply the edit toolkit (section 6B) by hand. `render_longform.py` does not do these yet: punch-in or push-in zoom, slow motion, freeze frame, instant replay, on-screen labels or arrows, or a silence before the payoff. Cut those pieces with the recipes below, then join with L6 (or the concat line in the recipe) and run the QA checks in section 9. Pack sounds on the cut list still work in the renderer (`sounds: [{"file": "...", "at": ..., "db": ...}]`); use L12 when you need to place a hit or a word from the human's voice yourself. Replace values in CAPS. Run the commands from the pack root so `fonts/` and `sounds/` resolve. The numbers below are for 16:9 (1920x1080). For a vertical Short, use 1080x1920, keep labels out of the top 288 px and the bottom 672 px (Shorts skill, section 5), and see R16 to R22 in that skill's section 14.
+
+L7. Punch-in or push-in zoom. A punch-in is a tight 1.25x crop (1.15x is the soft end; round crop width and height to even numbers). Change the crop `x` and `y` if the subject is not in the centre. A push-in slowly moves from 1.0x to 1.25x over DUR seconds (change the `t/2` to match DUR, in seconds).
+```
+# Static punch-in, 1.25x, centred (16:9). 1920/1.25=1536, 1080/1.25=864.
+ffmpeg -ss IN -t DUR -i work/raw.mp4 \
+  -vf "scale=1920:1080:flags=lanczos,crop=1536:864:(1920-1536)/2:(1080-864)/2,scale=1920:1080:flags=lanczos,unsharp=5:5:0.4,fps=FPS,format=yuv420p" \
+  -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_punch.mkv
+
+# Push-in from 1.0x to 1.25x over 2 seconds (16:9). Change t/2 if DUR is not 2.
+ffmpeg -ss IN -t 2 -i work/raw.mp4 \
+  -vf "scale=1920:1080:flags=lanczos,scale=w='trunc(1920*(1+0.25*t/2)/2)*2':h='trunc(1080*(1+0.25*t/2)/2)*2':eval=frame:flags=lanczos,crop=1920:1080,unsharp=5:5:0.4,fps=FPS,format=yuv420p" \
+  -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_push.mkv
+```
+
+L8. Slow motion at 0.5x. A 2-second slice becomes 4 seconds. For 0.5x, `setpts=2.0*PTS` and `atempo=0.5`. `atempo` accepts 0.5 to 2.0; for slower than 0.5x, chain it (0.25x is `atempo=0.5,atempo=0.5`). Try L8b first; if it fails, looks smeary, or takes too long, use L8a. L8b is slower to render (a 2-second 1080p slice took about 30 seconds in testing).
+```
+# L8a. Basic 0.5x.
+ffmpeg -ss IN -t 2 -i work/raw.mp4 \
+  -filter_complex "[0:v]setpts=2.0*PTS,fps=FPS,format=yuv420p[v];[0:a]atempo=0.5[a]" \
+  -map "[v]" -map "[a]" -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_slow.mkv
+
+# L8b. Smoother 0.5x (invents in-between frames, then slows).
+ffmpeg -ss IN -t 2 -i work/raw.mp4 \
+  -filter_complex "[0:v]minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:vsbmc=1,setpts=2.0*PTS,fps=FPS,format=yuv420p[v];[0:a]atempo=0.5[a]" \
+  -map "[v]" -map "[a]" -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_slow_smooth.mkv
+```
+
+L9. Freeze the last frame of a short slice (here 1 second of footage plus a 0.5-second hold). For a 0.3 to 0.8 second hold, change `stop_duration` and `pad_dur`, and set `-t` to slice plus hold. The hold is silent unless you add a sound with L12 afterwards.
+```
+ffmpeg -ss IN -t 1 -i work/raw.mp4 \
+  -filter_complex "[0:v]scale=1920:1080:flags=lanczos,fps=FPS,format=yuv420p,tpad=stop_mode=clone:stop_duration=0.5[v];[0:a]apad=pad_dur=0.5[a]" \
+  -map "[v]" -map "[a]" -t 1.5 -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_freeze.mkv
+```
+
+L10. Instant replay: real time first, then the key 1.5 seconds at 0.5x from a 1.25x crop, with a REPLAY label. `KEY_IN` is the start of the key slice in the source.
+```
+ffmpeg -ss IN -t 2 -i work/raw.mp4 \
+  -vf "scale=1920:1080:flags=lanczos,fps=FPS,format=yuv420p" \
+  -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_live.mkv
+ffmpeg -ss KEY_IN -t 1.5 -i work/raw.mp4 \
+  -filter_complex "[0:v]scale=1920:1080:flags=lanczos,crop=1536:864:(1920-1536)/2:(1080-864)/2,scale=1920:1080:flags=lanczos,setpts=2.0*PTS,fps=FPS,format=yuv420p,drawtext=fontfile=fonts/Montserrat-Black.ttf:text='REPLAY':fontcolor=white:fontsize=64:borderw=4:bordercolor=black:x=(w-text_w)/2:y=80[v];[0:a]atempo=0.5[a]" \
+  -map "[v]" -map "[a]" -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_replay.mkv
+printf "file 'parts/NN_live.mkv'\nfile 'parts/NN_replay.mkv'\n" > parts/NN_replay.txt
+ffmpeg -f concat -safe 0 -i parts/NN_replay.txt -c copy parts/NN_live_and_replay.mkv
+```
+
+L11. On-screen label and arrow. First make a small downward-pointing arrow (once per job). Then overlay a one- or two-word label and the arrow. Loop the arrow so the overlay lasts the whole clip (`-loop 1` and `-t DUR`). In the `overlay` filter, `W` and `w` are ffmpeg's own width variables (output and overlay), not the frame size. Place the label so it doesn't cover the face, the minimap, or the payoff. For a Short, put the label around y=320, not in the top 288 px or the bottom 672 px.
+```
+ffmpeg -f lavfi -i "color=c=black@0.0:s=80x120:d=1:r=1,format=rgba" -frames:v 1 \
+  -vf "geq=r=255:g=200:b=0:a='if(lte(Y\,H-1-(2*H/W)*abs(X-W/2)),255,0)'" work/arrow.png
+ffmpeg -ss IN -t DUR -i work/raw.mp4 -loop 1 -i work/arrow.png -filter_complex \
+  "[0:v]scale=1920:1080:flags=lanczos,fps=FPS,format=yuv420p,drawtext=fontfile=fonts/Montserrat-Black.ttf:text='LOOK HERE':fontcolor=white:fontsize=56:borderw=4:bordercolor=black:x=(w-text_w)/2:y=120[v1];[v1][1:v]overlay=x=(W-w)/2:y=200:shortest=1[v]" \
+  -map "[v]" -map 0:a -t DUR -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_label.mkv
+```
+
+L12. Sound-hit placement. Cut a word or shout from the VOD first (times from the transcript, `scan/words.json`), and prefer this over a stock sound. Then place the hit at AT seconds into the clip (here 1.0 s = `adelay=1000`). `HIT.wav` may be `work/word_hit.wav` or a pack sound such as `sounds/wav/PBE_03_slow-mo-sub-drop.wav`. `volume=0.25` on the hit is about -12 dB; start around 0.20 to 0.25 (-14 to -12 dB) and only go louder if it disappears on a phone. Duck the game to 0.6 (about -4 dB) while the hit plays (set the end time to AT plus the hit's length).
+```
+ffmpeg -ss WORD_IN -t WORD_DUR -i work/raw.mp4 -vn -ac 2 -ar 48000 work/word_hit.wav
+ffmpeg -ss IN -t DUR -i work/raw.mp4 -i HIT.wav -filter_complex \
+  "[1:a]adelay=1000:all=1,volume=0.25[hit];[0:a]volume=enable='between(t,1.0,2.8)':volume=0.6[game];[game][hit]amix=inputs=2:duration=first:dropout_transition=0[a]" \
+  -map 0:v -map "[a]" -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_hit.mkv
+```
+
+L13. One silence (or a still) for 0.4 seconds just before the payoff, then the payoff. The example uses a payoff at 2 seconds and a 2-second payoff slice. Change `2`, `2.4` (`PAY_IN` + 0.4), and the second `-t` to match your times. The first command holds the last frame of the setup and goes silent for 0.4 seconds.
+```
+ffmpeg -ss 0 -t 2 -i work/raw.mp4 \
+  -filter_complex "[0:v]scale=1920:1080:flags=lanczos,fps=FPS,format=yuv420p,tpad=stop_mode=clone:stop_duration=0.4[v];[0:a]apad=pad_dur=0.4,volume=enable='gte(t,2)':volume=0[a]" \
+  -map "[v]" -map "[a]" -t 2.4 -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_pre.mkv
+ffmpeg -ss 2 -t 2 -i work/raw.mp4 \
+  -vf "scale=1920:1080:flags=lanczos,fps=FPS,format=yuv420p" \
+  -c:v libx264 -crf 16 -preset veryfast -c:a pcm_s16le -ar 48000 -ac 2 parts/NN_payoff.mkv
+printf "file 'parts/NN_pre.mkv'\nfile 'parts/NN_payoff.mkv'\n" > parts/NN_rhythm.txt
+ffmpeg -f concat -safe 0 -i parts/NN_rhythm.txt -c copy parts/NN_silence_then_payoff.mkv
+```
