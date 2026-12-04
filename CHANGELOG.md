@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased (draft): moment-finding and highlights lessons
+## Unreleased (draft): fixes from the Dec 4 test run
+
+1. **Read the whole pack first** (AGENTS.md, opening line; stream-job). Don't compare with an older version or work from a list of changes.
+2. **One order everywhere:** long-form(s) finished and exported first, then Shorts (AGENTS.md Step 4, stream-job, Shorts and long-form skills, make_cutlist). `preflight.py` / `render_short.py` refuse a Short until LF (and HL, if planned) is `made` with its file on disk. Shorts-only jobs and `"standalone": true` Shorts are not held up. Cut lists now carry `short_id`.
+3. **Checker fix:** a Short marked `skipped` (for example after `job.py make longforms`) no longer fails `check` or `make_cutlist` for its blank starter beats.
+4. **Crop fits the source:** the default vertical crop is sized from the source (1080p: 760x1020 at y=60; 720p: 506x680 at y=40) in `make_cutlist.py`, `preflight.py` and `render_short.py`. A `window` you write still wins.
+5. **Self-check before your human sees anything** (AGENTS.md Step 4 item 8, stream-job, Shorts QA 21, long-form QA 15, done card boxes): watch the export at phone size, find where the punchline lands, check what happens in the game against the footage, play the payoff caption with sound.
+6. **Wide visual pass is the default** next to the transcript (one frame every 10 s, about 500 frames at most, then closer where something shows up): Shorts skill 3 and 3C, long-form skill 3, AGENTS.md, stream-job.
+7. New `tests/test_pack_fixes.py` (12 fast checks, no rendering).
 
 1. **What counts as a moment** (Shorts skill, 3A). A moment is a payoff that breaks what the viewer expects. Quick path and Walk-down path, goal-neutral: the agent never assumes the goal is comedy.
 2. **Your human's live reactions** (Shorts skill, 3B). "Clip that", surprise and sudden tone changes are the best clues.

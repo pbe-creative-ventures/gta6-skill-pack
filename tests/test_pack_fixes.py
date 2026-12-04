@@ -175,5 +175,14 @@ class LongFormFirst(unittest.TestCase):
             self.assertFalse([e for e in E if "long-form first order" in e], E)
 
 
+class SelfCheckOnDoneCard(unittest.TestCase):
+    def test_card_lists_the_four_self_check_boxes(self):
+        import done_card as DC
+        card = DC.card_text(fresh_job(), [], [], None)
+        self.assertEqual(card.count("- [ ] I "), 4, card)
+        for needle in ("phone size", "punchline lands", "actually happens in the game", "payoff caption"):
+            self.assertIn(needle, card)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -11,7 +11,7 @@ render is not the same as a finished job.
 Prints the card and writes it (default job/DONE.md, next to the job sheet).
 Exit 0 on PASS, 1 on FAIL.
 
-After a PASS, a second agent that did not make the clips should review them
+After a PASS, you tick the self-check boxes on the card, and then a second agent that did not make the clips should review them
 (skills/fresh-eyes/SKILL.md) before your human sees them.
 """
 import json, sys
@@ -60,6 +60,14 @@ def card_text(job, errors, warnings, base):
         L.append(f"Touch-up list: {touch.get('file')} ({touch.get('status')})")
     else:
         L.append("Write a short list of anything you could not check yourself (listening on a phone, words fixed by hand, a crop that needs their eye) and mark it on the job sheet.")
+    L += ["", "## Self-check (you do this before your human sees anything)", "",
+          "Your human gives direction and points to moments. They should not have to ask you to check. Tick each box for the long-form(s) and every Short listed on this card.",
+          "",
+          "- [ ] I watched the finished export at phone size, start to finish.",
+          "- [ ] I found where the punchline lands, and it lands clearly, not cut off or buried.",
+          "- [ ] I checked what actually happens in the game against the footage. My title, captions and notes claim only what the footage shows.",
+          "- [ ] I played the payoff caption with the sound on. The words match what is said and appear on time.",
+          ""]
     L += ["", "## Fresh eyes", "",
           "Before your human sees the files, a second agent that did **not** make the clips should review them. Follow `skills/fresh-eyes/SKILL.md`. This card is not that review; it only checks that every output is accounted for.",
           ""]
@@ -82,10 +90,10 @@ def card_text(job, errors, warnings, base):
             L.append("Waiting: " + "; ".join(
                 f"{did} on {d.get('on')}" for did, kind, d in joblib.deliverables(job) if d.get("status") == "waiting"
             ))
-            L.append("Next: close the waiting items (or keep waiting), then the fresh-eyes review, then hand your human the files.")
+            L.append("Next: close the waiting items (or keep waiting), tick the self-check boxes, then the fresh-eyes review, then hand your human the files.")
         else:
             L.append("**PASS:** every deliverable is made or skipped with a reason, and nothing is still waiting.")
-            L.append("Next: the fresh-eyes review, then hand your human the files, the rulings, this card and the touch-up list.")
+            L.append("Next: tick the self-check boxes, then the fresh-eyes review, then hand your human the files, the rulings, this card and the touch-up list.")
     return "\n".join(L) + "\n"
 
 

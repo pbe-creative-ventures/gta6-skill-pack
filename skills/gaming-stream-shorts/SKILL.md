@@ -47,12 +47,15 @@ A note for the agent reading this: loud is not the same as good. The scan signal
 
 Before you pick: the story spine is named and the long-form chapters are planned (stream-job steps 4 and 5). Pick each Short from inside a chapter and give it a `serves_spine` line on the job sheet. A moment that serves no chapter can still be a Short; mark it `"standalone": true` and say why it's worth a stranger's time.
 
+Order of making: when the job includes a long-form (LF or HL), cut and export it first, then cut the Shorts from it. `render_short.py` refuses to start until that export exists. A Shorts-only job (`job.py make shorts`, or LF and HL both skipped with a reason) and a `"standalone": true` Short are not held up.
+
 1. Start from a hint if there is one (a timestamp, a clip the streamer liked, a chat clip, a "clip that"). If your human did the optional Taste setup (README, Step 2b), read TASTE.md first and let it weight everything below, including any on/off settings in it (they are off unless your human turned them on). If there is no TASTE.md, use this section as written. Nothing is missing.
 2. Find candidates. Scan these signals and note where they cluster. They are ways to find moments, not the definition of a good one:
    1. Loudness spikes in the audio (recipe R2): screams, laughs, cheers, gasps, sudden game impacts.
    2. Transcript with word timestamps (recipe R3): exclamations, "no way", "did you see that", callouts, and also the quiet setup lines ("I have a plan", "watch this", "this'll be easy").
    3. Repeats in the transcript: the same plan, place, word or complaint coming back across the stream. That is where callbacks, running gags or themes (a running joke is one example) and mini-arcs hide.
    4. Chat velocity (recipe R4, optional): messages per 10 s; emote or "CLIP IT" spikes lag the moment by about 3 to 10 s. Chat is a bonus, not a requirement; skip it if the download fails.
+   5. **A wide visual pass, next to the transcript, on every job (section 3C).** Quiet and visual moments never show up in the audio or the words. One frame every 10 s across the whole VOD, about 500 frames at most, then closer only where something shows up.
 3. Watch it, don't just read it. The transcript mixes in NPC and cutscene dialogue with the streamer's voice. Check every candidate by watching it (a frame every 1 to 2 s, and 1 fps around the payoff) before you score it. Check the auto transcript on the key lines too: in testing, it missed or garbled the two lines the Short depended on. Listen to the setup line, the payoff line and the punchline, and fix the words by hand (or re-run that stretch with a bigger model) before you write captions.
 4. Score each candidate for story value. Each of these that is true makes it stronger, and the ones that fit VOICE.md (and TASTE.md, if there is one) count most:
    1. A setup with a payoff: we see or hear the plan, then the result.
@@ -135,7 +138,7 @@ Which path? Walk-down if your human chose it, otherwise Quick (no answer means Q
 
 ### Quick path
 
-Don't rely only on loud spikes. Break the VOD into activities and scan each one. Look for:
+Don't rely only on loud spikes. Run this scan on every job, next to the transcript read; it is not optional. First pass: one frame every 10 s across the whole VOD, capped at about 500 frames (for a longer VOD, widen the gap), reviewed as contact sheets beside the transcript. Then break the VOD into activities and scan each one closer. Say which gap you used when you hand back the list. Look for:
 
 1. Fights.
 2. Abnormal driving, either really skillful or really awful.
@@ -155,14 +158,14 @@ For each one, search the transcript for related words and look through sample fr
 Practical notes:
 
 1. **No voice or no transcript.** Some humans stream silent or with music only. If there's no voice, rely on the frame scan and the activity list. Don't skip the VOD.
-2. **How often to sample.** As a starting rate, look at one frame every 2 to 3 seconds inside each activity. When something looks promising, check it closer the way section 3.3 says (a frame every 1 to 2 s, and 1 fps around the payoff).
+2. **How often to sample.** Inside each activity the wide pass flagged, look closer: one frame every 2 to 3 seconds. When something looks promising, check it closer the way section 3.3 says (a frame every 1 to 2 s, and 1 fps around the payoff).
 3. **Where an activity starts.** Watch for HUD changes, map or vehicle changes, mission text, or scene cuts.
 4. **What to hand back.** A list with the timestamp, the activity, why it stands out, and a strength from 1 to 5, so your human can scan it fast.
 5. **Long VODs.** For a long stream (3 hours or more), scan the activities your human cares about first, and tell them how far you got if you run out of time. If you don't know what they care about, start with the activities that fill the most of the stream.
 
 ### Walk-down path
 
-Don't rely only on loud spikes. Break the VOD into activities and scan each one. Look for:
+Don't rely only on loud spikes. Run this scan on every job, next to the transcript read; it is not optional. First pass: one frame every 10 s across the whole VOD, capped at about 500 frames (for a longer VOD, widen the gap), reviewed as contact sheets beside the transcript. Then break the VOD into activities and scan each one closer. Say which gap you used when you hand back the list. Look for:
 
 1. Fights.
 2. Abnormal driving, either really skillful or really awful.
@@ -182,7 +185,7 @@ Show your human the ones you found in this session. Ask which they enjoyed most 
 Practical notes:
 
 1. **No voice or no transcript.** Some humans stream silent or with music only. If there's no voice, rely on the frame scan and the activity list. Don't skip the VOD.
-2. **How often to sample.** As a starting rate, look at one frame every 2 to 3 seconds inside each activity. When something looks promising, check it closer the way section 3.3 says (a frame every 1 to 2 s, and 1 fps around the payoff).
+2. **How often to sample.** Inside each activity the wide pass flagged, look closer: one frame every 2 to 3 seconds. When something looks promising, check it closer the way section 3.3 says (a frame every 1 to 2 s, and 1 fps around the payoff).
 3. **Where an activity starts.** Watch for HUD changes, map or vehicle changes, mission text, or scene cuts.
 4. **What to hand back.** A list with the timestamp, the activity, why it stands out, and a strength from 1 to 5, so your human can scan it fast.
 5. **Long VODs.** For a long stream (3 hours or more), scan the activities your human cares about first, and tell them how far you got if you run out of time.
@@ -473,6 +476,8 @@ SOURCES file format (one block per sound):
 
 ## 12. QA checklist (all must pass)
 
+This checklist is yours. Run it before your human sees anything; they give direction and point to moments, and shouldn't have to ask you to check.
+
 1. Stranger test: someone who never saw the stream understands what happened and why it is impressive within 3 s and by the end. For a mini-arc, they can say the thread in one line, and every beat lands its own mini-payoff.
 2. First frame is action or stakes, not setup.
 3. A/V sync: measured error under one frame on a visible and audible moment, compared against an accurate re-encode (recipe R11). Do not treat a skipped content-sync as a pass.
@@ -493,6 +498,7 @@ SOURCES file format (one block per sound):
 18. Cover: a phone-style cover was built with make_phone_cover.py (or the creator's own style was used), the hook is 3 to 5 words with no swearing, the subject reads at 540x960, and the 1080x1920 plus 540x960 files are ready. The Instagram cover and YouTube Shorts thumbnail steps in section 10 are in the posting plan.
 19. Human touch-up list: with the cut, hand your human a short, plain list of what still needs a human touch (for example: "listen once on your phone, I can't hear the swear masking", "I fixed two transcript words by hand, check them", "the blur on the beach shot needs your eye"). The human walk-down after the first pass is part of the craft, not a sign the pass failed.
 20. Every added sound is logged in the job's SOURCES file, or is from the pack, and every effect still lets the payoff read (sections 7A and 7B).
+21. Self-check before you show it: (a) watch the finished export at phone size, start to finish; (b) find where the punchline lands, and make sure it lands clearly, not cut off or buried; (c) check what actually happens in the game against the footage, so your title, captions and notes claim only what the footage shows; (d) play the payoff caption with the sound on, and the words match what is said and appear on time.
 
 
 ## 13. Guardrails

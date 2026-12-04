@@ -10,9 +10,11 @@ to pull when a beat isn't covered yet.
 
   python3 tools/make_cutlist.py --job job/job.json --dry-run            show the plan, write nothing
   python3 tools/make_cutlist.py --job job/job.json                      write cutlists/*.json
-  python3 tools/make_cutlist.py --job job/job.json --only S2 [--only LF] [--only HL]
+  python3 tools/make_cutlist.py --job job/job.json --only LF [--only HL] [--only S1 ...]
 
-Then: python3 tools/preflight.py cutlists/S1.json, and render it (render_short.py / render_longform.py).
+One order: render and export the long-form(s) first (render_longform.py, then job.py mark LF made --file PATH),
+then the Shorts (render_short.py), which refuses to start before that export exists. Shorts-only jobs and
+"standalone": true Shorts are not held up. Check a cut list with: python3 tools/preflight.py cutlists/LF.json
 The cut lists are ordinary JSON: edit x positions, sounds or the hook by hand after this if you like.
 An existing cut list is never overwritten: a second run writes S1_v2.json, S1_v3.json, ...
 and prints a loud NOTE so you render the new file, not the one you just edited.
@@ -473,6 +475,8 @@ def main():
               "out": rel(f"final/HL_{slug(hl.get('title_working') or 'highlights')}_v1.mp4")}
         plans.append(("HL", "long-form", cl, lines, problems, total,
                       f"HL \"{hl.get('title_working', '')}\" (highlights video, {len(hl['moments'])} moments)"))
+
+    plans.sort(key=lambda p: p[1] == "short")     # long-forms first in the printout: they are made first
 
     # ---- report
     for w in W:
