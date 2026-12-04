@@ -249,5 +249,14 @@ class NamedMoments(unittest.TestCase):
             self.assertTrue(any("does not name the cut" in w for w in W), W)
 
 
+class JobFlagOrder(unittest.TestCase):
+    def test_job_flag_works_after_the_command(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(run_job(d, "init", "--mode", "quick").returncode, 0)
+            r = run_job(d, "make", "shorts", "--job", "job/job.json", "--why", "test")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(json.loads((Path(d) / "job" / "job.json").read_text())["make"], "shorts")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

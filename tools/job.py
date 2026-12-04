@@ -592,6 +592,13 @@ def main(argv=None):
     p = sub.add_parser("log"); p.add_argument("event")
     p = sub.add_parser("stage"); p.add_argument("name", choices=["setup", "story", "plan", "cut", "render", "package", "done"])
     p = sub.add_parser("check"); p.add_argument("--stage", choices=["cut", "render", "done"], default="cut")
+    argv = list(sys.argv[1:] if argv is None else argv)
+    # --job is a top-level flag, but agents often type it after the command (job.py make both --job X).
+    # Move it to the front so both orders work.
+    if "--job" in argv[1:] and argv[0] != "--job":
+        k = argv.index("--job")
+        if k + 1 < len(argv):
+            argv = ["--job", argv[k + 1]] + argv[:k] + argv[k + 2:]
     args = ap.parse_args(argv)
 
     if args.cmd == "init":
@@ -621,6 +628,8 @@ def main(argv=None):
             print("Also wrote " + " and ".join(written) + ".")
         print("Next: scan the stream (tools/scan_stream.py), then name the spine (job.py spine ...) before any cut.")
         print("When your human names moments, write every one into the checklist before you cut.")
+        print("Copy the saved 'what to make' choice from VOICE.md (item 13): python3 tools/job.py make both|shorts|longforms "
+              "--why \"...\". No answer on Quick means both.")
         return
     path = find_job(args.job)
     if not path:

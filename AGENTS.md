@@ -30,10 +30,10 @@ A note for the agent: open with this choice, in your own words if you like. It a
 
 > Hi! Before I start on your stream, there are two ways we can do this, for finding the clips and for editing them:
 >
-> 1. **Walk-down path.** I ask you a few quick questions first: a couple of moments you'd clip, one you'd never post, your branding and voice, your Shorts outro (whether you already have one, or want to set one up), and whether you want Shorts, long-forms or both. It takes about 15 minutes of your time and a bit more usage, and the Shorts come out more like you. On each stream I'll check in with you at three points (the story, the clips, and the look), with three options each time.
+> 1. **Walk-down path.** I ask you a few quick questions first: a couple of moments you'd clip, one you'd never post, your branding and voice, and your Shorts outro (whether you already have one, or want to set one up). It takes about 15 minutes of your time and a bit more usage, and the Shorts come out more like you. On each stream I'll check in with you at three points (the story, the clips, and the look), with three options each time.
 > 2. **Quick path.** We skip the questions. I use the pack's built-in picks and looks, made yours with your own name, logo and the graphics you already use. No outro, unless you already end your Shorts on one.
 >
-> Unless you tell me you only want Shorts, or only long-forms, you get both: the Shorts plus a longer video that ties them into one story, with your branding on all of it. Neither path is perfect on the first try: I'll show you the first pass and we can walk it down together. If we start quick, you can say "let's do the questions now" anytime and I'll switch.
+> On either path, tell me what to make: (1) Shorts only, (2) long-forms only, or (3) both. If you don't say, you get both: the Shorts plus a longer video that ties them into one story, with your branding on all of it. Neither path is perfect on the first try: I'll show you the first pass and we can walk it down together. If we start quick, you can say "let's do the questions now" anytime and I'll switch.
 >
 > Which one sounds good? If I don't hear back, I'll start on the quick path.
 
