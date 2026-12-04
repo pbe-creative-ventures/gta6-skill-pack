@@ -34,13 +34,13 @@ Then open `AGENTS.md` and follow it. You need an agent that can run commands on 
 
 In this pack, **Slim** and **Slimspen** are a filled-in example stand-in for *your* human. They must never be the final name in another creator's covers, captions, titles, descriptions, or end cards. The pack flags leftover uses with `python3 tools/placeholder_check.py`. The filled-in `examples/job-example/` is one sample stream, planned after the fact: do not copy its spine, times, or claims onto a different job.
 
-## What's new in v2.10.1
+## What's new in v2.11
 
-1. **18 looks. Pick one and post.** Sixteen got a fresh polish from the PBE team, and the two classics stay just as they were.
-2. **Clips that tell a story.** Your agent finds the story of your stream first, then pulls Shorts that actually fit it.
-3. **Long videos, done for you.** You get a title, scene breaks and an ending card, with two other styles if you want a different feel.
-4. **It doesn't quit halfway.** Every Short, video and cover gets finished, skipped for a reason, or handed back to you. Nothing gets lost.
-5. **Your brand, your call.** Add your face, your mascot, your colors and your exact tagline. Go hands-off with Quick, or check in at the big moments with Walk-down.
+1. **A shorter start.** Your agent begins with a short reading order, then only the skill for the step they're on. The long recipes and history are there when needed, not first.
+2. **Story first, then Shorts.** The longer video is finished first, and Shorts are cut from it. Your agent checks the work before you see it.
+3. **Safer sounds and posting.** A sound that isn't from the pack has to have its license logged, or it won't go in. At handoff you get a posting card: what needs your yes, and which links wait until after publish.
+4. **A helper for hand edits.** Freeze a frame, slowly push in, or quiet the sound right before the payoff. Those clips still go through the pack's checks.
+5. **You choose what to make.** Shorts only, long-forms only, or both. If you don't say, you get both.
 
 The complete list is in [CHANGELOG.md](CHANGELOG.md). Earlier "What's new" notes are in [reference/whats-new-history.md](reference/whats-new-history.md).
 

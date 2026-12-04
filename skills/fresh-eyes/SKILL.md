@@ -7,7 +7,7 @@ description: >-
 ---
 # Fresh eyes (a second agent, after the work is made)
 
-Pack v2.10. This is a review, not a remake. The agent that cut the stream should not do this step on its own work. A new agent, reading only the job sheet, the done card, the files and this page, is the point: it catches what the first agent got used to seeing.
+Pack v2.11. This is a review, not a remake. The agent that cut the stream should not do this step on its own work. A new agent, reading only the job sheet, the done card, the files and this page, is the point: it catches what the first agent got used to seeing.
 
 ## Why this exists
 

@@ -1,4 +1,4 @@
-# For agents: PBE's GTA 6 Skill Pack (v2.10.1)
+# For agents: PBE's GTA 6 Skill Pack (v2.11)
 
 **How to read this pack.** Read these in order, each in full, before you act:
 

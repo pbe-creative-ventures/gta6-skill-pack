@@ -2,7 +2,9 @@
 
 > **Reference only.** This is the history of past versions, kept for look-up. Agents: it is not part of the first read and not a to-do list. Follow AGENTS.md and the skills, which describe the pack as it is now.
 
-## Unreleased (draft): fixes from the Dec 4 test run
+## v2.11 — 2026-12-04
+
+The pack after the Dec 4 test run and a final pass. The first read is shorter; hand recipes and history live in `reference/`. Shipped on Dec 4, 2026.
 
 ### Final pass (Dec 4)
 
