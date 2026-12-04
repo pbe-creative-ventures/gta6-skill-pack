@@ -329,5 +329,87 @@ class StoryHighlightsOverlap(unittest.TestCase):
         self.assertTrue(any("shares" in w for w in W), W)
 
 
+def fx(*args):
+    return subprocess.run([sys.executable, str(PACK / "tools" / "edit_fx.py"), *map(str, args)],
+                          capture_output=True, text=True)
+
+
+def duration(path):
+    import media
+    return media.probe(str(path))["duration"]
+
+
+class EditFx(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.d = Path(self.tmp.name)
+        self.src = self.d / "src.mp4"
+        r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=320x180:rate=30:duration=4",
+                            "-f", "lavfi", "-i", "sine=frequency=500:duration=4", "-pix_fmt", "yuv420p", "-shortest",
+                            str(self.src)], capture_output=True)
+        if r.returncode:
+            self.skipTest("ffmpeg cannot make the test clip")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def max_db(self, path, start, length):
+        r = subprocess.run(["ffmpeg", "-ss", str(start), "-t", str(length), "-i", str(path), "-af", "volumedetect",
+                            "-f", "null", "-"], capture_output=True, text=True)
+        return float(r.stderr.split("max_volume:")[1].split("dB")[0])
+
+    def test_freeze_makes_a_still_of_the_hold_length(self):
+        out = self.d / "f.mp4"
+        r = fx("freeze", self.src, "--at", 1, "--hold", 0.8, "--out", out)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertAlmostEqual(duration(out), 0.8, delta=0.1)
+        self.assertIn('"in": 0', r.stdout)
+        self.assertTrue((self.d / "f.mp4.fx.json").exists())
+
+    def test_pushin_keeps_size_and_length(self):
+        import media
+        out = self.d / "p.mp4"
+        r = fx("pushin", self.src, "--in", 1, "--out-time", 3, "--zoom", 1.15, "--out", out, "--pull-start", 100)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        info = media.probe(str(out))
+        self.assertEqual((info["v"]["width"], info["v"]["height"]), (320, 180))
+        self.assertAlmostEqual(info["duration"], 2.0, delta=0.1)
+        self.assertIn('"pull_start": 101.0', r.stdout)
+
+    def test_silence_mutes_only_the_window(self):
+        out = self.d / "s.mp4"
+        r = fx("silence", self.src, "--in", 0.5, "--out-time", 3, "--at", 2, "--dur", 0.5, "--out", out)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertLess(self.max_db(out, 1.1, 0.3), -60)     # 1.5..2.0 in the source = 1.0..1.5 in the clip
+        self.assertGreater(self.max_db(out, 0.1, 0.3), -40)
+
+    def test_refuses_to_overwrite_source_and_bad_zoom(self):
+        self.assertNotEqual(fx("freeze", self.src, "--at", 1, "--out", self.src).returncode, 0)
+        r = fx("pushin", self.src, "--in", 1, "--out-time", 3, "--zoom", 2, "--out", self.d / "z.mp4")
+        self.assertNotEqual(r.returncode, 0); self.assertIn("FIX", r.stdout)
+
+    def test_fx_clip_goes_through_preflight(self):
+        import preflight as PF
+        (self.d / "proj").mkdir()
+        if not plan_project(self.d / "proj", 1280, 720):
+            self.skipTest("ffmpeg cannot make the test clip")
+        root = self.d / "proj"
+        r, cl = cutlist_window(root)
+        self.assertIsNotNone(cl, r.stdout + r.stderr)
+        out = root / "work" / "fx_freeze.mp4"
+        self.assertEqual(fx("freeze", root / "work" / "pull_C1.mp4", "--at", 3, "--out", out).returncode, 0)
+        seg = dict(cl["segments"][0], source=str(out), **{"in": 0, "out": 0.8})
+        cl2 = dict(cl, segments=cl["segments"] + [seg])
+        p = root / "cutlists" / "S1_fx.json"
+        p.write_text(json.dumps(cl2))
+        base_errors = set(PF.check(root / "cutlists" / "S1.json", no_captions=True)[0])  # the fixture's own job-sheet gaps
+        E, _, _ = PF.check(p, no_captions=True)
+        self.assertEqual(set(E) - base_errors, set(), E)
+        seg["out"] = 5.0                                     # past the end of the 0.8 s clip
+        p.write_text(json.dumps(dict(cl, segments=cl["segments"] + [seg])))
+        E, _, _ = PF.check(p, no_captions=True)
+        self.assertTrue(set(E) - base_errors, "preflight should catch a segment that runs past the fx clip")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

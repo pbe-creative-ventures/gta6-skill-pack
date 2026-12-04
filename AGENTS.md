@@ -211,6 +211,7 @@ tools/
   LICENSE                  MIT License for the tools
   job.py                   The job sheet: finish line, spine, rulings, checkpoints, your place (v2.10)
   done_card.py             The done card: every deliverable checked against files on disk (v2.10)
+  edit_fx.py               Freeze, push-in and pre-payoff silence as clips for a cut list (preflight still checks them)
   scan_stream.py           Whole-stream scan in chunks with a progress file; resumes (v2.10)
   make_cutlist.py          Job sheet -> cut lists, with a dry run (v2.10)
   preflight.py             Checks a cut list before any render; fails loud with the fix (v2.10)
