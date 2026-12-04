@@ -11,6 +11,7 @@
 7. **Goal-neutral wording sweep.** Humor is now one example among others in the moment-finding, scoring, ending, replay, keyword and caption-template text (see the list in the review notes for this change).
 8. Every new section has a separate Quick path and Walk-down path. No answer from your human still means the Quick path.
 9. **A second long-form slot for the highlights video.** The job sheet, template, done card and `make_cutlist.py` now have **LF** (story video) and **HL** (highlights video). Both are optional; each ends made, skipped with a written reason, or waiting. `python3 tools/make_cutlist.py --only HL` writes `cutlists/HL.json` from the moments. The story spine is needed only when you make a story video. Old job sheets get a planned HL slot when read.
+10. **A one-time "what to make" setup choice**: Shorts only, long-forms only, or both, on both the Quick and Walk-down paths. Quick: no answer means both. Saved in `templates/VOICE.md` (item 13) and copied onto every job sheet with `python3 tools/job.py make both|shorts|longforms`. `shorts` skips LF and HL, and `longforms` skips the Shorts, with the reason "human setup choice"; changing the choice reopens only those slots. Old job sheets with no `make` field mean both.
 
 ## v2.10.1 (Dec 2, 2026) — Shorts look polish
 

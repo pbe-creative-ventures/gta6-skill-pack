@@ -15,6 +15,10 @@ It is written first, read back whenever you lose your place, and checked before 
   python3 tools/job.py outro off|on [--source existing|final_frame|custom] [--file F] [--dur 1.5] --why "..." [--by agent|human]
   python3 tools/job.py mark ID made --file PATH | skipped --reason "..." | waiting --on "..."
                        (ID is LF = story video, HL = highlights video, S1, S2 ... = Shorts, COVERS, PACKAGING, TOUCH_UP_LIST)
+  python3 tools/job.py make both|shorts|longforms [--why "..."]
+                       the one-time "what to make" choice from setup (VOICE.md, item 13). shorts skips LF and HL, and
+                       longforms skips the Shorts, each with the reason "human setup choice". Re-run it to change the
+                       choice: only slots skipped for that setup reason reopen. No make field means both.
   python3 tools/job.py log "what just happened"
   python3 tools/job.py check --stage cut|render|done   exit 1 with each problem and its fix
                        cut = spine set (only needed when you make a story video), story video (LF) and highlights
@@ -34,6 +38,8 @@ PACK = TOOLS.parent
 TEMPLATE = PACK / "templates" / "job.json"
 STATES = ("made", "skipped", "waiting")
 CHECKPOINTS = ("spine", "clips", "look", "outro")
+MAKE_CHOICES = ("both", "shorts", "longforms")
+SETUP_REASON = "human setup choice"
 PLACEHOLDER = re.compile(r"^\s*$|^(todo|tbd|\?+|n/?a|none|\.\.\.)\.?$|<[^>]+>", re.I)
 
 
@@ -193,7 +199,13 @@ def check(job, stage="cut", base=None):
         elif ou.get("decision") == "on" and blank(ou.get("file")):
             E.append("outro is on but has no file. FIX: --file brand/endscreen_9x16.png or their own end card/clip.")
     shorts = job.get("shorts") or []
-    if not shorts and lf.get("status") != "skipped":
+    make = job.get("make") or "both"
+    if make == "longforms":
+        for s_ in shorts:
+            if s_.get("status", "planned") == "planned":
+                W.append(f"{s_.get('id', '?')}: the setup choice is long-forms only, so no Shorts are made. FIX: python3 tools/job.py make longforms "
+                         f"(skips it with the reason '{SETUP_REASON}'), or change the choice with python3 tools/job.py make both (or shorts).")
+    if not shorts and lf.get("status") != "skipped" and make != "longforms":
         E.append("no Shorts are planned. FIX: list the Shorts in job.json (shorts: [...]); each serves the spine "
                  "or is a stand-alone moment you say is stand-alone.")
     chap_ids = set()
@@ -351,7 +363,7 @@ def render_md(job, base=None):
     L = [f"# Job sheet: {job.get('creator', {}).get('name') or 'creator'} / {job.get('vod', {}).get('title') or job.get('vod', {}).get('url') or 'stream'}",
          "", f"Written by tools/job.py from job.json (pack v{job.get('pack_version', '?')}). Edit job.json, not this file.",
          "", *( [f"**{job['_example']}**", ""] if job.get("_example") else [] ),
-         f"**Mode:** {mode_label(job.get('mode'))}  |  **Stage:** {job.get('stage', 'setup')}  |  **Updated:** {now()}", ""]
+         f"**Mode:** {mode_label(job.get('mode'))}  |  **Makes:** {job.get('make') or 'both'}  |  **Stage:** {job.get('stage', 'setup')}  |  **Updated:** {now()}", ""]
     sp = job.get("spine") or {}
     L += ["## Story spine (the gate before cutting)", "", f"> {sp.get('sentence') or '(empty: name it before any cut)'}", ""]
     if sp.get("story"):
@@ -422,6 +434,8 @@ def main(argv=None):
     p.add_argument("--by", choices=["agent", "human"], help="agent = your ruling (Quick default); human = they answered (Walk-down default)")
     p = sub.add_parser("mark"); p.add_argument("id"); p.add_argument("status", choices=list(STATES) + ["planned"])
     p.add_argument("--file", default=""); p.add_argument("--reason", default=""); p.add_argument("--on", default="")
+    p = sub.add_parser("make"); p.add_argument("choice", choices=list(MAKE_CHOICES))
+    p.add_argument("--why", default="", help="for example: \"default: no answer, both\" (Quick) or what the human said (Walk-down)")
     p = sub.add_parser("log"); p.add_argument("event")
     p = sub.add_parser("stage"); p.add_argument("name", choices=["setup", "story", "plan", "cut", "render", "package", "done"])
     p = sub.add_parser("check"); p.add_argument("--stage", choices=["cut", "render", "done"], default="cut")
@@ -548,6 +562,34 @@ def main(argv=None):
             if getattr(args, k):
                 target[k] = getattr(args, k)
         log(f"{args.id}: {old} -> {args.status}" + "".join(f" {k}={getattr(args, k)!r}" for k in ("file", "reason", "on") if getattr(args, k)))
+    elif args.cmd == "make":
+        old_make = job.get("make") or "both"
+        slots = [("LF", job.get("longform") or {}), ("HL", job.setdefault("highlights", json.loads(json.dumps(HL_DEFAULT))))]
+        shorts_l = [(sh.get("id", "?"), sh) for sh in job.get("shorts") or []]
+        reopened, skipped = [], []
+        # Changing the choice reopens only the slots that were skipped for the setup reason.
+        # A skip for any other reason ("this stream has no story") is never undone.
+        for did, d in slots + shorts_l:
+            if d.get("status") == "skipped" and (d.get("reason") or "") == SETUP_REASON:
+                d["status"] = "planned"
+                d.pop("reason", None)
+                reopened.append(did)
+        if args.choice == "shorts":
+            targets = slots
+        elif args.choice == "longforms":
+            targets = shorts_l
+        else:
+            targets = []
+        for did, d in targets:
+            if d.get("status", "planned") == "planned":   # made, waiting and already-skipped items are left alone
+                d["status"] = "skipped"
+                d["reason"] = SETUP_REASON
+                skipped.append(did)
+        job["make"] = args.choice
+        job["make_why"] = args.why
+        log(f"make {old_make} -> {args.choice}" + (f" ({args.why})" if args.why else "")
+            + (f"; reopened {', '.join(reopened)}" if reopened else "")
+            + (f"; skipped {', '.join(skipped)} ('{SETUP_REASON}')" if skipped else ""))
     elif args.cmd == "log":
         log(args.event)
     elif args.cmd == "stage":

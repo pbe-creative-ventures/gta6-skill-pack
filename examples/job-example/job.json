@@ -2,6 +2,8 @@
  "pack_version": "2.10",
  "created": "2026-12-01 12:07",
  "mode": "quick",
+ "make": "both",
+ "make_why": "default: no answer, both",
  "stage": "plan",
  "creator": {
   "name": "Slimspen",

@@ -14,8 +14,8 @@ skip it by accident. Run it yourself first to see every problem at once.
 Exit 0 = no errors (warnings are printed and also land in the render report). Exit 2 = errors.
 
 What it checks (Short and long-form cut lists; the long-form is detected by segment "kind"):
-  1. The job sheet: job/job.json exists and passes `job.py check --stage render` (spine named,
-     long-form planned or skipped with a reason, spine/clips/look decided, outro copied from setup). Found from the
+  1. The job sheet: job/job.json exists and passes `job.py check --stage render` (spine named when a story
+     video is planned, story video (LF) and highlights video (HL) each planned or skipped with a reason, spine/clips/look decided, outro copied from setup). Found from the
      cut list's "job" field or by looking up from the cut list's folder.
      --no-job: render without a job sheet on purpose (a one-off test). It's noted in the report.
   2. Source files exist and open; every segment's in/out are numbers, out > in, and both sit inside

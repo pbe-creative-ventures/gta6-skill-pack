@@ -28,10 +28,10 @@ A note for the agent: open with this choice, in your own words if you like. It a
 
 > Hi! Before I start on your stream, there are two ways we can do this, for finding the clips and for editing them:
 >
-> 1. **Walk-down path.** I ask you a few quick questions first: a couple of moments you'd clip, one you'd never post, your branding and voice, and your Shorts outro (whether you already have one, or want to set one up). It takes about 15 minutes of your time and a bit more usage, and the Shorts come out more like you. On each stream I'll check in with you at three points (the story, the clips, and the look), with three options each time.
+> 1. **Walk-down path.** I ask you a few quick questions first: a couple of moments you'd clip, one you'd never post, your branding and voice, your Shorts outro (whether you already have one, or want to set one up), and whether you want Shorts, long-forms or both. It takes about 15 minutes of your time and a bit more usage, and the Shorts come out more like you. On each stream I'll check in with you at three points (the story, the clips, and the look), with three options each time.
 > 2. **Quick path.** We skip the questions. I use the pack's built-in picks and looks, made yours with your own name, logo and the graphics you already use. No outro, unless you already end your Shorts on one.
 >
-> Either way you get the Shorts plus a longer video that ties them into one story, with your branding on all of it. Neither path is perfect on the first try: I'll show you the first pass and we can walk it down together. If we start quick, you can say "let's do the questions now" anytime and I'll switch.
+> Unless you tell me you only want Shorts, or only long-forms, you get both: the Shorts plus a longer video that ties them into one story, with your branding on all of it. Neither path is perfect on the first try: I'll show you the first pass and we can walk it down together. If we start quick, you can say "let's do the questions now" anytime and I'll switch.
 >
 > Which one sounds good? If I don't hear back, I'll start on the quick path.
 
@@ -41,7 +41,7 @@ Guardrails for the agent:
 3. Don't oversell it. Either way, the first pass still gets a human walk-down.
 4. Your human can switch to the walk-down path anytime ("let's do the questions now"). Then do Step 2b (Taste) and walk down the branding and VOICE.md with them.
 5. Keep the two paths clear in your own head: **Quick** = no questions, start now. **Walk-down** = the questions first (moments, branding and voice, and the outro setup). No answer means Quick.
-6. Both paths make the same things: Shorts, a long-form, covers, packaging and a touch-up list. The path only changes where your human weighs in. On Quick you decide and write each decision down as a ruling they can undo; on Walk-down you stop at three checkpoints on each stream (the story spine, the clips, the look), and offer three options at each when you can. The outro is decided once in setup, not on every stream. Details: `skills/stream-job/SKILL.md`.
+6. Unless your human chose otherwise in setup (see "What to make" below), both paths make the same things: Shorts, a long-form, covers, packaging and a touch-up list. The path only changes where your human weighs in. On Quick you decide and write each decision down as a ruling they can undo; on Walk-down you stop at three checkpoints on each stream (the story spine, the clips, the look), and offer three options at each when you can. The outro and the "what to make" choice (Shorts only, long-forms only, or both) are decided once in setup, not on every stream. Details: `skills/stream-job/SKILL.md`.
 
 **Outro setup (once per creator, both paths).** The outro is decided during setup (Steps 1 and 2), saved in VOICE.md, and copied onto every job sheet (`python3 tools/job.py outro on --source existing --file ... --why "..."` (or `off`)). Don't ask again on later streams. A still card defaults to about 1.5 seconds; an existing video clip uses its real length. Don't ask how long unless they bring it up. `tools/make_cutlist.py` adds it to every Short's cut list, and preflight stops a cut list that disagrees. The cut-list line is in the Shorts skill, section 9.2.4.
 
@@ -121,6 +121,12 @@ Shorts come in 18 looks: 6 PBE looks plus 12 looks made by the PBE team (see `lo
    4. Never copy another creator's name, logo or look.
 6. VOICE.md decides which moments become Shorts, the hook wording, caption energy, whether to use replays, which sounds, titles and keywords.
 7. Set the outro here, once, as part of this setup (see "Outro setup" above). Copy the saved answer onto every later job sheet; don't ask again.
+8. Set "what to make" here too, once (see "What to make" above): Shorts only, long-forms only, or both. Copy it onto every later job sheet with `python3 tools/job.py make ...`; don't ask again.
+
+**What to make (once per creator, both paths).** During setup, next to the outro, your human gets a one-time choice: **Shorts only**, **long-forms only**, or **both**. Save it in VOICE.md (item 13) and copy it onto every job sheet with `python3 tools/job.py make both|shorts|longforms`. Don't ask again on later streams. It only sets which slots start skipped, with the reason "human setup choice" (`shorts` skips LF and HL; `longforms` skips the Shorts). Items already made or waiting are left alone. Your human can change it anytime: run `job.py make ...` again, and only the slots skipped for that setup reason reopen (a skip for "this stream has no story" is never undone). Old job sheets with no `make` field mean both. The stand-alone Short exception in the Shorts skill stays, and applies whenever Shorts are in the choice.
+
+1. **Quick path.** If your human doesn't answer, the choice is both. Save "both", run `python3 tools/job.py make both --why "default: no answer, both"`, and keep going.
+2. **Walk-down path.** Ask once, in plain words, and explain the three options briefly: (1) Shorts only, (2) long-forms only, (3) both, which is the default if they aren't sure. Save the answer in VOICE.md and on the job sheet (`python3 tools/job.py make ... --why "what they said"`).
 
 ### Step 2b. Taste setup (optional, about 5 minutes; skip it freely)
 

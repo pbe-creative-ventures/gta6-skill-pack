@@ -30,5 +30,11 @@ Studied: (list the videos / Shorts / streams you watched, with dates)
     Quick: if they already use one, keep it; otherwise off.
     Walk-down: (1) "Do you have an outro you want me to use as the default?" Yes = use it, done. (2) If no: "Do you want to take time to set one up?" No = suggest a simple final frame with their channel name, logo and tags. Yes = offer three ideas based on what you know about them, then walk it down.
     Saved on: ___
+13. What to make (set once in setup; don't re-ask): Shorts only / long-forms only / both
+    Saved choice: ___  (copy it onto every job sheet: python3 tools/job.py make both|shorts|longforms)
+    Quick: if they don't answer, both. Save "both", keep going, and run python3 tools/job.py make both --why "default: no answer, both".
+    Walk-down: ask once, in plain words, and explain the three options briefly: (1) Shorts only, (2) long-forms only, (3) both, the default if they aren't sure. Save the answer here and on the job sheet.
+    They can change it anytime. It only sets which slots start skipped, with the reason "human setup choice".
+    Saved on: ___
 
 Confirmed by the creator on: ___  (or the 3 questions they answered, if the channel is new)

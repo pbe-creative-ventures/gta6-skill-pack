@@ -7,7 +7,7 @@ Written by tools/job.py from job.json (pack v2.10). Edit job.json, not this file
 **PLACEHOLDER:** the name Slim / Slimspen here is a filled-in example stand-in for your human. Never leave it in another creator's finished work. This plan is for this one sample stream only — do not reuse its spine, times, or claims on a different job.
 
 
-**Mode:** quick  |  **Stage:** plan  |  **Updated:** 2026-12-01 13:15
+**Mode:** quick  |  **Makes:** both  |  **Stage:** plan  |  **Updated:** 2026-12-01 13:15
 
 ## Story spine (the gate before cutting)
 
