@@ -11,7 +11,7 @@ description: >-
 
 This skill is the long-form half of the pack. Use it together with `gaming-stream-shorts`. One VOD goes in. You get a set of Shorts, based on how good and long the stream was, and one long-form story that ties them together.
 
-Pack v2.10 (Dec 2026). Start with `skills/stream-job/SKILL.md`. Since v2.10 the long-form is planned FIRST: you name the story spine, lay out the chapters with VOD times on the job sheet, and then pick the Shorts from inside those chapters. That's what keeps the long-form from becoming an afterthought. Do README steps 1 and 2 once first (brand/ folder and VOICE.md). The Taste setup (Step 2b, TASTE.md) is optional. If your human has no direction yet, use the fallback in those steps. If your human can't answer right now, proceed with that fallback, log the gates as skipped, and show your human the results before anything is posted. The long-form uses the same brand kit and voice as the Shorts, so the channel looks and sounds like one creator. Prefer `python3 tools/make_cutlist.py --only LF` (it writes the long-form cut list from the chapters; `--only HL` does the same for a highlights video, from its moments) and then `python3 tools/render_longform.py cutlists/LF.json` (fields: `templates/cutlist_longform_example.json`); the recipes below are the manual fallback.
+Pack v2.10 (Dec 2026). Start with `skills/stream-job/SKILL.md`. Since v2.10 the long-form is planned FIRST: you name the story spine, lay out the chapters with VOD times on the job sheet, and then pick the Shorts from inside those chapters. That's what keeps the long-form from becoming an afterthought. Do AGENTS.md, Steps 1 and 2 once first (brand/ folder and VOICE.md). The Taste setup (Step 2b, TASTE.md) is optional. If your human has no direction yet, use the fallback in those steps. If your human can't answer right now, proceed with that fallback, log the gates as skipped, and show your human the results before anything is posted. The long-form uses the same brand kit and voice as the Shorts, so the channel looks and sounds like one creator. Prefer `python3 tools/make_cutlist.py --only LF` (it writes the long-form cut list from the chapters; `--only HL` does the same for a highlights video, from its moments) and then `python3 tools/render_longform.py cutlists/LF.json` (fields: `templates/cutlist_longform_example.json`); the recipes below are the manual fallback.
 
 ## 0. Ground rules (read first)
 
@@ -27,10 +27,10 @@ Pack v2.10 (Dec 2026). Start with `skills/stream-job/SKILL.md`. Since v2.10 the 
 ## 1. What you need
 
 1. The VOD (or the segments that make up one stream session).
-2. The creator's brand kit from README step 1 (brand/): logo_circle.png, intro_16x9.mp4 (their own ident if they have one), endscreen_16x9.png, colours and caption accent in kit.json, plus any 3D renders or custom graphics they keep in their branding folders.
+2. The creator's brand kit from AGENTS.md, Step 1 (brand/): logo_circle.png, intro_16x9.mp4 (their own ident if they have one), endscreen_16x9.png, colours and caption accent in kit.json, plus any 3D renders or custom graphics they keep in their branding folders.
 3. This pack's sound pack (`sounds/` at the pack root) and the Shorts skill, including its caption tools and fonts if you want the same word-by-word style in 16:9.
-4. Tools: ffmpeg, Python 3, and the pack's tools/ (see README). faster-whisper for a transcript; chat is optional (chat-downloader currently fails on Twitch VODs). If you and your human already use premium tools for editing, sound, or music, and you're allowed to use them for this project, use them to make the output better. The pack's free tools are a starting point, not a ceiling. Always check the license allows it, and keep the pack's quality checks (loudness, flashes, caption sync) in place.
-5. VOICE.md from README step 2: it decides which moments make the story, how the title and cards talk, and how hard the edit leans into its angle (jokes, hype, tension, skill or something else).
+4. Tools: ffmpeg, Python 3, and the pack's tools/ (see AGENTS.md, "What's in this pack"). faster-whisper for a transcript; chat is optional (chat-downloader currently fails on Twitch VODs). If you and your human already use premium tools for editing, sound, or music, and you're allowed to use them for this project, use them to make the output better. The pack's free tools are a starting point, not a ceiling. Always check the license allows it, and keep the pack's quality checks (loudness, flashes, caption sync) in place.
+5. VOICE.md from AGENTS.md, Step 2: it decides which moments make the story, how the title and cards talk, and how hard the edit leans into its angle (jokes, hype, tension, skill or something else).
 
 ## 2. Specs
 
@@ -267,7 +267,7 @@ SOURCES file format (one block per sound):
 
 ## 7. Branding
 
-1. Carry the creator's look through the ident, title card, act bands, handle tag, end screen and thumbnail, using brand/ from README step 1. The title, act and lower-third styling comes from the long-form look (Broadcast by default; see L3 in section 11). If they gave 3D renders or custom graphics (their branding folders), use them on the title card, end card and thumbnail before falling back to the logo.
+1. Carry the creator's look through the ident, title card, act bands, handle tag, end screen and thumbnail, using brand/ from AGENTS.md, Step 1. The title, act and lower-third styling comes from the long-form look (Broadcast by default; see L3 in section 11). If they gave 3D renders or custom graphics (their branding folders), use them on the title card, end card and thumbnail before falling back to the logo.
 2. If this is a test or the creator is still choosing a look, pick one consistent palette and typeface, use it everywhere, and say what was invented versus what came from their kit.
 3. Spelling of every handle, URL and display name must match the real accounts, letter by letter.
 4. Do not claim the creator is live right now in a video that will be watched later.

@@ -683,7 +683,7 @@ def main():
         last_rgb = fr.convert("RGB"); enc.stdin.write(last_rgb.tobytes())
         n += 1
     # 3b) optional outro (v2.9.2). OFF unless the cut list has "outro". Quick path: only when the
-    # creator already ends Shorts on one. Walk-down path: from the outro questions (README).
+    # creator already ends Shorts on one. Walk-down path: from the outro questions (AGENTS.md).
     outro = cl.get("outro")
     outro_dur, outro_audio = 0.0, None
     if outro:

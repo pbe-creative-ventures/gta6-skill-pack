@@ -274,7 +274,7 @@ def check(cl_path, no_captions=False, no_job=False, job_path=None):
     # 4) brand
     brand = Path(resolve(base, cl.get("brand", "brand")))
     if not brand.is_dir():
-        E.append(f"brand folder {brand} doesn't exist. FIX: python3 tools/make_brand_kit.py ... --out brand (README Step 1).")
+        E.append(f"brand folder {brand} doesn't exist. FIX: python3 tools/make_brand_kit.py ... --out brand (AGENTS.md, Step 1).")
     else:
         if not (brand / "kit.json").exists():
             W.append(f"{brand}/kit.json is missing; the look and caption colours fall back to defaults. Rebuild the kit.")

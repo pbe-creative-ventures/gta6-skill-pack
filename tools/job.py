@@ -174,7 +174,7 @@ def check(job, stage="cut", base=None):
             continue                      # already reported above, with the one command that fixes both
         if st == "todo":
             if c == "outro":
-                E.append("the outro isn't decided yet. FIX: the outro is set once in setup (README, Outro setup), "
+                E.append("the outro isn't decided yet. FIX: the outro is set once in setup (AGENTS.md, Outro setup), "
                          "saved in VOICE.md, and copied here. Don't ask again on this stream. "
                          "python3 tools/job.py outro off --why \"...\" (or on --file ... --source existing|final_frame|custom). "
                          "Quick: keep the one you already use, otherwise off.")
@@ -194,7 +194,7 @@ def check(job, stage="cut", base=None):
     ou = job.get("outro") or {}
     if stage in ("render", "done") or (cps.get("outro") or {}).get("status", "todo") != "todo":
         if ou.get("decision") not in ("on", "off"):
-            E.append("the outro decision is empty. FIX: copy it from VOICE.md (set once in setup; README, Outro setup): "
+            E.append("the outro decision is empty. FIX: copy it from VOICE.md (set once in setup; AGENTS.md, Outro setup): "
                      "python3 tools/job.py outro off --why \"...\" or on --file ... --dur 1.5 "
                      "--source existing|final_frame|custom.")
         elif ou.get("decision") == "on" and blank(ou.get("file")):

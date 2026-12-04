@@ -209,7 +209,7 @@ def main():
             try:
                 from faster_whisper import WhisperModel
             except ImportError:
-                sys.exit("ERROR: faster-whisper isn't installed. FIX: pip install -r requirements.txt (README Step 3), "
+                sys.exit("ERROR: faster-whisper isn't installed. FIX: pip install -r requirements.txt (AGENTS.md, Step 3), "
                          "or run with --transcribe none and transcribe the candidate windows later.")
             model = WhisperModel(args.model, compute_type="int8")
         t0 = time.time()

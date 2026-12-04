@@ -4,7 +4,7 @@
 
 This file is for you, the agent. Your human's overview is in [README.md](README.md).
 
-The skills and templates in this pack call the sections below "README Step 1", "README Step 2b", "README Step 3", "Pick a look" and "First message to your human". Those sections are in this file now. Read `skills/stream-job/SKILL.md` next: it says what the job is, in what order, and when it's done.
+The skills point to sections of this file by name ("Step 1", "Pick a look", "First message to your human"). Read `skills/stream-job/SKILL.md` next: it says what the job is, in what order, and when it's done.
 
 
 ## How this folder got here
