@@ -1,6 +1,6 @@
 # PBE's GTA 6 Skill Pack
 
-Take a stream you own, or have permission to use. Your Agent edits it into finished, branded Shorts and a long-form story, with real cuts, pacing, captions, covers and sound, not just raw clips with subtitles. The first pass is a start: you walk it down together, and nothing posts without your yes.
+Take a stream you own, or have permission to use. Your Agent edits it into finished, branded Shorts plus two long-forms: a story video and a highlights montage, with real cuts, pacing, captions, covers and sound, not just raw clips with subtitles. The first pass is a start: you walk it down together, and nothing posts without your yes.
 
 <p align="center">
   <img src="assets/demo/npcs-fight-back-wide.gif" alt="A 29-second mini-arc Short made with the pack: THE NPCS FIGHT BACK, three beats on the thread ME VS. EVERY NPC TODAY" width="880">
@@ -12,7 +12,7 @@ Take a stream you own, or have permission to use. Your Agent edits it into finis
 
 1. **Word-by-word captions** and a **phone-style cover**, so the Short looks finished, not like a raw clip with subtitles.
 2. **Legally safe sounds**, free to use, with credits where needed.
-3. **Shorts plus a long-form story** that ties them together, not just a pile of clips.
+3. **Shorts plus two long-forms:** a story video and a highlights montage, not just a pile of clips.
 4. **You walk it down together.** Nothing posts without your yes.
 
 ## Install
@@ -21,7 +21,7 @@ Take a stream you own, or have permission to use. Your Agent edits it into finis
 npx skills add pbe-creative-ventures/gta6-skill-pack
 ```
 
-Then open `AGENTS.md` and follow it. You need an agent that can run commands on your computer, not only a website chat box.
+Then open `AGENTS.md` and follow it. You need an Agent that can run commands on your computer, not only a website chat box.
 
 <p align="center">
   <img src="https://img.shields.io/badge/price-free-e3c77e?style=flat-square&labelColor=0b1119" alt="price: free"> <img src="https://img.shields.io/badge/setup-Mac_%7C_Windows_%7C_Linux-8a7a4a?style=flat-square&labelColor=0b1119" alt="setup: Mac | Windows | Linux"> <img src="https://img.shields.io/badge/API_keys-none-8a7a4a?style=flat-square&labelColor=0b1119" alt="API keys: none"><br>
@@ -36,17 +36,18 @@ In this pack, **Slim** and **Slimspen** are a filled-in example stand-in for *yo
 
 ## What's new in v2.11
 
-1. **A shorter start.** Your agent begins with a short reading order, then only the skill for the step they're on. The long recipes and history are there when needed, not first.
-2. **Story first, then Shorts.** The longer video is finished first, and Shorts are cut from it. Your agent checks the work before you see it.
-3. **Safer sounds and posting.** A sound that isn't from the pack has to have its license logged, or it won't go in. At handoff you get a posting card: what needs your yes, and which links wait until after publish.
-4. **A helper for hand edits.** Freeze a frame, slowly push in, or quiet the sound right before the payoff. Those clips still go through the pack's checks.
-5. **You choose what to make.** Shorts only, long-forms only, or both. If you don't say, you get both.
+1. **Two long videos, not one.** A story video and a highlights montage, each with its own slot.
+2. **Long videos first, then Shorts.** Both get finished first, and your Agent checks the work before you see it.
+3. **A shorter start.** Your Agent begins with a short reading order, then reads only the skill for the step it's on.
+4. **Safer sounds and posting.** Any sound that isn't from the pack needs its license logged. At handoff, you get a posting card.
+5. **A helper for hand edits.** It can freeze a frame, slowly push in, or quiet the sound right before the payoff. Those clips still go through the pack's checks.
+6. **You choose what to make.** Shorts only, long-forms only, or both. If you don't say, you get both.
 
 The complete list is in [CHANGELOG.md](CHANGELOG.md). Earlier "What's new" notes are in [reference/whats-new-history.md](reference/whats-new-history.md).
 
 ## Proof: one real first run
 
-An agent that had never used the pack followed the Quick path on Slim's own stream and made one 38-second Short in about an hour. Every automatic check passed (sync, loudness, flashes, first frame). A human still fixed two transcript lines, dropped a line about a dolphin that never shows on screen, tightened the ending and set the cover crop. It's a passable first pass, not the best moment in the stream. Full notes: [examples/PROOF-RUN.md](examples/PROOF-RUN.md).
+An Agent that had never used the pack followed the Quick path on Slim's own stream and made one 38-second Short in about an hour. Every automatic check passed (sync, loudness, flashes, first frame). A human still fixed two transcript lines, dropped a line about a dolphin that never shows on screen, tightened the ending and set the cover crop. It's a passable first pass, not the best moment in the stream. Full notes: [examples/PROOF-RUN.md](examples/PROOF-RUN.md).
 
 <p align="center">
   <img src="assets/demo/proof-shark-cover-540x960.jpg" width="270" height="480" alt="The phone-style cover from the proof run: a swimmer and a hammerhead shark inside a hand-held phone, with the hook WHERE ARE THE SHARKS?">
@@ -64,7 +65,7 @@ An agent that had never used the pack followed the Quick path on Slim's own stre
 
 ## Quick start
 
-Give this message to an agent that can run commands on your computer, not only in a browser tab:
+Give this message to an Agent that can run commands on your computer, not only in a browser tab:
 
 ```text
 Install PBE's GTA 6 Skill Pack with:
@@ -74,11 +75,11 @@ npx skills add pbe-creative-ventures/gta6-skill-pack
 Then open AGENTS.md and follow it.
 ```
 
-Or download the free zip from [Payhip](https://payhip.com/b/Udzha), then tell your agent to open that folder and follow this README.
+Or download the free zip from [Payhip](https://payhip.com/b/Udzha), then tell your Agent to open that folder and follow this README.
 
-If you already have the folder on your machine, tell your agent to open it and follow this README.
+If you already have the folder on your machine, tell your Agent to open it and follow this README.
 
-A website-only chat box is not enough. The agent has to run commands on your computer.
+A website-only chat box is not enough. The Agent has to run commands on your computer.
 
 > **For agents: start with [AGENTS.md](AGENTS.md).** The step-by-step instructions, the first message to send your human, and the file list are there.
 
@@ -91,13 +92,13 @@ A website-only chat box is not enough. The agent has to run commands on your com
 <details>
 <summary>Read the full list</summary>
 
-- **Shorts.** Edited vertical Shorts. Your agent picks moments by story, as single clips or short mini-arcs, then cuts, captions and adds sound to each one. How many you get depends on how good and long the stream was.
-- **Long-form.** An edited 16:9 story that ties those Shorts together.
+- **Shorts.** Edited vertical Shorts. Your Agent picks moments by story, as single clips or short mini-arcs, then cuts, captions and adds sound to each one. How many you get depends on how good and long the stream was.
+- **Long-forms.** Two edited 16:9 videos: a story video that ties those Shorts together, and a highlights montage.
 - **Your branding.** The edits use your logo, colors, handles, and any 3D models or custom graphics already in your branding folders, or that you give it.
 - **Packaging.** Titles, descriptions, hashtags and keywords, plus links to your other content. You approve it all before anything posts.
 - **Phone-style covers.** A 9:16 cover for every Short and Reel: a mid-action frame inside a hand-held phone, with the channel handle, a short hook, and the creator's brand colors. You approve it before anything posts.
-- **Two ways to start.** A quick path with built-in picks and looks, or a walk-down path with a few questions first. Your agent offers both, and you can switch anytime.
-- **Taste sheet (optional).** Three short questions that help your agent pick moments you’d actually clip. Skip it freely.
+- **Two ways to start.** A quick path with built-in picks and looks, or a walk-down path with a few questions first. Your Agent offers both, and you can switch anytime.
+- **Taste sheet (optional).** Three short questions that help your Agent pick moments you’d actually clip. Skip it freely.
 - **Eight sounds.** Free to use, even in monetized videos, with no credit needed. Details are in `sounds/LICENSE.md`.
 
 Already pay for editing, sound or music tools? Use them. The pack’s free tools are the floor, not the ceiling.
@@ -111,11 +112,11 @@ Already pay for editing, sound or music tools? Use them. The pack’s free tools
   <img src="assets/brand/how-it-works.png" alt="01 Your agent asks how you want to start: quick, or a few questions first. Then it takes a VOD you own, or have permission to use. 02 Your agent picks moments by story lines, then cuts Shorts and a long-form that ties them together. 03 Edits use your branding: your logos, colors, handles, and any 3D models or graphics you already have and use, plus the eight sounds. 04 You get packaging suggestions. You approve them, then you post." width="100%">
 </p>
 
-After the first pass, you look the cuts over — with your agent if you want — and then you post. Nobody at PBE reviews your videos.
+After the first pass, you look the cuts over — with your Agent if you want — and then you post. Nobody at PBE reviews your videos.
 
 ## One clip. Your brand.
 
-**18 looks: 6 PBE looks, plus 12 made by the PBE team. Pick by number.** They give your agent a real starting point, so it isn’t guessing when you don’t want to decide. Pick one and it carries your channel name, handle and logo. They’re editable, and meant to help, not chain you.
+**18 looks: 6 PBE looks, plus 12 made by the PBE team. Pick by number.** They give your Agent a real starting point, so it isn’t guessing when you don’t want to decide. Pick one and it carries your channel name, handle and logo. They’re editable, and meant to help, not chain you.
 
 <p align="center">
   <img src="assets/brand/your-look-phones.png" alt="Test Channel in plum and gold beside Slimspen in teal and coral, the same Short in two looks. Your name and look go here." width="720">
@@ -137,7 +138,7 @@ Prefer a video? Open [loop.mp4](looks/loop.mp4). Want the numbered picture? Open
 
 ## Loud is not the same as good.
 
-A scream isn’t a story. Your agent looks for what a stranger would actually want to watch: a moment with a setup and a payoff, or a few small beats that add up on one thread.
+A scream isn’t a story. Your Agent looks for what a stranger would actually want to watch: a moment with a setup and a payoff, or a few small beats that add up on one thread.
 
 <p align="center">
 <img src="assets/brand/loud-vs-good.png" alt="Loud: a scream isn't a story. Good: a moment with a setup and a payoff, and a real ending." width="100%">
@@ -155,19 +156,19 @@ A scream isn’t a story. Your agent looks for what a stranger would actually wa
 
 ## Two ways to begin
 
-Before it touches your stream, your agent offers you a choice. It isn’t a gate. If you don’t answer, it starts on the quick path.
+Before it touches your stream, your Agent offers you a choice. It isn’t a gate. If you don’t answer, it starts on the quick path.
 
 <p align="center">
   <img src="assets/brand/two-ways.png" alt="Quick path: No questions. Your agent uses the pack's built-in picks and looks, made yours with your own name, logo and graphics. Walk-down path: A few questions up front, about 15 minutes of your time. Your agent uses a bit more usage, and the Shorts come out more like you. On each stream the agent checks in at three points (the story, the clips and the look), with three options each time. Your branding goes on either way, and you can switch anytime. Started quick? Say "let's do the questions now."" width="100%">
 </p>
 
-**The honest part.** Neither path guarantees perfection on the first try. Your agent shows you the first pass, and you walk it down together. That back-and-forth is part of the craft.
+**The honest part.** Neither path guarantees perfection on the first try. Your Agent shows you the first pass, and you walk it down together. That back-and-forth is part of the craft.
 
 
 <details>
 <summary>Optional: a taste sheet</summary>
 
-Three short questions: a moment you’d clip yourself and a quick why, with any specifics you can point to, another one, and one you’d never post, along with any specifics on why as well. Your answers go in a file called `TASTE.md`, and your agent uses them to pick moments that feel like yours. Skip it and nothing breaks. Your agent still picks by story.
+Three short questions: a moment you’d clip yourself and a quick why, with any specifics you can point to, another one, and one you’d never post, along with any specifics on why as well. Your answers go in a file called `TASTE.md`, and your Agent uses them to pick moments that feel like yours. Skip it and nothing breaks. Your Agent still picks by story.
 </details>
 
 ## Set up on your computer
@@ -251,6 +252,6 @@ Fonts stay under the SIL Open Font License 1.1 (two are Apache 2.0: Special Elit
 
 PBE listens. If you have feedback, ideas or snags, email pbecreativeventures@gmail.com.
 
-Made something you're proud of with this pack? Send it to PBE at pbecreativeventures@gmail.com, and with your OK we may feature it as an example. Already using the pack and want something specific, like more looks or niche clip-finding skills for your agent? Tell us. If enough people ask, we'll build it.
+Made something you're proud of with this pack? Send it to PBE at pbecreativeventures@gmail.com, and with your OK we may feature it as an example. Already using the pack and want something specific, like more looks or niche clip-finding skills for your Agent? Tell us. If enough people ask, we'll build it.
 
 PBE is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
