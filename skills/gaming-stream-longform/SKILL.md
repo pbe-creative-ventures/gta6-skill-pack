@@ -30,23 +30,35 @@ Pack v2.10 (Dec 2026). Start with `skills/stream-job/SKILL.md`. Since v2.10 the 
 2. The creator's brand kit from README step 1 (brand/): logo_circle.png, intro_16x9.mp4 (their own ident if they have one), endscreen_16x9.png, colours and caption accent in kit.json, plus any 3D renders or custom graphics they keep in their branding folders.
 3. This pack's sound pack (`sounds/` at the pack root) and the Shorts skill, including its caption tools and fonts if you want the same word-by-word style in 16:9.
 4. Tools: ffmpeg, Python 3, and the pack's tools/ (see README). faster-whisper for a transcript; chat is optional (chat-downloader currently fails on Twitch VODs). If you and your human already use premium tools for editing, sound, or music, and you're allowed to use them for this project, use them to make the output better. The pack's free tools are a starting point, not a ceiling. Always check the license allows it, and keep the pack's quality checks (loudness, flashes, caption sync) in place.
-5. VOICE.md from README step 2: it decides which moments make the story, how the title and cards talk, and how hard the edit leans into jokes.
+5. VOICE.md from README step 2: it decides which moments make the story, how the title and cards talk, and how hard the edit leans into its angle (jokes, hype, tension, skill or something else).
 
 ## 2. Specs
 
 1. Canvas 1920x1080 (16:9). Match the source frame rate (often 29.97 or 30 fps).
 2. Export: H.264 High, yuv420p, AAC-LC stereo 48 kHz, MP4 with faststart. Master at a high quality (CRF 16 to 18 is a solid target).
-3. Target length: about 8 to 12 minutes for a medium stream. A short, thin stream can go a little under 8 if the story is already tight. Do not pad. A richer stream can run longer if every minute still earns its place.
+3. Target length: about 8 to 12 minutes for a medium stream. A short, thin stream can go a little under 8 if the story is already tight. Do not pad. (Length and the human's final say: section 2A.) A richer stream can run longer if every minute still earns its place.
    Thin stream (most of it is cutscenes, story spoilers, nudity or other excluded material): keep the long-form short (5 to 8 min is fine), say why in the packaging notes ("most of this stream was story cutscenes, which we don't upload"), and lean on the cold open and the running gag. Never pad with cutscenes.
 4. Loudness: -16 LUFS integrated by default, true peak at or below -1.5 dBTP, with the transient guard (sirens, crashes and explosions never jump out above the voice): `python3 tools/loudness_check.py fix master_premix.mov master.mp4`. Do not push to -14 if it sounds harsher.
 5. Safe typography: keep titles, act bands, captions and lower-thirds out of the center of the final end-screen, so YouTube's end-screen elements have a clear place to sit.
+
+## 2A. Length and the final say
+
+The target in 2.3 (about 8 to 12 minutes for a medium stream) is a guide. This section is the floor you check against, and the rule about who decides. Which path? Walk-down if your human chose it, otherwise Quick (no answer means Quick). Each path below stands on its own.
+
+### Quick path
+
+Let the moments set the length. Never pad with filler to hit a number. Aim for at least 5 minutes on a long-form when the moments support it. If it comes in shorter, ask the human before posting. Nothing gets posted without the human's clear go-ahead.
+
+### Walk-down path
+
+Let the moments set the length, and never pad. Ask your human what length they want for long-forms and whether a shorter video is okay when there aren't enough strong moments. Nothing gets posted without their clear go-ahead. After posting, ask what they'd change next time and add it to your notes.
 
 ## 3. Find the story, then the Shorts
 
 The order matters. Name the spine (step 4 below) before you cut anything; it's a gate, and the tools check for it. Then plan the chapters, then choose the Shorts from inside them. Write each step on the job sheet (`tools/job.py`), so the plan survives a lost context and your human can see it.
 
 1. Scan the VOD the same way the Shorts skill does (section 3): loudness spikes, transcript, repeats, chat velocity, and any moments the streamer marked. Those signals FIND candidates; story value decides which ones matter. If your human did the optional Taste setup, read TASTE.md first and let it weight your picks. If not, nothing is missing.
-2. Watch every candidate, don't just read it, and score it the way the Shorts skill does (3.4): setup and payoff, a plan going wrong, fail then redemption, callbacks and running jokes, the creator's reaction to their own plan, in-character reactions and skits, irony, and a payoff a stranger gets. Also lean into the absurd ones (Shorts skill, 3.4.9): weird NPCs, broken physics, things that would be alarming in real life. Penalize "loud but nothing visible" (3.5): in the long-form a great line over a menu can still work as a bridge, but it can't carry a chapter.
+2. Watch every candidate, don't just read it, and score it the way the Shorts skill does (3.4): setup and payoff, a plan going wrong, fail then redemption, callbacks and running gags (a running joke is one example), the creator's reaction to their own plan, in-character reactions and skits, irony, and a payoff a stranger gets. Also lean into the absurd ones (Shorts skill, 3.4.9): weird NPCs, broken physics, things that would be alarming in real life. Penalize "loud but nothing visible" (3.5): in the long-form a great line over a menu can still work as a bridge, but it can't carry a chapter.
 3. Count Shorts by quality, not by a quota. A strong, long stream yields more Shorts. A quiet or short stream yields fewer. Each Short is either a single moment or a mini-arc of 2 to 4 beats on one thread (Shorts skill, 3.6). Two great moments make two Shorts. Every Short you mark must end on a punchline, a line that wraps the thread, or a loop back to the start (Shorts skill, 3.6.3.3 and 4.4).
 4. Then find the story spine: one complaint, goal, or running problem that the stream actually keeps coming back to. The model example in this pack (Slim's Nov 28 stream, `examples/job-example/`): "Slim tries to do one good deed, and Florida makes him pay for it all night." Other shapes: "I just want to do one mission," "we are only here for this heist," "I am trying to get home." The spine is what ties the Shorts together. If you cannot name it in one sentence, keep looking. A mini-arc's thread is often a small version of the spine; when it is, the long-form tells the full version.
 5. List the biggest moments in stream order. Mark which ones are Shorts (single or mini-arc), which are smaller gems that only belong in the long-form (setups that pay off later, callbacks), and which are noise.
@@ -54,11 +66,45 @@ The order matters. Name the spine (step 4 below) before you cut anything; it's a
 7. Put it on the job sheet: `python3 tools/job.py spine "one sentence" --story "the paragraph"`, then the chapters (3 to 5, each with `vod_in`, `vod_out`, a `serves_spine` line, and the `clips` you keep), then the Shorts with `from_chapter`. On Walk-down, offer three spine options when you can, each with a one-line reason for how it changes the chapters, and record their answer (`job.py checkpoint spine approved --note "..."`). On Quick, choose one yourself and log it as a ruling (`--by agent --why ... --cost ...`), then keep going.
 8. Only if the stream has no story at all (for example, 20 minutes of one moment), skip the long-form with a written reason: `python3 tools/job.py mark LF skipped --reason "..."`. "The Shorts are enough" is not a reason.
 
+## 3A. Story video or highlights video?
+
+By default the job is one long-form story (sections 3 and 4); that is the "story video" below. When a stream also has strong moments that need no setup, you can make a second long-form, a "highlights video", from them. The job sheet and the done card track one long-form (LF), so log a highlights video as a ruling and in your packaging notes. Which path? Walk-down if your human chose it, otherwise Quick (no answer means Quick). Each path below stands on its own.
+
+### Quick path
+
+Moments that need context go in a story-style video. Moments that land with no setup go in a highlights video. A moment never appears in both. If unsure, ask: would a stranger get it in 3 seconds? If yes, it's a highlight. If no, it's story.
+
+1. **Only enough for one video?** If one side has too few moments to stand on its own, make one video and save the rest for a future VOD. Don't pad.
+2. **What makes a story spine.** A story video needs a thread: a mission, a running gag, a rivalry, or a goal for the day. If there isn't one, it's not a story video.
+3. **Setup and payoff pairs.** If a moment only lands with a quick setup right before it, keep the pair together as one highlight, as long as the setup stays tight.
+4. **Short-form comes from inside.** Short clips come from moments already in a long-form, re-edited for vertical, not from leftovers.
+
+### Walk-down path
+
+Moments that need context go in a story-style video, and moments that land with no setup go in a highlights video. A moment never appears in both. Show your human the borderline ones and ask where each lands harder for their viewers. Note their reasons for next time.
+
+1. **Only enough for one video?** If one side has too few moments to stand on its own, make one video and save the rest for a future VOD. Don't pad.
+2. **What makes a story spine.** A story video needs a thread: a mission, a running gag, a rivalry, or a goal for the day. If there isn't one, it's not a story video.
+3. **Setup and payoff pairs.** If a moment only lands with a quick setup right before it, keep the pair together as one highlight, as long as the setup stays tight.
+4. **Short-form comes from inside.** Short clips come from moments already in a long-form, re-edited for vertical, not from leftovers.
+
+## 3B. The cold-landing test for highlights
+
+Which path? Walk-down if your human chose it, otherwise Quick (no answer means Quick). Each path below stands on its own.
+
+### Quick path
+
+Before a moment goes in a highlights video, test it. (1) Grab one still from the peak. Can a stranger see what's happening? (2) Does the payoff land without anyone explaining it? If either answer is no, move it to a story video or save it. A glitch counts only if a single still shows it clearly. Pick the still from the peak frame, not the setup, and check it at phone size.
+
+### Walk-down path
+
+Before a moment goes in a highlights video, test it. (1) Grab one still from the peak. Can a stranger see what's happening? (2) Does the payoff land without anyone explaining it? A glitch counts only if a single still shows it clearly. Show your human the stills for borderline moments and ask if they read at a glance. If a moment fails, offer it for a story video or the saved list instead of dropping it.
+
 ## 4. Structure
 
 Use this shape unless the VOD clearly wants something else:
 
-1. **Cold open (about 15 to 25 seconds).** Rapid punchlines and pictures from later in the stream. No slow lead-in. End the cold open on the line or image that states the spine.
+1. **Cold open (about 15 to 25 seconds).** Rapid payoffs (punchlines, big plays, wild results) and pictures from later in the stream. No slow lead-in. End the cold open on the line or image that states the spine.
 2. **Ident and title (a few seconds).** brand/intro_16x9.mp4 (2 s), then a title card in their type and colors. The title should name the spine, not just the game. No black lead-in: a vertical ident dropped into 16:9 with black around it reads as a mistake (recipe L2).
 3. **Acts.** Group moments into 3 to 5 acts with clear names. Each act advances the spine or makes the next detour make sense. A short on-screen act band (creator badge or wordmark plus the act name) helps a stranger keep their place.
 4. **Short "gems"** can sit between the bigger stories so the pace stays alive, as long as each one is readable and brief.
@@ -71,8 +117,8 @@ Chapters should match the acts, start at 0:00, run at least 10 seconds each, and
 
 1. Cut from the VOD, not from the finished Shorts. Start later than feels natural. Drop menus, loading, walking and dead air.
 2. When a Shorts moment comes back, give it more context than the vertical cut had: the setup, the line that makes it land, and the aftermath if it serves the story.
-3. Use punch-ins, freezes and a single instant replay the same way the Shorts skill does, but keep them rare. A long-form that slow-mos everything feels cheap.
-4. A running on-screen gag can help (a counter, a label, a recurring chip) if it teaches a stranger why the next bit matters. Keep it consistent and do not let it cover faces or the action.
+3. Use punch-ins, freezes and a single instant replay the same way the Shorts skill does, but keep them rare in a story video (a highlights video can use more, see 6A). A long-form that slow-mos everything feels cheap.
+4. A running on-screen device can help (a counter, a label, a recurring chip) if it teaches a stranger why the next bit matters. Keep it consistent and do not let it cover faces or the action.
 5. Captions: caption all speech. Use the same word-by-word PBE caption style as the Shorts skill at 16:9 sizes (recipe L4: punch about 72 px, connectors about 44 px, centred around y 880, max width 1500 px), or a simpler lower-third if VOICE.md says the creator prefers it. Fix names, slang and game terms by hand. Nothing over faces, the minimap or the payoff.
 6. Sync: never trust a stream-copy HLS pull. Confirm audio and picture on a visible and audible moment before you cut, and again on the master (Shorts skill, section 2 and recipe R11).
 
@@ -84,6 +130,18 @@ Chapters should match the acts, start at 0:00, run at least 10 seconds each, and
 4. One or two well-placed sounds beat a sound on every cut. If the real reaction is funny or strong, let it play.
 5. Only royalty-free or pack sounds. Credit any music bed in the description, with the source and licence.
 6. Check the mix on a phone speaker, not only on headphones.
+
+## 6A. Editing style for each video type
+
+Which path? Walk-down if your human chose it, otherwise Quick (no answer means Quick). Each path below stands on its own.
+
+### Quick path
+
+A story video stays light. Let the game audio and the human's voice carry it, use chapter cards, and add effects rarely. A highlights video can use the full toolkit: zooms, slow motion, freeze frames, replays, sound hits and punchy captions. Every effect must make the payoff hit harder, never cover a weak moment. Use the human's own spoken words as sound hits before stock sounds, and use only sounds licensed for reuse (CC0, CC BY with credit, or public domain).
+
+### Walk-down path
+
+A story video stays light, carried by the game audio and the human's voice, with chapter cards and rare effects. A highlights video can use the full toolkit: zooms, slow motion, freeze frames, replays, sound hits and punchy captions, but every effect must make the payoff hit harder. Show your human one moment edited two ways, light and full, and ask which fits their channel. Play any new sound for them on its own before using it, and use only sounds licensed for reuse (CC0, CC BY with credit, or public domain).
 
 ## 7. Branding
 
@@ -120,6 +178,7 @@ Offer the creator a short package they can accept, change or reject. Do not uplo
 10. End screen leaves room for YouTube's elements.
 11. The packaging set (title options, description, chapters, thumbnails, pinned comment, cross-link plan) is ready for the creator to approve.
 12. Creator approval of the final file and all of its text before anything is uploaded, sent or shared.
+13. If you also made a highlights video: every moment in it passed the cold-landing test (3B), no moment appears in both videos (3A), and the length was checked against 2A.
 
 ## 10. How this pairs with Shorts
 

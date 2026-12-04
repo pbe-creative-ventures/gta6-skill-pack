@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (draft): moment-finding and highlights lessons
+
+1. **What counts as a moment** (Shorts skill, 3A). A moment is a payoff that breaks what the viewer expects. Quick path and Walk-down path, goal-neutral: the agent never assumes the goal is comedy.
+2. **Your human's live reactions** (Shorts skill, 3B). "Clip that", surprise and sudden tone changes are the best clues.
+3. **Scan by activity** (Shorts skill, 3C). A 12-item activity list, a frame-sampling rate, how to find where an activity starts, what to hand back, and what to do with no voice or a very long VOD.
+4. **Keep track of every moment** (Shorts skill, 3D). A used / saved / dropped checklist and one running saved list across VODs.
+5. **Story video or highlights video?** (long-form skill, 3A) and **the cold-landing test** (3B). Which moments go where, and a two-question test before a moment goes in a highlights video.
+6. **Editing style for each video type** (long-form skill, 6A) and **length and the final say** (2A).
+7. **Goal-neutral wording sweep.** Humor is now one example among others in the moment-finding, scoring, ending, replay, keyword and caption-template text (see the list in the review notes for this change).
+8. Every new section has a separate Quick path and Walk-down path. No answer from your human still means the Quick path.
+
 ## v2.10.1 (Dec 2, 2026) — Shorts look polish
 
 Built on rc2. This is the v2.10.1 release zip (not a release candidate). Shipped on Dec 2, 2026.

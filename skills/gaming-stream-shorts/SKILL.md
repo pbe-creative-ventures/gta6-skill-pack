@@ -43,36 +43,36 @@ Caption style (section 6) is the PBE word-by-word metallic style, updated Nov 25
 
 ## 3. Find the moment
 
-A note for the agent reading this: loud is not the same as good. The scan signals below help you FIND candidates fast. They don't decide what's worth a stranger's time. Story does. This section works on its own, even if your human never answers a question.
+A note for the agent reading this: loud is not the same as good. The scan signals below help you FIND candidates fast. They don't decide what's worth a stranger's time. Story does. This section works on its own, even if your human never answers a question. Sections 3A to 3D, right after it, add what counts as a moment, how to read your human's live reactions, a scan by activity, and a checklist for every moment you find. Each has a Quick path and a Walk-down path, and no answer from your human means the Quick path.
 
 Before you pick: the story spine is named and the long-form chapters are planned (stream-job steps 4 and 5). Pick each Short from inside a chapter and give it a `serves_spine` line on the job sheet. A moment that serves no chapter can still be a Short; mark it `"standalone": true` and say why it's worth a stranger's time.
 
 1. Start from a hint if there is one (a timestamp, a clip the streamer liked, a chat clip, a "clip that"). If your human did the optional Taste setup (README, Step 2b), read TASTE.md first and let it weight everything below, including any on/off settings in it (they are off unless your human turned them on). If there is no TASTE.md, use this section as written. Nothing is missing.
 2. Find candidates. Scan these signals and note where they cluster. They are ways to find moments, not the definition of a good one:
-   1. Loudness spikes in the audio (recipe R2): screams, laughs, sudden game impacts.
+   1. Loudness spikes in the audio (recipe R2): screams, laughs, cheers, gasps, sudden game impacts.
    2. Transcript with word timestamps (recipe R3): exclamations, "no way", "did you see that", callouts, and also the quiet setup lines ("I have a plan", "watch this", "this'll be easy").
-   3. Repeats in the transcript: the same plan, place, word or complaint coming back across the stream. That is where callbacks, running jokes and mini-arcs hide.
+   3. Repeats in the transcript: the same plan, place, word or complaint coming back across the stream. That is where callbacks, running gags or themes (a running joke is one example) and mini-arcs hide.
    4. Chat velocity (recipe R4, optional): messages per 10 s; emote or "CLIP IT" spikes lag the moment by about 3 to 10 s. Chat is a bonus, not a requirement; skip it if the download fails.
 3. Watch it, don't just read it. The transcript mixes in NPC and cutscene dialogue with the streamer's voice. Check every candidate by watching it (a frame every 1 to 2 s, and 1 fps around the payoff) before you score it. Check the auto transcript on the key lines too: in testing, it missed or garbled the two lines the Short depended on. Listen to the setup line, the payoff line and the punchline, and fix the words by hand (or re-run that stretch with a bigger model) before you write captions.
 4. Score each candidate for story value. Each of these that is true makes it stronger, and the ones that fit VOICE.md (and TASTE.md, if there is one) count most:
    1. A setup with a payoff: we see or hear the plan, then the result.
    2. A plan going wrong: confidence, then disaster.
    3. Fail, then redemption (or a win, then an instant fail).
-   4. A callback or running joke: something from earlier comes back.
+   4. A callback or running gag: something from earlier comes back (a running joke is one example; a repeated plan, rivalry or goal counts too).
    5. The creator's reaction to their own plan or their own words. The line right after the fail is often the clip.
-   6. An in-character reaction or skit: the creator talks to the game, an NPC or the situation in character and turns it into a bit (for example, dodging an NPC who's fighting them while asking her if she had a father).
+   6. An in-character reaction or skit: the creator talks to the game, an NPC or the situation in character and turns it into a bit, a drama or a roleplay (one example among others: dodging an NPC who's fighting them while asking her if she had a father).
    7. Irony: the result is the opposite of what they said or wanted ("I did all that for 84 bucks").
    8. A payoff a stranger gets: no stream history needed, under about 5 s of context.
-   9. The absurd clip. GTA 6's viral clips are the absurd ones: weird NPCs, broken physics, things that would be alarming in real life. Once the firsts and tips are covered, lean in instead of playing it safe. Real examples from a creator's stream: a cop who watched Slim get hit by a car and drove past, a grandma running Slim over, a gator eating a grenade, a whale. When one shows up, give it a hard look as a Short (it often needs no stream history). The nudity blur (section 5, item 10) and the creator's never-post list (TASTE.md, or the Walk-down answer on the job sheet) still apply, so lean in only on what they would actually post.
+   9. The absurd clip. GTA 6's viral clips are the absurd ones: weird NPCs, broken physics, things that would be alarming in real life. Once the firsts and tips are covered, lean in instead of playing it safe, when it fits your human's goal. Real examples from a creator's stream: a cop who watched Slim get hit by a car and drove past, a grandma running Slim over, a gator eating a grenade, a whale. When one shows up, give it a hard look as a Short (it often needs no stream history). The nudity blur (section 5, item 10) and the creator's never-post list (TASTE.md, or the Walk-down answer on the job sheet) still apply, so lean in only on what they would actually post.
    Then check the basics: one clear event per beat, readable on a phone, a visible or audible reaction, and a fit with VOICE.md.
-5. Penalize "loud but nothing visible." A great line over a menu, a loading or black screen, or footage where the thing being talked about never shows (the robbery happens off screen, the arrest is never seen) makes a weak Short, however loud it is. Save the line for the long-form, or find a beat where the picture carries it. The same goes for single lines inside a Short: cut a line about something that never shows on screen (in testing, "ooh, a dolphin" with no dolphin in the picture), even if it's funny.
+5. Penalize "loud but nothing visible." A great line over a menu, a loading or black screen, or footage where the thing being talked about never shows (the robbery happens off screen, the arrest is never seen) makes a weak Short, however loud it is. Save the line for the long-form, or find a beat where the picture carries it. The same goes for single lines inside a Short: cut a line about something that never shows on screen (in testing, "ooh, a dolphin" with no dolphin in the picture), even if it's a good line.
 6. Pick the Short type.
    1. **Single moment** (the default): one event, from setup to payoff. Use it when one moment is strong enough on its own. It usually lands at 15 to 40 s.
-   2. **Mini-arc**: 2 to 4 short beats, each about 3 to 10 s, on ONE clear thread a stranger can name in one line. Examples: "every bank job tonight paid almost nothing," "every NPC picked a fight with me today," or a "what just happened?" one-liner montage, where quick lines and reactions, each a tiny payoff, leave the viewer laughing and confused in the best way. Use a mini-arc when the stream has several small beats that are weak alone but funny together, or a running joke that pays off more than once. Don't use it to glue unrelated loud bits together. If you can't write the thread in one line, it's a compilation, not a mini-arc: make single Shorts, or skip.
+   2. **Mini-arc**: 2 to 4 short beats, each about 3 to 10 s, on ONE clear thread a stranger can name in one line. Examples: "every bank job tonight paid almost nothing," "every NPC picked a fight with me today," or a "what just happened?" one-liner montage, where quick lines and reactions, each a tiny payoff, leave the viewer surprised and curious in the best way. Use a mini-arc when the stream has several small beats that are weak alone but strong together, or a running joke that pays off more than once. Don't use it to glue unrelated loud bits together. If you can't write the thread in one line, it's a compilation, not a mini-arc: make single Shorts, or skip.
    3. Mini-arc rules:
       1. Each beat ends on its own mini-payoff (a line, a reaction, a result). Cut in late and cut out right after the payoff. No dead air, walking or menus between beats.
       2. Order the beats so they build, with the strongest or most absurd beat last. Stream order is fine only if it builds.
-      3. The last beat must close the thread. End on one of three things: a punchline, a line or result that wraps the thread ("I was trying to save that man," then the last NPC goes down), or a loop back to the first frame. Never end flat: not on a loss with no button, a fade to black, a beat that just stops, or a line that opens a new thought. If no beat closes, re-order (the beat that resolves the thread goes last), trim the last beat to end right on its payoff, or add a short closer beat of 1 to 4 s on the same thread. If nothing closes it, make single Shorts instead.
+      3. The last beat must close the thread. End on one of three things: a payoff beat (a punchline is one kind; a big result or a final reaction are others), a line or result that wraps the thread ("I was trying to save that man," then the last NPC goes down), or a loop back to the first frame. Never end flat: not on a loss with no button, a fade to black, a beat that just stops, or a line that opens a new thought. If no beat closes, re-order (the beat that resolves the thread goes last), trim the last beat to end right on its payoff, or add a short closer beat of 1 to 4 s on the same thread. If nothing closes it, make single Shorts instead.
       4. Put a 1-line thread label on screen ("thread" in the cut list) so a stranger knows what ties the beats together. The hook names the stakes on frame one; the thread label keeps them in view after it.
       5. Keep the total to about 45 to 60 s at most. Shorter is fine. Hard cuts between beats are fine; the label carries the thread.
       6. Every beat still passes the watch test (3.3) and the "loud but nothing visible" check (3.5).
@@ -80,6 +80,140 @@ Before you pick: the story spine is named and the long-form chapters are planned
       8. Self-check before you render: "Does the last beat close the thread, or loop?" Watch the last 3 s. If the answer is no, fix the order or the closer first (rule 3).
 7. Before cutting, list your top 5 picks. Give one line each: the VOD time, the type (single or mini-arc), and the reason in story terms (for example: "plan goes wrong: says 'easy money', the dye pack explodes, then 'I did all that for 84 bucks'"). If your human is around, offer the list for a quick yes or no ("Any you'd drop?"). If not, go ahead with your top picks, and keep the list in your packaging notes so your human can see why you chose them. It's okay to be honest about doubt: if a pick might not land, say so ("not sure this one lands, the payoff is small"). That honesty makes the walk-down faster and better, and it's part of the craft, not a failure.
 8. Two great single moments make two Shorts. Several small beats on one thread can make one mini-arc.
+
+## 3A. What counts as a moment
+
+Which path? Your human's first-message choice decides (README, "First message to your human"). No answer means the Quick path. Each path below stands on its own.
+
+### Quick path
+
+A moment is a payoff that breaks what the viewer expects, and the bigger the break, the stronger the moment. If you don't know your human's goal, look for any strong break: funny, absurd, epic, tense or skillful. Good places to start:
+
+1. A repeat that shouldn't happen.
+2. The world acting wrong.
+3. Calm when you shouldn't be.
+4. A glitch you can read in a single still.
+5. Skill that looks impossible.
+6. A claim the game instantly proves wrong.
+
+A loud spike or fast action alone is not a moment.
+
+### Walk-down path
+
+A moment is a payoff that breaks what the viewer expects, and the bigger the break, the stronger the moment. A loud spike or fast action alone is not a moment.
+
+Show your human three different moments, picked from different kinds of break (for example, one loud, one quiet and one absurd moment). The kinds of break to pick from:
+
+1. A repeat that shouldn't happen.
+2. The world acting wrong.
+3. Calm when you shouldn't be.
+4. A glitch you can read in a single still.
+5. Skill that looks impossible.
+6. A claim the game instantly proves wrong.
+
+Ask which one they'd want viewers to feel, and why: a laugh, hype, awe, tension, or something else. Write their goal down and hunt for that. Never assume it's comedy. Check your next picks with them until you agree.
+
+## 3B. Your human's live reactions
+
+Which path? Same rule as 3A: Walk-down if your human chose it, otherwise Quick (no answer means Quick). Both paths read the same here, and each is written out in full.
+
+### Quick path
+
+If your human talks while playing, things like "clip that," "did you see that?" or sudden surprise are the best signs of a moment. Search the transcript for them first. Then check quiet stretches by eye, because transcripts mishear and some of the best moments make no sound.
+
+Also watch for sudden changes in your human's tone: a laugh, a shout, going quiet, or a flat deadpan. These often mark a moment even when no keyword does.
+
+### Walk-down path
+
+If your human talks while playing, things like "clip that," "did you see that?" or sudden surprise are the best signs of a moment. Search the transcript for them first. Then check quiet stretches by eye, because transcripts mishear and some of the best moments make no sound.
+
+Also watch for sudden changes in your human's tone: a laugh, a shout, going quiet, or a flat deadpan. These often mark a moment even when no keyword does.
+
+## 3C. Scan by activity
+
+Which path? Walk-down if your human chose it, otherwise Quick (no answer means Quick). Each path below stands on its own.
+
+### Quick path
+
+Don't rely only on loud spikes. Break the VOD into activities and scan each one. Look for:
+
+1. Fights.
+2. Abnormal driving, either really skillful or really awful.
+3. Missions that would be absurd if this were real life instead of a game.
+4. Abnormal wildlife or exploring moments.
+5. Extreme police chases or chase moments.
+6. Crashes.
+7. Stunts.
+8. Death scenes.
+9. Elaborate shootouts.
+10. Sniper shots.
+11. Wild NPC encounters and conversations.
+12. Rare moments, like rare car finds or rare animal finds.
+
+For each one, search the transcript for related words and look through sample frames. Quiet moments, like an animal calmly watching chaos, only show up this way.
+
+Practical notes:
+
+1. **No voice or no transcript.** Some humans stream silent or with music only. If there's no voice, rely on the frame scan and the activity list. Don't skip the VOD.
+2. **How often to sample.** As a starting rate, look at one frame every 2 to 3 seconds inside each activity. When something looks promising, check it closer the way section 3.3 says (a frame every 1 to 2 s, and 1 fps around the payoff).
+3. **Where an activity starts.** Watch for HUD changes, map or vehicle changes, mission text, or scene cuts.
+4. **What to hand back.** A list with the timestamp, the activity, why it stands out, and a strength from 1 to 5, so your human can scan it fast.
+5. **Long VODs.** For a long stream (3 hours or more), scan the activities your human cares about first, and tell them how far you got if you run out of time. If you don't know what they care about, start with the activities that fill the most of the stream.
+
+### Walk-down path
+
+Don't rely only on loud spikes. Break the VOD into activities and scan each one. Look for:
+
+1. Fights.
+2. Abnormal driving, either really skillful or really awful.
+3. Missions that would be absurd if this were real life instead of a game.
+4. Abnormal wildlife or exploring moments.
+5. Extreme police chases or chase moments.
+6. Crashes.
+7. Stunts.
+8. Death scenes.
+9. Elaborate shootouts.
+10. Sniper shots.
+11. Wild NPC encounters and conversations.
+12. Rare moments, like rare car finds or rare animal finds.
+
+Show your human the ones you found in this session. Ask which they enjoyed most or want more of on their channel. Scan those first, then the rest. For each one, search the transcript for related words and look through sample frames, because quiet moments, like an animal calmly watching chaos, only show up this way.
+
+Practical notes:
+
+1. **No voice or no transcript.** Some humans stream silent or with music only. If there's no voice, rely on the frame scan and the activity list. Don't skip the VOD.
+2. **How often to sample.** As a starting rate, look at one frame every 2 to 3 seconds inside each activity. When something looks promising, check it closer the way section 3.3 says (a frame every 1 to 2 s, and 1 fps around the payoff).
+3. **Where an activity starts.** Watch for HUD changes, map or vehicle changes, mission text, or scene cuts.
+4. **What to hand back.** A list with the timestamp, the activity, why it stands out, and a strength from 1 to 5, so your human can scan it fast.
+5. **Long VODs.** For a long stream (3 hours or more), scan the activities your human cares about first, and tell them how far you got if you run out of time.
+
+## 3D. Keep track of every moment
+
+Which path? Walk-down if your human chose it, otherwise Quick (no answer means Quick). Each path below stands on its own.
+
+### Quick path
+
+Make a checklist of every moment you found. Mark each one used, saved or dropped, with a one-line reason. Keep saved moments in one running list across all VODs (VOD, timestamp, type, why saved) so a future video can use them.
+
+Practical notes:
+
+1. **Where the lists live.** Save the checklist as a file next to the VOD's work, and keep the running saved list in one fixed place your human knows about.
+2. **A clear format.** Each row has the timestamp, a short description, the type of moment, its status, and the reason.
+3. **Check saved moments first.** Before scouting a new VOD, read the saved list. An old moment might pair with a new one or finish a story.
+4. **Never delete silently.** Dropped moments stay on the checklist with their reason, so nothing disappears without a trace.
+5. **Note your human's calls.** When your human overrules a pick, write down why. Those reasons teach you their taste for next time.
+
+### Walk-down path
+
+Make a checklist of every moment you found, and mark each one used, saved or dropped, with a one-line reason. Show your human the dropped ones in a quick list. They may rescue one you misjudged. Keep saved moments in one running list across all VODs (VOD, timestamp, type, why saved).
+
+Practical notes:
+
+1. **Where the lists live.** Save the checklist as a file next to the VOD's work, and keep the running saved list in one fixed place your human knows about.
+2. **A clear format.** Each row has the timestamp, a short description, the type of moment, its status, and the reason.
+3. **Check saved moments first.** Before scouting a new VOD, read the saved list. An old moment might pair with a new one or finish a story.
+4. **Never delete silently.** Dropped moments stay on the checklist with their reason, so nothing disappears without a trace.
+5. **Note your human's calls.** When your human overrules a pick, write down why. Those reasons teach you their taste for next time.
 
 ## 4. Choose the cut points
 
@@ -89,7 +223,7 @@ Before you pick: the story spine is named and the long-form chapters are planned
    2. Cold open: show 0.5 to 1.5 s of the payoff first, then cut back, when the setup is slow.
    3. Stakes open: an on-screen line names the stakes in 3 to 5 words over the setup (for example, "3 stars. No weapons.").
 3. Keep a half-second breath before the payoff if it builds tension; cut dead air after it.
-4. End on a payoff that closes, never mid-sentence. Every Short, single or mini-arc, ends on a punchline, a line that wraps the thread or point, or a loop back to the first frame. Never end flat. The last thing heard is a complete line or a clear beat: the punchline, the reaction, the result. Self-check: "Does the last beat close the thread, or loop?" If not, re-order, trim to the payoff, or add a short closer beat (section 3.6.3.3). Good endings: the creator's own one-line summary ("I'm flipping every car I get in."), the reaction to the payoff, or a cut on the impact. Hold 0.3 to 0.6 s after the last word, then cut. End on the punchline: in testing, a first cut kept 3 s of diving after the last line and the sad trombone ran past the end; the better cut ended about 1.4 s after the punchline, with the sound under the line, not after it. Bad endings: trailing off into a new thought, a half sentence, ambling footage after the payoff. If the best line comes later in the stream, it is fine to jump to it (a second segment) as long as it is about the same moment. Beats from different moments on one thread are a mini-arc (section 3.6).
+4. End on a payoff that closes, never mid-sentence. Every Short, single or mini-arc, ends on a payoff (a punchline, a result or a reaction), a line that wraps the thread or point, or a loop back to the first frame. Never end flat. The last thing heard is a complete line or a clear beat: the payoff, the reaction, the result. Self-check: "Does the last beat close the thread, or loop?" If not, re-order, trim to the payoff, or add a short closer beat (section 3.6.3.3). Good endings: the creator's own one-line summary ("I'm flipping every car I get in."), the reaction to the payoff, or a cut on the impact. Hold 0.3 to 0.6 s after the last word, then cut. End on the payoff: in testing, a first cut kept 3 s of diving after the last line and the sad trombone ran past the end; the better cut ended about 1.4 s after the punchline, with the sound under the line, not after it. Bad endings: trailing off into a new thought, a half sentence, ambling footage after the payoff. If the best line comes later in the stream, it is fine to jump to it (a second segment) as long as it is about the same moment. Beats from different moments on one thread are a mini-arc (section 3.6).
 5. Length: let the moment decide. Single-moment clips usually land at 15 to 40 s; mini-arcs at most about 45 to 60 s, with beats of about 3 to 10 s. Judge by percentage viewed and the first-3-second drop, not runtime.
 6. Plan the loop: end on a frame or line that flows back into the first frame. Shorts count a view on every start and replay.
 
@@ -151,7 +285,7 @@ Before you pick: the story spine is named and the long-form chapters are planned
 
 1. Punch-in (1.15x to 1.4x, lower end for upscaled crops) on the impact or reaction, held briefly. Check the punch-in does not cut off the subject.
 2. Freeze-frame (0.3 to 0.8 s) at impact with a hit sound or a one-word label, only if it adds suspense.
-3. Instant replay: repeat the key 1 to 2 s at 0.5x from a tighter crop, once, after the real-time version, with the player's own explanation captioned over it when available. For a skill play it proves the skill; for a chaos or comedy moment it lets the viewer enjoy the disaster again (label it REPLAY, no "skill" plug). Skip it if the moment is a line of dialogue rather than something visual.
+3. Instant replay: repeat the key 1 to 2 s at 0.5x from a tighter crop, once, after the real-time version, with the player's own explanation captioned over it when available. For a skill play it proves the skill; for a chaos or comedy moment it lets the viewer enjoy the disaster again, and for an epic or tense moment it lets the payoff hit twice (label it REPLAY, no "skill" plug unless it is a skill play). Skip it if the moment is a line of dialogue rather than something visual.
 4. Sound effects: royalty-free or generated only, kept under the voice. Do not bury the real reaction under meme sounds.
 
 ## 8. Audio mix
@@ -186,7 +320,7 @@ Before you pick: the story spine is named and the long-form chapters are planned
 
 1. Title pattern: [Who or I] + [strong verb] + [one picturable thing] + "in [Game]". Under about 60 characters; one or two words in caps at most.
 2. Firsts and stakes only when true. Never claim a "first" you cannot support.
-3. For skill clips, put the skill in the title or hook, not just "funny".
+3. For skill clips, put the skill in the title or hook, not just a vague word like "insane".
 4. Offer 3 title options in different styles (plain action, reaction or idea, stakes).
 5. Description: the plug line first, one line of context, the "Full video:" line and the free-stack line from section 16, then 2 to 3 hashtags (#Game #Shorts plus one specific).
 6. Cover. Always make the in-game phone-style cover by default.
@@ -206,7 +340,7 @@ Before you pick: the story spine is named and the long-form chapters are planned
       1. Instagram Reels, desktop works: after the Reel is uploaded, open it, go to Cover photo, choose Select from computer, and upload the 1080x1920 cover.
       2. YouTube Shorts: on desktop YouTube Studio, set the phone-style cover as a custom thumbnail. After the Short is uploaded, open it in Studio, go to Thumbnail, and upload the 1080x1920 cover. If that upload option isn't shown, pick the closest mid-action frame, and keep frame one (or a chosen mid-action frame of the Short itself) looking like the cover so the auto-picked thumbnail is close. The YouTube mobile app can also set a thumbnail or cover if it offers an upload.
 
-7. Keywords (beside the hashtags): write the main search phrase people would type into the title and first description line (for example "GTA 6 car flip"), plus a keyword list of 5 to 10 phrases for YouTube tags, Instagram's caption keywords and TikTok search (game, mechanic, location, mission, creator name, "funny"/"tips" per VOICE.md). Keywords describe what is really in the clip; no unrelated trending terms.
+7. Keywords (beside the hashtags): write the main search phrase people would type into the title and first description line (for example "GTA 6 car flip"), plus a keyword list of 5 to 10 phrases for YouTube tags, Instagram's caption keywords and TikTok search (game, mechanic, location, mission, creator name, angle words such as "funny", "tips", "skill" or "cozy" per VOICE.md). Keywords describe what is really in the clip; no unrelated trending terms.
 8. Links to the creator's other content: the "Full video:" line (long-form from the same VOD), the Related video target, and one line pointing to a playlist or series if the creator has one. Suggest which earlier Short or long-form this one pairs with.
 
 ## 11. Versions and comparison workflow
@@ -386,15 +520,15 @@ Self-test with no nudity involved: `python3 tools/blur_privates.py --selftest wo
    4. Desktop YouTube Studio can set a custom Shorts cover: after the Short is uploaded, open it in Studio, go to Thumbnail, and upload the 1080x1920 cover. If that option isn't shown, pick the closest mid-action frame, and keep frame one (or a chosen frame) looking like the cover so the auto-picked thumbnail is close (section 10).
 4. Instagram Reels:
    1. Captions cannot hold clickable links, so do not put a URL in the caption.
-   2. Add a caption line in this form: "Full chaos in the long version 🎬 Watch it on YouTube: <channel> 🔗 Link in bio".
-   3. Example: "Full chaos in the long version 🎬 Watch it on YouTube: CHANNEL 🔗 Link in bio".
+   2. Add a caption line in this form: "The full story in the long version 🎬 Watch it on YouTube: <channel> 🔗 Link in bio".
+   3. Example: "The full story in the long version 🎬 Watch it on YouTube: CHANNEL 🔗 Link in bio".
    4. Keep the bio link pointing at the YouTube channel. Bio links can only be edited in the Instagram mobile app.
    5. Set the phone-style cover: Cover photo, then Select from computer, and upload the 1080x1920 file. This works on desktop (section 10).
 5. Long-form videos go on YouTube only, not Instagram.
 6. Free skill-pack call to action, on everything:
    1. A description or caption line: "Comment below for the free AI skill pack to make GTA content like this!"
    2. YouTube, on both the long-form and every Short: post a first comment and pin it. Include the line above. Suggested wording: "Do YOU use AI to make GTA 6 content? 🎮 Comment below for the free AI skill pack to make GTA content like this! PBE Creative Ventures is releasing the entire skill pack for FREE."
-   3. Instagram: post a first comment and pin it. Ask a question tied to that clip, then add the call to action. Write a fresh question for each clip; do not reuse one from a different Short. Example: "Would YOU have tried that? 😂 Comment below for the free AI skill pack!"
+   3. Instagram: post a first comment and pin it. Ask a question tied to that clip, then add the call to action. Write a fresh question for each clip; do not reuse one from a different Short. Example: "Would YOU have tried that? 🎮 Comment below for the free AI skill pack!"
 7. Long-form YouTube checklist:
    1. Chapters start at 0:00, each is at least 10 seconds, and there are at least 3.
    2. Use a custom thumbnail.

@@ -29,7 +29,7 @@ For each Short and the long-form that the job sheet marks as made:
 2. **The first two seconds, and the ending.** Is the hook visible on frame one? Does the last beat close the thread, loop, or just fade? An outro should match the job sheet (on, off, or their card).
 3. **Captions.** Play with sound off, then with sound on. Words should be what was said, in the creator's casing and spelling (check `brand/word_fixes.json` if they have one). A missing-captions Short is only fine if the report says captions were turned off on purpose.
 4. **The look.** Name, tagline, logo or mascot, and colours should be theirs. A tagline must be exactly as written in the kit, not forced into capitals. Initials instead of a mascot or avatar is a miss unless the job says they had none.
-5. **Sound and picture.** Listen once: voice clear, no surprise music or clipped punchlines, no flash that hurts. The render report must be a PASS, not only a finished file.
+5. **Sound and picture.** Listen once: voice clear, no surprise music or clipped payoffs, no flash that hurts. The render report must be a PASS, not only a finished file.
 6. **Covers and packaging.** The phone cover should show a mid-action frame and a clean hook. Titles should not invent a story the clip doesn't tell.
 
 ## How to report
