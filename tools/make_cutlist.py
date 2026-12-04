@@ -35,11 +35,11 @@ TOOLS = Path(__file__).resolve().parent
 PACK = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import job as JOB  # noqa: E402
-from media import media_duration  # noqa: E402
+from media import media_duration, fit_window  # noqa: E402
 from preflight import _width  # noqa: E402
 
 STOP = set("a an the to of and or in on at is it i me my we you your this that are was be for with just so what where why how".split())
-DEFAULT_WINDOW = {"w": 760, "h": 1020, "y": 60}
+DEFAULT_WINDOW = {"w": 760, "h": 1020, "y": 60}   # the 1080p window; other sizes use media.fit_window()
 
 
 
@@ -169,7 +169,7 @@ def main():
     if not words:
         W.append(f"no transcript at {words_p}: beats can't be snapped and the cut lists will fail preflight "
                  f"until it exists (scan_stream.py --transcribe ...).")
-    win = job.get("window") or DEFAULT_WINDOW
+    manual_win = job.get("window")        # a window written in job.json always wins; otherwise it fits each source
     vod = job.get("vod") or {}
     vod_url = vod.get("url") or ""
     vod_parts = list(vod.get("parts") or [])
@@ -179,8 +179,8 @@ def main():
         if f:
             fp = Path(f) if Path(str(f)).is_absolute() else (root / f)
         dur = media_duration(str(fp)) if (fp and fp.exists()) else 0.0
-        pw = _width(str(fp))[0] if (fp and fp.exists()) else None
-        return {"file": f, "vod_start": vs, "dur": dur, "exists": bool(fp and fp.exists()), "w": pw or 1920}
+        pw, ph = _width(str(fp)) if (fp and fp.exists()) else (None, None)
+        return {"file": f, "vod_start": vs, "dur": dur, "exists": bool(fp and fp.exists()), "w": pw or 1920, "h": ph or 1080}
 
     # pulls and their lengths (job.pulls first, then vod.parts so a split local VOD is usable)
     pulls = []
@@ -263,6 +263,7 @@ def main():
             print(f"skip {sid}: marked skipped ({s.get('reason') or 'no reason given'}), no cut list written.")
             continue
         segs, lines, src0, ps0, problems = [], [], None, None, []
+        win = manual_win
         for k, bt in enumerate(s.get("beats") or [], 1):
             a, b = JOB.tsec(bt["vod_in"]), JOB.tsec(bt["vod_out"])
             a, b, notes = snap(a, b) if words else (a, b, [])
@@ -275,6 +276,11 @@ def main():
                 lines.append(line); continue
             if src0 is None:
                 src0, ps0 = p["file"], p["vod_start"]
+            if win is None:
+                win = fit_window(p["w"], p["h"])      # first beat's source sets the default crop
+                if (p["w"], p["h"]) != (1920, 1080):
+                    lines.append(f"  crop fitted to the {p['w']}x{p['h']} source: {win['w']}x{win['h']} at y={win['y']} "
+                                 f"(a \"window\" in job.json overrides this)")
             seg = {"in": round(a - p["vod_start"], 3), "out": round(b - p["vod_start"], 3),
                    "x": bt.get("x", int((p["w"] - win["w"]) / 2))}
             if p["file"] != src0:
@@ -311,7 +317,7 @@ def main():
         punch = s.get("punch_words") or [w for w in re.findall(r"[A-Za-z']+", hook.lower()) if w not in STOP]
         cl = {"job": rel(str(jp)), "type": s.get("type", "single"), "source": rel(src0) if src0 else None,
               "pull_start": ps0, "brand": rel(brand_dir), "words": rel(words_p),
-              "punch_words": punch, "hook": {"text": hook.upper(), "until": 3.0}, "window": win,
+              "punch_words": punch, "hook": {"text": hook.upper(), "until": 3.0}, "window": win or dict(DEFAULT_WINDOW),
               "segments": segs, "sounds": s.get("sounds") or [], "loudness_target": -16,
               "out": rel(f"final/{sid}_{slug(s.get('title_working') or hook)}_v1.mp4")}
         if s.get("thread"):

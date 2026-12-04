@@ -33,6 +33,7 @@ TOOLS = Path(__file__).resolve().parent
 PACK = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import job as JOB  # noqa: E402
+from media import fit_window  # noqa: E402
 
 
 _CACHE = {}
@@ -144,9 +145,12 @@ def check(cl_path, no_captions=False, no_job=False, job_path=None):
     if not lf:
         if not main_src:
             E.append("no \"source\" (the pulled clip). FIX: \"source\": \"work/pull_S1.mp4\" from pull_window.py.")
+        # No "window" (or "auto") means: fit the default vertical crop to this source's size.
         win = cl.get("window")
-        if not win:
-            E.append("no \"window\" (the gameplay crop). FIX: \"window\": {\"w\": 760, \"h\": 1020, \"y\": 60}.")
+        if not win or win == "auto":
+            sw0, sh0 = _width(main_src) if (main_src and os.path.exists(main_src)) else (None, None)
+            cl["window"] = fit_window(sw0, sh0)
+            W.append(f"no \"window\" in the cut list, so the crop is fitted to the source: {cl['window']}.")
     seg_src = []
     for i, s in enumerate(segs, 1):
         kind = s.get("kind", "video")
@@ -194,7 +198,8 @@ def check(cl_path, no_captions=False, no_job=False, job_path=None):
             sw, sh = _width(sp)
             w = cl["window"]
             if sw and (int(w.get("w", 0)) > sw or int(w.get("h", 0)) + int(w.get("y", 0)) > sh):
-                E.append(f"{label}: the window {w} doesn't fit inside {Path(sp).name} ({sw}x{sh}).")
+                E.append(f"{label}: the window {w} doesn't fit inside {Path(sp).name} ({sw}x{sh}). "
+                         f"FIX: remove \"window\" from the cut list (and job.json) to use the crop fitted to this size, {fit_window(sw, sh)}.")
             xs = s.get("x")
             pts = [xs] if isinstance(xs, (int, float)) else [p[1] for p in xs] if isinstance(xs, list) else []
             if sw and any(x < 0 or x > sw - int(w.get("w", 0)) for x in pts):

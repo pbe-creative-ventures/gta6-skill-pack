@@ -165,3 +165,25 @@ def prepare_transcript_words(words, pull_duration, pull_start=None, segment_rang
             )
     return normed
 
+
+# The vertical Short crops a gameplay window out of the source and scales it to the 1080x1450 picture area.
+# The tuned window for a 1080p source is 760x1020 at y=60. Any other source height gets the same shape,
+# scaled, so a 720p pull is cropped as 506x680 at y=40 and not a 1020-tall box that cannot fit.
+BASE_WINDOW = {"w": 760, "h": 1020, "y": 60}      # for a source 1080 tall
+BASE_SOURCE_H = 1080
+
+
+def fit_window(src_w, src_h):
+    """The default vertical crop for a source of src_w x src_h, as {"w", "h", "y"} (even numbers).
+    A manual window in the job sheet or the cut list always wins; this is only the default."""
+    if not src_w or not src_h:
+        return dict(BASE_WINDOW)
+    k = src_h / BASE_SOURCE_H
+    w, h, y = BASE_WINDOW["w"] * k, BASE_WINDOW["h"] * k, BASE_WINDOW["y"] * k
+    if w > src_w:                       # a narrow source: keep the picture shape, limit it by the width
+        h, y, w = h * src_w / w, y * src_w / w, src_w
+    ev = lambda v: max(2, int(v) // 2 * 2)
+    w, h, y = ev(w), ev(h), int(y) // 2 * 2
+    while h + y > src_h and h > 2:       # rounding must never push the box past the bottom edge
+        h -= 2
+    return {"w": w, "h": h, "y": y}

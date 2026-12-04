@@ -32,7 +32,7 @@ Cut list (times in SOURCE seconds unless noted; see templates/cutlist_example.js
   "word_fixes": {"wrong": "right"},  # fix names/slang by hand (these win over automatic masking)
   "punch_words": ["every", "car"],   # words that get the accent colour (case-insensitive)
   "hook": {"text": "EVERY CAR FLIPS.", "until": 3.4},     # output seconds
-  "window": {"w": 760, "h": 1020, "y": 60},                # gameplay window in the source
+  "window": {"w": 760, "h": 1020, "y": 60},                # gameplay window in the source. Leave it out to fit the default to the source size (1080p: 760x1020 at y=60; 720p: 506x680 at y=40)
   "segments": [
     {"in": 14.5, "out": 21.5, "x": [[14.5, 520], [21.5, 400]]},   # x = keyframes [[t, x], ...] or a number
     {"in": 16.6, "out": 18.6, "speed": 0.5, "punch": true, "label": "REPLAY", "x": 470, "game_db": -6}
@@ -70,7 +70,7 @@ PACK = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import captions as C                     # noqa: E402
 import looks as LK                        # noqa: E402
-from media import probe, media_duration, prepare_transcript_words  # noqa: E402
+from media import probe, media_duration, prepare_transcript_words, fit_window  # noqa: E402
 import sync_check, loudness_check, flash_check  # noqa: E402
 import blur_privates as BL                # noqa: E402
 import preflight as PF                    # noqa: E402
@@ -383,6 +383,9 @@ def main():
     pr = probe(src)
     fps = cl.get("fps") or round(pr["v"]["fps"], 3)
     sw = pr["v"]["width"]
+    if not cl.get("window") or cl.get("window") == "auto":
+        cl["window"] = fit_window(sw, pr["v"]["height"])      # default crop fitted to the source size
+        print(f"crop fitted to the {sw}x{pr['v']['height']} source: {cl['window']}")
     probes = {src: pr}
     for sp in seg_src:
         if sp not in probes:
