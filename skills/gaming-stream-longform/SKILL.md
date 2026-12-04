@@ -36,22 +36,22 @@ Pack v2.10 (Dec 2026). Start with `skills/stream-job/SKILL.md`. Since v2.10 the 
 
 1. Canvas 1920x1080 (16:9). Match the source frame rate (often 29.97 or 30 fps).
 2. Export: H.264 High, yuv420p, AAC-LC stereo 48 kHz, MP4 with faststart. Master at a high quality (CRF 16 to 18 is a solid target).
-3. Target length: about 8 to 12 minutes for a medium stream. A short, thin stream can go a little under 8 if the story is already tight. Do not pad. (Length and the human's final say: section 2A.) A richer stream can run longer if every minute still earns its place.
-   Thin stream (most of it is cutscenes, story spoilers, nudity or other excluded material): keep the long-form short (5 to 8 min is fine), say why in the packaging notes ("most of this stream was story cutscenes, which we don't upload"), and lean on the cold open and the running gag. Never pad with cutscenes.
+3. Target length for the story video (LF): about 8 to 12 minutes for a medium stream. A short, thin stream can go a little under 8 if the story is already tight. Do not pad. (Length and the human's final say: section 2A.) A richer stream can run longer if every minute still earns its place.
+   Thin stream (most of it is cutscenes, story spoilers, nudity or other excluded material): keep the story video short (5 to 8 min is fine), say why in the packaging notes ("most of this stream was story cutscenes, which we don't upload"), and lean on the cold open and the running gag. Never pad with cutscenes.
 4. Loudness: -16 LUFS integrated by default, true peak at or below -1.5 dBTP, with the transient guard (sirens, crashes and explosions never jump out above the voice): `python3 tools/loudness_check.py fix master_premix.mov master.mp4`. Do not push to -14 if it sounds harsher.
 5. Safe typography: keep titles, act bands, captions and lower-thirds out of the center of the final end-screen, so YouTube's end-screen elements have a clear place to sit.
 
 ## 2A. Length and the final say
 
-The target in 2.3 (about 8 to 12 minutes for a medium stream) is a guide. This section is the floor you check against, and the rule about who decides. Which path? Walk-down if your human chose it, otherwise Quick (no answer means Quick). Each path below stands on its own.
+The target in 2.3 (about 8 to 12 minutes for a medium stream) is a guide for the story video. This section is the floor you check against, and the rule about who decides. The floor is for the story video (LF) only. A highlights video (HL) has no floor: it is as long as its moments that pass the cold-landing test (3B), because one more weak moment costs more viewers than a shorter video does. Which path? Walk-down if your human chose it, otherwise Quick (no answer means Quick). Each path below stands on its own.
 
 ### Quick path
 
-Let the moments set the length. Never pad with filler to hit a number. Aim for at least 5 minutes on a long-form when the moments support it. If it comes in shorter, ask the human before posting. Nothing gets posted without the human's clear go-ahead.
+Let the moments set the length. Never pad either video with filler to hit a number; padding is where viewers leave. Aim for at least 5 minutes on a story video when the moments support it. If it comes in shorter, say so and ask the human before posting. A highlights video can be any length its strong moments fill. Nothing gets posted without the human's clear go-ahead.
 
 ### Walk-down path
 
-Let the moments set the length, and never pad. Ask your human what length they want for long-forms and whether a shorter video is okay when there aren't enough strong moments. Nothing gets posted without their clear go-ahead. After posting, ask what they'd change next time and add it to your notes.
+Let the moments set the length, and never pad either video; padding is where viewers leave. The 5-minute floor is for the story video only; a highlights video can be any length its strong moments fill. Ask your human what length they want for long-forms and whether a shorter video is okay when there aren't enough strong moments. Nothing gets posted without their clear go-ahead. After posting, ask what they'd change next time and add it to your notes.
 
 ## 3. Find the story, then the Shorts
 
