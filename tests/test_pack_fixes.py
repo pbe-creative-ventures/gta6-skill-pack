@@ -182,6 +182,71 @@ class SelfCheckOnDoneCard(unittest.TestCase):
         self.assertEqual(card.count("- [ ] I "), 4, card)
         for needle in ("phone size", "punchline lands", "actually happens in the game", "payoff caption"):
             self.assertIn(needle, card)
+        self.assertIn("hook lands within about 3 seconds", card)
+        self.assertIn("setup reaches the payoff in about 2 to 5 seconds", card)
+        self.assertIn("Named moments:", card)
+
+
+class NamedMoments(unittest.TestCase):
+    def test_init_writes_the_two_starter_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(run_job(d, "init", "--mode", "quick").returncode, 0)
+            jobdir = Path(d) / "job"
+            for name in ("checklist.md", "saved_moments.md"):
+                self.assertTrue((jobdir / name).exists(), name)
+            cl = (jobdir / "checklist.md").read_text()
+            self.assertIn("Status", cl)
+            self.assertIn("before you start cutting", cl)
+            self.assertEqual(JOB.parse_checklist(cl), [])
+            sm = (jobdir / "saved_moments.md").read_text()
+            self.assertIn("Why saved", sm)
+
+    def test_init_does_not_overwrite_an_edited_checklist_on_a_second_init(self):
+        # init already refuses if job.json exists; the starter files stay put.
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(run_job(d, "init", "--mode", "quick").returncode, 0)
+            path = Path(d) / "job" / "checklist.md"
+            path.write_text(path.read_text() + "\n| 1:15:27 | fight | human | used in S1 | |\n")
+            r = run_job(d, "init", "--mode", "quick")
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("already exists", r.stdout + r.stderr)
+            self.assertIn("used in S1", path.read_text())
+
+    def test_marked_rows_pass_and_unmarked_rows_fail(self):
+        header = (PACK / "templates" / "checklist.md").read_text()
+        good = header + "\n| 1:15:27 | the alley fight | human | used in S1 | |\n| 0:44:10 | rare car | Agent | saved | later |\n| 2:03:01 | menu rant | Agent | dropped | nothing visible |\n"
+        bad = header + "\n| 1:15:27 | the alley fight | human |  | |\n"
+        self.assertEqual(len(JOB.parse_checklist(good)), 3)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(run_job(d, "init", "--mode", "quick").returncode, 0)
+            job = JOB.load(Path(d) / "job" / "job.json")
+            (Path(d) / "job" / "checklist.md").write_text(good)
+            E, W, summary = JOB.named_moments_check(job, d)
+            self.assertFalse(E, E)
+            self.assertIn("3 of 3", summary)
+            (Path(d) / "job" / "checklist.md").write_text(bad)
+            E, W, summary = JOB.named_moments_check(job, d)
+            self.assertTrue(E and "no status" in E[0], E)
+            # The done stage surfaces the same error
+            E2, _ = JOB.check(job, "done", d)
+            self.assertTrue(any("no status" in e for e in E2), E2)
+
+    def test_list_format_and_used_without_a_cut_name(self):
+        listed = "- 1:15:27 the alley fight — used in S1\n- 0:44:10 rare car — saved\n"
+        rows = JOB.parse_checklist(listed)
+        self.assertEqual(len(rows), 2)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(run_job(d, "init", "--mode", "quick").returncode, 0)
+            job = JOB.load(Path(d) / "job" / "job.json")
+            (Path(d) / "job" / "checklist.md").write_text(listed)
+            E, W, summary = JOB.named_moments_check(job, d)
+            self.assertFalse(E, E)
+            # used, but the cut is not named
+            (Path(d) / "job" / "checklist.md").write_text(
+                (PACK / "templates" / "checklist.md").read_text() + "\n| 1:15:27 | fight | human | used | |\n")
+            E, W, summary = JOB.named_moments_check(job, d)
+            self.assertFalse(E, E)
+            self.assertTrue(any("does not name the cut" in w for w in W), W)
 
 
 if __name__ == "__main__":

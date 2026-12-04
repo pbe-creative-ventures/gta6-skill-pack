@@ -55,7 +55,7 @@ Order of making: when the job includes a long-form (LF or HL), cut and export it
    2. Transcript with word timestamps (recipe R3): exclamations, "no way", "did you see that", callouts, and also the quiet setup lines ("I have a plan", "watch this", "this'll be easy").
    3. Repeats in the transcript: the same plan, place, word or complaint coming back across the stream. That is where callbacks, running gags or themes (a running joke is one example) and mini-arcs hide.
    4. Chat velocity (recipe R4, optional): messages per 10 s; emote or "CLIP IT" spikes lag the moment by about 3 to 10 s. Chat is a bonus, not a requirement; skip it if the download fails.
-   5. **A wide visual pass, next to the transcript, on every job (section 3C).** Quiet and visual moments never show up in the audio or the words. One frame every 10 s across the whole VOD, about 500 frames at most, then closer only where something shows up.
+   5. **A wide visual pass, next to the transcript, on every job (section 3C).** Quiet and visual moments never show up in the audio or the words. One frame every 10 s across the whole VOD, about 500 frames at most. Keep the 10 s overview. Then you must look closer, about one frame per second or tighter, around any reaction in the transcript or the audio: laughter, a yell or loud spike, a sudden silence, or an exclamation. A punch, a fall, or a similar short beat often lasts only 2 or 3 seconds, and a 10 s gap can step right over it. Also look closer anywhere the overview found something.
 3. Watch it, don't just read it. The transcript mixes in NPC and cutscene dialogue with the streamer's voice. Check every candidate by watching it (a frame every 1 to 2 s, and 1 fps around the payoff) before you score it. Check the auto transcript on the key lines too: in testing, it missed or garbled the two lines the Short depended on. Listen to the setup line, the payoff line and the punchline, and fix the words by hand (or re-run that stretch with a bigger model) before you write captions.
 4. Score each candidate for story value. Each of these that is true makes it stronger, and the ones that fit VOICE.md (and TASTE.md, if there is one) count most:
    1. A setup with a payoff: we see or hear the plan, then the result.
@@ -138,7 +138,7 @@ Which path? Walk-down if your human chose it, otherwise Quick (no answer means Q
 
 ### Quick path
 
-Don't rely only on loud spikes. Run this scan on every job, next to the transcript read; it is not optional. First pass: one frame every 10 s across the whole VOD, capped at about 500 frames (for a longer VOD, widen the gap), reviewed as contact sheets beside the transcript. Then break the VOD into activities and scan each one closer. Say which gap you used when you hand back the list. Look for:
+Don't rely only on loud spikes. Run this scan on every job, next to the transcript read; it is not optional. First pass: one frame every 10 s across the whole VOD, capped at about 500 frames (for a longer VOD, widen the gap), reviewed as contact sheets beside the transcript. Keep the 10 s overview. Then you must look closer, about one frame per second or tighter, around any reaction in the transcript or the audio: laughter, a yell or loud spike, a sudden silence, or an exclamation. A punch, a fall, or a similar short beat often lasts only 2 or 3 seconds, and a 10 s gap can step right over it. Then break the VOD into activities and scan each one closer. Say which gap you used when you hand back the list. Look for:
 
 1. Fights.
 2. Abnormal driving, either really skillful or really awful.
@@ -158,14 +158,14 @@ For each one, search the transcript for related words and look through sample fr
 Practical notes:
 
 1. **No voice or no transcript.** Some humans stream silent or with music only. If there's no voice, rely on the frame scan and the activity list. Don't skip the VOD.
-2. **How often to sample.** Inside each activity the wide pass flagged, look closer: one frame every 2 to 3 seconds. When something looks promising, check it closer the way section 3.3 says (a frame every 1 to 2 s, and 1 fps around the payoff).
+2. **How often to sample.** Around those reactions, about one frame per second or tighter. Inside each activity the wide pass flagged, start at one frame every 2 to 3 seconds, and tighten to about 1 fps around a reaction or a payoff (section 3.3).
 3. **Where an activity starts.** Watch for HUD changes, map or vehicle changes, mission text, or scene cuts.
 4. **What to hand back.** A list with the timestamp, the activity, why it stands out, and a strength from 1 to 5, so your human can scan it fast.
 5. **Long VODs.** For a long stream (3 hours or more), scan the activities your human cares about first, and tell them how far you got if you run out of time. If you don't know what they care about, start with the activities that fill the most of the stream.
 
 ### Walk-down path
 
-Don't rely only on loud spikes. Run this scan on every job, next to the transcript read; it is not optional. First pass: one frame every 10 s across the whole VOD, capped at about 500 frames (for a longer VOD, widen the gap), reviewed as contact sheets beside the transcript. Then break the VOD into activities and scan each one closer. Say which gap you used when you hand back the list. Look for:
+Don't rely only on loud spikes. Run this scan on every job, next to the transcript read; it is not optional. First pass: one frame every 10 s across the whole VOD, capped at about 500 frames (for a longer VOD, widen the gap), reviewed as contact sheets beside the transcript. Keep the 10 s overview. Then you must look closer, about one frame per second or tighter, around any reaction in the transcript or the audio: laughter, a yell or loud spike, a sudden silence, or an exclamation. A punch, a fall, or a similar short beat often lasts only 2 or 3 seconds, and a 10 s gap can step right over it. Then break the VOD into activities and scan each one closer. Say which gap you used when you hand back the list. Look for:
 
 1. Fights.
 2. Abnormal driving, either really skillful or really awful.
@@ -185,7 +185,7 @@ Show your human the ones you found in this session. Ask which they enjoyed most 
 Practical notes:
 
 1. **No voice or no transcript.** Some humans stream silent or with music only. If there's no voice, rely on the frame scan and the activity list. Don't skip the VOD.
-2. **How often to sample.** Inside each activity the wide pass flagged, look closer: one frame every 2 to 3 seconds. When something looks promising, check it closer the way section 3.3 says (a frame every 1 to 2 s, and 1 fps around the payoff).
+2. **How often to sample.** Around those reactions, about one frame per second or tighter. Inside each activity the wide pass flagged, start at one frame every 2 to 3 seconds, and tighten to about 1 fps around a reaction or a payoff (section 3.3).
 3. **Where an activity starts.** Watch for HUD changes, map or vehicle changes, mission text, or scene cuts.
 4. **What to hand back.** A list with the timestamp, the activity, why it stands out, and a strength from 1 to 5, so your human can scan it fast.
 5. **Long VODs.** For a long stream (3 hours or more), scan the activities your human cares about first, and tell them how far you got if you run out of time.
@@ -196,11 +196,11 @@ Which path? Walk-down if your human chose it, otherwise Quick (no answer means Q
 
 ### Quick path
 
-Make a checklist of every moment you found. Mark each one used, saved or dropped, with a one-line reason. Keep saved moments in one running list across all VODs (VOD, timestamp, type, why saved) so a future video can use them.
+When your human names moments, write every one into `job/checklist.md` before you start cutting, so none slip by. Add the ones you found yourself too. Mark each one **used** (name the cut, for example S1 or LF chapter 2), **saved** for later (also add it to `job/saved_moments.md`), or **dropped** with a reason. Leave dropped rows in place. `job.py init` creates both files. Keep saved moments in one running list across VODs (VOD, timestamp, type, why saved) so a future video can use them.
 
 Practical notes:
 
-1. **Where the lists live.** Save the checklist as a file next to the VOD's work, and keep the running saved list in one fixed place your human knows about.
+1. **Where the lists live.** `job/checklist.md` is the checklist for this stream. `job/saved_moments.md` is this job's saved-for-later list. If you already have a running saved list from earlier jobs, copy it into `job/saved_moments.md` at the start and add to it. When the job is done, keep the updated list in one place your human knows about so the next job can start from it.
 2. **A clear format.** Each row has the timestamp, a short description, the type of moment, its status, and the reason.
 3. **Check saved moments first.** Before scouting a new VOD, read the saved list. An old moment might pair with a new one or finish a story.
 4. **Never delete silently.** Dropped moments stay on the checklist with their reason, so nothing disappears without a trace.
@@ -208,11 +208,11 @@ Practical notes:
 
 ### Walk-down path
 
-Make a checklist of every moment you found, and mark each one used, saved or dropped, with a one-line reason. Show your human the dropped ones in a quick list. They may rescue one you misjudged. Keep saved moments in one running list across all VODs (VOD, timestamp, type, why saved).
+When your human names moments, write every one into `job/checklist.md` before you start cutting, so none slip by. Add the ones you found yourself too. Mark each one **used** (name the cut, for example S1 or LF chapter 2), **saved** for later (also add it to `job/saved_moments.md`), or **dropped** with a reason. Leave dropped rows in place. Show your human the dropped ones in a quick list; they may rescue one you misjudged. `job.py init` creates both files. Keep saved moments in one running list across VODs (VOD, timestamp, type, why saved).
 
 Practical notes:
 
-1. **Where the lists live.** Save the checklist as a file next to the VOD's work, and keep the running saved list in one fixed place your human knows about.
+1. **Where the lists live.** `job/checklist.md` is the checklist for this stream. `job/saved_moments.md` is this job's saved-for-later list. If you already have a running saved list from earlier jobs, copy it into `job/saved_moments.md` at the start and add to it. When the job is done, keep the updated list in one place your human knows about so the next job can start from it.
 2. **A clear format.** Each row has the timestamp, a short description, the type of moment, its status, and the reason.
 3. **Check saved moments first.** Before scouting a new VOD, read the saved list. An old moment might pair with a new one or finish a story.
 4. **Never delete silently.** Dropped moments stay on the checklist with their reason, so nothing disappears without a trace.
@@ -499,6 +499,7 @@ This checklist is yours. Run it before your human sees anything; they give direc
 19. Human touch-up list: with the cut, hand your human a short, plain list of what still needs a human touch (for example: "listen once on your phone, I can't hear the swear masking", "I fixed two transcript words by hand, check them", "the blur on the beach shot needs your eye"). The human walk-down after the first pass is part of the craft, not a sign the pass failed.
 20. Every added sound is logged in the job's SOURCES file, or is from the pack, and every effect still lets the payoff read (sections 7A and 7B).
 21. Self-check before you show it: (a) watch the finished export at phone size, start to finish; (b) find where the punchline lands, and make sure it lands clearly, not cut off or buried; (c) check what actually happens in the game against the footage, so your title, captions and notes claim only what the footage shows; (d) play the payoff caption with the sound on, and the words match what is said and appear on time.
+22. Timing: the hook (the first laugh, reaction, or line that makes a stranger stay) lands within about 3 seconds, and the setup reaches the payoff in about 2 to 5 seconds. If it takes longer, trim the setup. Check this before you show the Short.
 
 
 ## 13. Guardrails

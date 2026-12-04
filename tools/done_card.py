@@ -67,6 +67,11 @@ def card_text(job, errors, warnings, base):
           "- [ ] I found where the punchline lands, and it lands clearly, not cut off or buried.",
           "- [ ] I checked what actually happens in the game against the footage. My title, captions and notes claim only what the footage shows.",
           "- [ ] I played the payoff caption with the sound on. The words match what is said and appear on time.",
+          "- [ ] On each Short, the hook lands within about 3 seconds, and the setup reaches the payoff in about 2 to 5 seconds (I trimmed the setup if it ran longer).",
+          ""]
+    _, _, nm = joblib.named_moments_check(job, base)
+    L += ["", "## Named moments", "",
+          "**Named moments:** " + (nm or "write every moment your human named into job/checklist.md before you cut, and mark each used (which cut), saved, or dropped with a reason."),
           ""]
     L += ["", "## Fresh eyes", "",
           "Before your human sees the files, a second agent that did **not** make the clips should review them. Follow `skills/fresh-eyes/SKILL.md`. This card is not that review; it only checks that every output is accounted for.",

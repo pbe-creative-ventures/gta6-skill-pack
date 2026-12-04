@@ -6,7 +6,8 @@ step, but nothing in front of it said the job wasn't finished. This file is that
 It is written first, read back whenever you lose your place, and checked before any render.
 
   python3 tools/job.py init --mode quick|walkdown|custom [--creator NAME] [--vod URL] [--dir job]
-                       (walkdown is the walk-down path; custom is the same alias)
+                       (walkdown is the walk-down path; custom is the same alias).
+                       Also writes job/checklist.md (named moments) and job/saved_moments.md (saved for later).
   python3 tools/job.py status                      where am I, what's left, what's next (rewrites JOB.md)
   python3 tools/job.py spine "one sentence" --story "how it starts, what keeps getting in the way, how it ends"
                        [--by agent --why "..." --cost "..."]  (agent = a ruling; human = your human said it)
@@ -297,6 +298,9 @@ def check(job, stage="cut", base=None):
                 E.append(f"{did} is skipped with no reason. FIX: mark {did} skipped --reason \"...\".")
             elif st == "waiting" and blank(d.get("on")):
                 E.append(f"{did} is waiting with nothing named. FIX: mark {did} waiting --on \"what your human needs to do\".")
+        ce, cw, _ = named_moments_check(job, base)
+        E.extend(ce)
+        W.extend(cw)
 
     # Keep TASTE.md wired when the file exists
     creator = job.get("creator") or {}
@@ -380,6 +384,118 @@ def longform_gate(job, base=None, short_id=None):
             f"Finish and export {names} first, record it (python3 tools/job.py mark {open_[0]} made --file PATH), then cut the Shorts from it. "
             f"Not making {names}? python3 tools/job.py mark {open_[0]} skipped --reason \"...\" (or python3 tools/job.py make shorts). "
             f"A Short that stands on its own: set \"standalone\": true on it."]
+
+
+# ------------------------------------------------------------------ named moments
+STATUS_WORD = re.compile(r"\b(used|saved|dropped)\b", re.I)
+CUT_WORD = re.compile(r"\b(S\d+|LF|HL|C\d+|ch(?:apter)?\s*\d+)\b", re.I)
+
+
+def checklist_file(job, base):
+    """Path to this job's named-moments checklist, or None if we have no folder to look in."""
+    if base is None:
+        return None
+    rel = (job.get("checklist") or "job/checklist.md").strip() or "job/checklist.md"
+    p = Path(rel) if Path(rel).is_absolute() else Path(base) / rel
+    # init writes it next to job.json; accept that too
+    if not p.exists() and (Path(base) / "job" / "checklist.md").exists():
+        return Path(base) / "job" / "checklist.md"
+    if not p.exists() and (Path(base) / "checklist.md").exists():
+        return Path(base) / "checklist.md"
+    return p
+
+
+def parse_checklist(text):
+    """Moment rows from a markdown table with a Status column, or from '- time ...' list items."""
+    rows = []
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines):
+        raw = lines[i]
+        line = raw.strip()
+        cells = [c.strip() for c in line.strip("|").split("|")] if line.startswith("|") else None
+        is_header = bool(cells) and any(c.lower() == "status" or c.lower().startswith("status") for c in cells)
+        is_rule = bool(line.startswith("|") and re.fullmatch(r"[\|\s:\-]+", line))
+        if is_header and i + 1 < len(lines):
+            headers = cells
+            si = next(n for n, h in enumerate(headers) if h.lower() == "status" or h.lower().startswith("status"))
+            i += 1
+            if i < len(lines) and re.fullmatch(r"[\|\s:\-]+", lines[i].strip()):
+                i += 1
+            while i < len(lines):
+                st = lines[i].strip()
+                if not st:
+                    i += 1
+                    continue
+                if not st.startswith("|"):
+                    break
+                if re.fullmatch(r"[\|\s:\-]+", st):
+                    i += 1
+                    continue
+                cols = [c.strip() for c in st.strip("|").split("|")]
+                if any(cols):
+                    status = cols[si] if si < len(cols) else ""
+                    label = " | ".join(c for c in cols if c)[:100]
+                    rows.append({"label": label, "status": status, "row": " | ".join(cols)})
+                i += 1
+            continue
+        m = re.match(r"^[-*]\s+(?:\[[^\]]\]\s+)?(\S.*)$", line)
+        if m and not is_rule:
+            body = m.group(1).strip()
+            # A moment line has a timestamp (1:15:27, 75:27, or seconds) and/or a status word.
+            if re.search(r"\d+:\d+", body) or re.search(r"\b\d{3,}\b", body) or STATUS_WORD.search(body):
+                rows.append({"label": body[:100], "status": body, "row": body})
+        i += 1
+    return rows
+
+
+def named_moments_check(job, base):
+    """Return (errors, warnings, summary). summary is a one-line confirmation for the done card.
+
+    Every moment on the checklist must be marked used (which cut), saved, or dropped with a reason,
+    so a moment the human named cannot slip by unmarked. A missing or empty file is a warning, not
+    a hard fail: older jobs have no checklist, and a stream with nothing named is allowed.
+    """
+    path = checklist_file(job, base)
+    if path is None:
+        return [], [], ""
+    if not path.exists():
+        rel = "job/checklist.md"
+        w = (f"no {rel}. Write every moment your human named before you cut, marked used (which cut), "
+             f"saved, or dropped with a reason. FIX: copy templates/checklist.md to {rel} "
+             f"(job.py init creates it on a new job).")
+        return [], [w], "no job/checklist.md yet"
+    try:
+        rows = parse_checklist(path.read_text())
+    except Exception as e:  # noqa: BLE001
+        return [f"job/checklist.md could not be read ({e}). FIX: keep it as ordinary Markdown."], [], "unreadable"
+    if not rows:
+        w = ("job/checklist.md has no moments listed. If your human named any, write them in before you cut "
+             "and mark each used (which cut), saved, or dropped with a reason. If they named none, that's fine.")
+        return [], [w], "no moments listed on job/checklist.md"
+    E, W = [], []
+    for r in rows:
+        if not STATUS_WORD.search(r["status"] or ""):
+            E.append(f"named moment has no status: {r['label']}. FIX: mark it used (name the cut, for example S1), "
+                     f"saved (also add it to job/saved_moments.md), or dropped with a reason.")
+            continue
+        st = STATUS_WORD.search(r["status"]).group(1).lower()
+        if st == "used" and not CUT_WORD.search(r["row"]):
+            W.append(f"named moment is used but does not name the cut: {r['label']}. "
+                     f"FIX: say which cut, for example used in S1, or used in LF chapter 2.")
+        if st == "dropped":
+            # reason should be more than the word 'dropped'
+            rest = STATUS_WORD.sub("", r["row"], count=1).strip(" |:-")
+            # after removing 'dropped', something should remain that looks like a reason
+            # The time and description will remain; require a reason-like extra. Keep this light:
+            # if the status cell is exactly 'dropped' and the last column (reason) is empty, warn.
+            parts = [c.strip() for c in r["row"].split("|")]
+            if len(parts) >= 5 and not parts[-1] and parts[-2].lower().strip() == "dropped":
+                W.append(f"named moment is dropped with no reason: {r['label']}. FIX: add a one-line reason.")
+    ok = len(rows) - sum(1 for r in rows if not STATUS_WORD.search(r["status"] or ""))
+    summary = (f"every named moment on job/checklist.md has a status ({ok} of {len(rows)} marked used, saved or dropped)."
+               if not E else f"{len(E)} named moment(s) on job/checklist.md still have no status.")
+    return E, W, summary
 
 
 # ------------------------------------------------------------------ readable view
@@ -490,9 +606,21 @@ def main(argv=None):
         job["vod"]["url"] = args.vod; job["vod"]["title"] = args.title
         job["log"] = [{"at": now(), "event": f"job sheet created, mode {args.mode}"}]
         d.mkdir(parents=True, exist_ok=True)
+        job.setdefault("checklist", "job/checklist.md")
+        job.setdefault("saved_moments", "job/saved_moments.md")
         save(path, job)
+        written = []
+        for name, src in (("checklist.md", PACK / "templates" / "checklist.md"),
+                          ("saved_moments.md", PACK / "templates" / "saved_moments.md")):
+            dest = d / name
+            if not dest.exists() and src.exists():
+                dest.write_text(src.read_text())
+                written.append(str(dest))
         print(f"created {path} and {d / 'JOB.md'} (mode {args.mode}).")
+        if written:
+            print("Also wrote " + " and ".join(written) + ".")
         print("Next: scan the stream (tools/scan_stream.py), then name the spine (job.py spine ...) before any cut.")
+        print("When your human names moments, write every one into the checklist before you cut.")
         return
     path = find_job(args.job)
     if not path:

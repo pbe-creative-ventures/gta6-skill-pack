@@ -8,7 +8,10 @@
 4. **Crop fits the source:** the default vertical crop is sized from the source (1080p: 760x1020 at y=60; 720p: 506x680 at y=40) in `make_cutlist.py`, `preflight.py` and `render_short.py`. A `window` you write still wins.
 5. **Self-check before your human sees anything** (AGENTS.md Step 4 item 8, stream-job, Shorts QA 21, long-form QA 15, done card boxes): watch the export at phone size, find where the punchline lands, check what happens in the game against the footage, play the payoff caption with sound.
 6. **Wide visual pass is the default** next to the transcript (one frame every 10 s, about 500 frames at most, then closer where something shows up): Shorts skill 3 and 3C, long-form skill 3, AGENTS.md, stream-job.
-7. New `tests/test_pack_fixes.py` (12 fast checks, no rendering).
+7. New `tests/test_pack_fixes.py` (fast checks, no rendering).
+8. **Closer look around reactions** (Shorts skill 3 and 3C, long-form skill 3, AGENTS.md Step 4, stream-job): keep the 10 s overview, then look closer (about 1 frame/s or tighter) around any laugh, yell, loud spike, sudden silence or exclamation, because a short beat can be over in 2 or 3 seconds.
+9. **Named-moments checklist** with default files `job/checklist.md` and `job/saved_moments.md`, created by `job.py init`. When the human names moments, write every one down before cutting and mark each used (which cut), saved, or dropped with a reason. The done card confirms every named moment has a status; unmarked rows fail `check --stage done`.
+10. **Timing check** on a Short (QA 22, done-card box, light mention in the self-check): the hook lands within about 3 seconds, and the setup reaches the payoff in about 2 to 5 seconds; if not, trim the setup.
 
 1. **What counts as a moment** (Shorts skill, 3A). A moment is a payoff that breaks what the viewer expects. Quick path and Walk-down path, goal-neutral: the agent never assumes the goal is comedy.
 2. **Your human's live reactions** (Shorts skill, 3B). "Clip that", surprise and sudden tone changes are the best clues.
