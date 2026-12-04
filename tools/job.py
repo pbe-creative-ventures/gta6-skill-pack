@@ -252,6 +252,10 @@ def check(job, stage="cut", base=None):
                 W.append(f"highlight moment {m.get('id', '?')}: no 'why'. Say in a line why it lands with no setup (long-form skill, 3B).")
     for s in shorts:
         sid = s.get("id", "?")
+        if s.get("status") == "skipped":
+            # A skipped Short (for example the starter S1 after `job.py make longforms`) has nothing to plan.
+            # Its reason is checked at the done stage; its blank beats are not errors.
+            continue
         if spine_needed and blank(s.get("serves_spine")) and not s.get("standalone"):
             W.append(f"{sid}: no 'serves_spine' line. Say how it serves the spine, or set \"standalone\": true and "
                      f"say why it's still worth posting.")

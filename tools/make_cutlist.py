@@ -259,6 +259,9 @@ def main():
         sid = s["id"]
         if args.only and sid not in args.only:
             continue
+        if s.get("status") == "skipped":
+            print(f"skip {sid}: marked skipped ({s.get('reason') or 'no reason given'}), no cut list written.")
+            continue
         segs, lines, src0, ps0, problems = [], [], None, None, []
         for k, bt in enumerate(s.get("beats") or [], 1):
             a, b = JOB.tsec(bt["vod_in"]), JOB.tsec(bt["vod_out"])
