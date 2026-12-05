@@ -411,5 +411,248 @@ class EditFx(unittest.TestCase):
         self.assertTrue(set(E) - base_errors, "preflight should catch a segment that runs past the fx clip")
 
 
+# ------------------------------------------------------------------ v2.12
+def W(st, en, w):
+    return {"start": st, "end": en, "w": w}
+
+
+def seg_starts(segs):
+    out, t = [], 0.0
+    for sg in segs:
+        out.append(t); t += sg["out"] - sg["in"]
+    return out
+
+
+def short_captions(words, segs):
+    import render_short as R
+    out, _ = R.build_captions(words, segs, seg_starts(segs), {}, set(), "gold", mask=True, style=None)
+    return out, dict(R.CAPTION_CHECK)
+
+
+# The shape of a real v2.11 bug: three black frames were trimmed (52.19-52.31) and "don't", which
+# started at 52.28 inside the trim, vanished, so the caption read "people really like binoculars".
+S3_WORDS = [W(51.42, 51.98, "people"), W(52.02, 52.26, "really"), W(52.28, 52.58, "don't"),
+            W(52.60, 52.84, "like"), W(52.86, 53.6, "binoculars.")]
+S3_SEGS = [{"in": 50.0, "out": 52.19, "x": 580}, {"in": 52.31, "out": 64.87, "x": 580}]
+
+
+class CaptionTrims(unittest.TestCase):
+    def test_word_that_starts_in_a_trim_is_kept(self):
+        out, chk = short_captions(S3_WORDS, S3_SEGS)
+        self.assertEqual([o["w"] for o in out], ["people", "really", "don't", "like", "binoculars."])
+        dont = next(o for o in out if o["w"] == "don't")
+        self.assertAlmostEqual(dont["t"], 2.19, places=2)       # the first kept frame after the trim
+        self.assertTrue(chk["pass"]); self.assertEqual(chk["missing"], [])
+        self.assertEqual([r["w"] for r in chk["retimed"]], ["don't"])
+
+    def test_word_said_wholly_inside_a_short_trim_moves_to_the_next_kept_frame(self):
+        words = [W(51.0, 51.5, "so"), W(52.20, 52.30, "uh"), W(52.4, 52.8, "yes")]
+        out, chk = short_captions(words, S3_SEGS)
+        self.assertEqual([o["w"] for o in out], ["so", "uh", "yes"])
+        self.assertAlmostEqual(out[1]["t"], 2.19, places=2)
+        self.assertLessEqual(out[1]["t"], out[2]["t"])
+
+    def test_word_in_a_long_cut_is_left_out_on_purpose_and_listed(self):
+        segs = [{"in": 10.0, "out": 12.0, "x": 0}, {"in": 20.0, "out": 22.0, "x": 0}]
+        words = [W(10.5, 10.9, "before"), W(15.0, 15.4, "cutline"), W(20.5, 20.9, "after")]
+        out, chk = short_captions(words, segs)
+        self.assertEqual([o["w"] for o in out], ["before", "after"])
+        self.assertIn("cutline", chk["cut_on_purpose"])
+        self.assertTrue(chk["pass"])
+
+    def test_word_straddling_a_trim_shows_once(self):
+        words = [W(52.0, 52.6, "straddle")]
+        out, _ = short_captions(words, S3_SEGS)
+        self.assertEqual([o["w"] for o in out], ["straddle"])
+
+    def test_word_at_the_very_end_of_a_segment_is_kept(self):
+        words = [W(52.17, 52.4, "end")]                       # v2.11 dropped starts in the last 0.05 s
+        out, _ = short_captions(words, [{"in": 50.0, "out": 52.19, "x": 0}])
+        self.assertEqual([o["w"] for o in out], ["end"])
+
+    def test_check_fails_loudly_and_names_the_lost_word(self):
+        import render_short as R
+        real = R.place_words
+
+        def lossy(spans, **kw):                              # a future bug: the builder drops one word
+            placed, cut = real(spans, **kw)
+            return [p for p in placed if p["w"] != "don't"], cut
+        R.place_words = lossy
+        try:
+            with self.assertRaises(SystemExit) as cm:
+                short_captions(S3_WORDS, S3_SEGS)
+        finally:
+            R.place_words = real
+        self.assertIn("don't", str(cm.exception))
+        self.assertIn("caption check failed", str(cm.exception))
+
+    def test_long_form_keeps_the_word_too(self):
+        import render_longform as L
+        tl = [(0.0, 2.19, 50.0, 52.19, 0, "a.mp4"), (2.19, 14.75, 52.31, 64.87, 0, "a.mp4")]
+        out, _ = L.build_captions(S3_WORDS, tl, {}, set(), "gold", mask=True)
+        self.assertEqual([o["w"] for o in out], ["people", "really", "don't", "like", "binoculars."])
+        self.assertTrue(L.CAPTION_CHECK["pass"])
+
+    def test_preflight_counts_words_by_overlap(self):
+        import media
+        n = media.prepare_transcript_words([W(52.28, 52.58, "don't")], 100, None, [(52.31, 64.87)])
+        self.assertEqual(len(n), 1)                           # v2.11 said "no words fall inside" here
+
+
+def luma(*parts):
+    import numpy as np
+    out = []
+    for v, n in parts:
+        out += [v] * n
+    return np.array(out, float)
+
+
+class FlashDips(unittest.TestCase):
+    def judge(self, m):
+        import flash_check as F
+        return F.judge(m, 30.0)
+
+    def test_respawn_dip_is_info_not_a_warning(self):
+        r = self.judge(luma((99, 60), (28, 4), (99, 60)))
+        self.assertTrue(r["pass"]); self.assertFalse(r["warn"]); self.assertEqual(r["n_dips"], 1)
+        self.assertEqual(r["jumps"], [])
+
+    def test_two_camera_cuts_through_black_pass(self):
+        r = self.judge(luma((99, 60), (25, 2), (99, 16), (22, 2), (99, 60)))
+        self.assertTrue(r["pass"]); self.assertEqual(r["n_dips"], 2); self.assertEqual(r["n_flashes"], 0)
+
+    def test_dip_in_the_opening_is_not_an_early_jump(self):
+        r = self.judge(luma((99, 66), (28, 3), (99, 60)))     # a dip at 2.2 s, as in a real v2.11 test run
+        self.assertEqual(r["early_jumps"], []); self.assertEqual(len(r["early_dips"]), 1)
+
+    def test_bright_camera_flash_still_warns(self):
+        r = self.judge(luma((93, 60), (163, 3), (93, 60)))
+        self.assertTrue(r["warn"]); self.assertFalse(r["pass"]); self.assertEqual(r["n_flashes"], 1)
+
+    def test_strobe_still_fails_bright_or_dark(self):
+        self.assertTrue(self.judge(luma((50, 30), *([(200, 3), (50, 3)] * 5), (50, 30)))["fail"])
+        self.assertTrue(self.judge(luma((150, 30), *([(20, 3), (150, 4)] * 4), (150, 30)))["fail"])
+
+    def test_render_status_ignores_dips(self):
+        import flash_check as F
+        r = self.judge(luma((99, 60), (28, 4), (99, 60)))
+        self.assertEqual(F.overall_status(True, r), (True, "PASS"))
+        r = self.judge(luma((93, 60), (163, 3), (93, 60)))
+        self.assertEqual(F.overall_status(True, r), (False, "CHECK WARNED"))
+
+    def test_real_file_with_a_black_frame_passes(self):
+        import numpy as np, flash_check as F
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "dip.mp4"
+            frames = [np.full((64, 64, 3), 150 if not 30 <= k < 33 else 10, np.uint8) for k in range(75)]
+            p = subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "64x64",
+                                "-r", "30", "-i", "-", "-pix_fmt", "yuv420p", str(f)],
+                               input=b"".join(x.tobytes() for x in frames), capture_output=True)
+            if p.returncode:
+                self.skipTest("ffmpeg cannot make the test clip")
+            r = F.measure(str(f))
+            self.assertTrue(r["pass"], r); self.assertEqual(r["n_dips"], 1)
+
+
+def write_report(path, ok, warnings=()):
+    Path(str(path) + ".report.json").write_text(json.dumps({"pass": ok, "warnings": list(warnings), "checks": {}}))
+
+
+class MadeNeedsPass(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.d = Path(self.tmp.name)
+        self.assertEqual(run_job(self.d, "init", "--mode", "quick").returncode, 0)
+        (self.d / "final").mkdir()
+        self.f = self.d / "final" / "S1_x_v1.mp4"
+        self.f.write_bytes(b"x")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def job(self):
+        return json.loads((self.d / "job" / "job.json").read_text())
+
+    def test_warn_report_is_refused(self):
+        write_report(self.f, False, ["flash_check found a bright flash at 2.2 s."])
+        r = run_job(self.d, "mark", "S1", "made", "--file", "final/S1_x_v1.mp4")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("not a PASS", r.stderr + r.stdout)
+        self.assertIn("bright flash", r.stderr + r.stdout)
+        self.assertEqual(self.job()["shorts"][0]["status"], "planned")
+
+    def test_missing_report_is_refused(self):
+        r = run_job(self.d, "mark", "S1", "made", "--file", "final/S1_x_v1.mp4")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("missing", r.stderr + r.stdout)
+
+    def test_pass_report_is_marked(self):
+        write_report(self.f, True)
+        self.assertEqual(run_job(self.d, "mark", "S1", "made", "--file", "final/S1_x_v1.mp4").returncode, 0)
+        self.assertEqual(self.job()["shorts"][0]["status"], "made")
+
+    def test_override_is_logged_and_shown(self):
+        write_report(self.f, False, ["x"])
+        r = run_job(self.d, "mark", "S1", "made", "--file", "final/S1_x_v1.mp4", "--override", "human accepted the flash")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        j = self.job()
+        self.assertEqual(j["shorts"][0]["override"]["why"], "human accepted the flash")
+        self.assertTrue(any("OVERRIDE" in e["event"] for e in j["log"]))
+        self.assertTrue(any("render report" in x["what"] for x in j["rulings"]))
+        E, Wn = JOB.check(j, "done", self.d)
+        self.assertFalse([e for e in E if e.startswith("S1") and "report" in e], E)   # the fixture has other gaps
+        self.assertTrue([w for w in Wn if w.startswith("S1") and "override" in w], Wn)
+        import done_card as DC
+        self.assertIn("OVERRIDE", DC.card_text(j, E, Wn, self.d))
+
+    def test_done_check_errors_without_a_report(self):
+        j = self.job()
+        j["shorts"][0].update(status="made", file="final/S1_x_v1.mp4")
+        E, _ = JOB.check(j, "done", self.d)
+        self.assertTrue([e for e in E if e.startswith("S1") and "no render report" in e], E)
+
+    def test_new_job_sheet_says_this_pack_version(self):
+        self.assertEqual(self.job()["pack_version"], JOB.PACK_VERSION)
+        self.assertEqual(json.loads((PACK / "templates" / "job.json").read_text())["pack_version"], JOB.PACK_VERSION)
+
+
+class UnknownCutListKeys(unittest.TestCase):
+    def keys(self, cl):
+        import preflight as PF
+        return PF.unknown_keys(cl, PF.is_longform(cl))
+
+    def test_near_miss_is_an_error_naming_the_real_key(self):
+        E, _ = self.keys({"source": "a.mp4", "punchwords": ["x"], "segments": [{"in": 1, "out": 2, "caption-y": "low"}]})
+        self.assertTrue(any('"punch_words"' in e for e in E), E)
+        self.assertTrue(any('"caption_y"' in e and "segment 0" in e for e in E), E)
+
+    def test_other_unknown_key_warns_and_notes_are_quiet(self):
+        E, Wn = self.keys({"source": "a.mp4", "segments": [], "zzz_flavour": 1, "_why": "x", "note": "y",
+                           "hook": {"text": "HI", "until": 3, "colour": "red"}})
+        self.assertEqual(E, [])
+        self.assertTrue(any("zzz_flavour" in w for w in Wn), Wn)
+        self.assertTrue(any("colour" in w for w in Wn), Wn)
+        self.assertFalse(any('key "_why"' in w or 'key "note"' in w for w in Wn), Wn)
+
+    def test_preflight_reports_it(self):
+        import preflight as PF
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "S1.json"
+            p.write_text(json.dumps({"source": "nope.mp4", "out": "final/S1.mp4", "punchwords": [], "segments": []}))
+            E, _, _ = PF.check(p, no_captions=True, no_job=True)
+            self.assertTrue(any("punchwords" in e for e in E), E)
+
+    def test_pack_templates_have_no_unknown_keys(self):
+        for f in sorted((PACK / "templates").glob("cutlist*.json")):
+            self.assertEqual(self.keys(json.loads(f.read_text())), ([], []), f.name)
+
+
+class VersionEverywhere(unittest.TestCase):
+    def test_docs_and_code_agree(self):
+        v = JOB.PACK_VERSION
+        for f in ("README.md", "AGENTS.md", "CHANGELOG.md", "skills/stream-job/SKILL.md", "requirements.txt"):
+            self.assertTrue(f"v{v}" in (PACK / f).read_text(), f"{f} does not mention v{v}")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -11,7 +11,7 @@ description: >-
 
 This skill is the long-form half of the pack. Use it together with `gaming-stream-shorts`. One VOD goes in. You get a set of Shorts, based on how good and long the stream was, and two long-forms: one story video that ties them together, and a highlights video of moments that land on their own (section 3B).
 
-Pack v2.11 (Dec 2026). Start with `skills/stream-job/SKILL.md`. Since v2.10 the long-form is planned FIRST: you name the story spine, lay out the chapters with VOD times on the job sheet, and then pick the Shorts from inside those chapters. That's what keeps the long-form from becoming an afterthought. Do AGENTS.md, Steps 1 and 2 once first (brand/ folder and VOICE.md). The Taste setup (Step 2b, TASTE.md) is optional. If your human has no direction yet, use the fallback in those steps. If your human can't answer right now, proceed with that fallback, log the gates as skipped, and show your human the results before anything is posted. The long-form uses the same brand kit and voice as the Shorts, so the channel looks and sounds like one creator. Prefer `python3 tools/make_cutlist.py --only LF` (it writes the long-form cut list from the chapters; `--only HL` does the same for a highlights video, from its moments) and then `python3 tools/render_longform.py cutlists/LF.json` (fields: `templates/cutlist_longform_example.json`); the recipes below are the manual fallback.
+Pack v2.12 (Dec 2026). Start with `skills/stream-job/SKILL.md`. Since v2.10 the long-form is planned FIRST: you name the story spine, lay out the chapters with VOD times on the job sheet, and then pick the Shorts from inside those chapters. That's what keeps the long-form from becoming an afterthought. Do AGENTS.md, Steps 1 and 2 once first (brand/ folder and VOICE.md). The Taste setup (Step 2b, TASTE.md) is optional. If your human has no direction yet, use the fallback in those steps. If your human can't answer right now, proceed with that fallback, log the gates as skipped, and show your human the results before anything is posted. The long-form uses the same brand kit and voice as the Shorts, so the channel looks and sounds like one creator. Prefer `python3 tools/make_cutlist.py --only LF` (it writes the long-form cut list from the chapters; `--only HL` does the same for a highlights video, from its moments) and then `python3 tools/render_longform.py cutlists/LF.json` (fields: `templates/cutlist_longform_example.json`); the recipes below are the manual fallback.
 
 ## 0. Ground rules (read first)
 
@@ -309,7 +309,7 @@ Offer the creator a short package they can accept, change or reject. Do not uplo
 3. Every act earns its place. There is no clip that is only there to use up footage.
 4. Big Shorts moments appear in 16:9 with more context, not as pasted vertical videos.
 5. A/V sync is under one frame on a visible and audible moment.
-6. Captions are correct, names are spelled right, and nothing important is covered.
+6. Captions are correct, names are spelled right, and nothing important is covered. No word said in the kept footage is missing after a trim (the render stops and names it if one would be).
 7. Branding is consistent and handles match the real accounts.
 8. Levels: loudness_check passes (about -16 LUFS, true peak at or below -1.5 dBTP, no game sound jumping over the voice), audible audio throughout.
 9. No copyrighted music, isolated cutscenes, story spoilers, exploit or cheat promotion, or un-blurred in-game nudity.
@@ -319,6 +319,7 @@ Offer the creator a short package they can accept, change or reject. Do not uplo
 13. If you also made a highlights video: every moment in it passed the cold-landing test (3B), no moment appears in both videos (3A), and the length was checked against 2A.
 14. Every added sound is logged in the job's SOURCES file, or is from the pack, and every effect still lets the payoff read (sections 6B and 6C).
 15. Self-check before you show it. This is yours to do; your human gives direction and points to moments, and shouldn't have to ask you to check. (a) Watch the finished export at phone size, start to finish; (b) find where the punchline lands in each act, and make sure it lands clearly, not cut off or buried; (c) check what actually happens in the game against the footage, so your title, captions and notes claim only what the footage shows; (d) play the payoff caption with the sound on, and the words match what is said and appear on time.
+16. render_longform.py report says PASS: sync, loudness, first frame, no bright flash or strobe. Brief dips to dark (respawn, WASTED, a camera cut) are info only. Only a PASS can be marked made, unless your human accepts the file as it is and you log `--override "why"`.
 
 ## 10. How this pairs with Shorts
 

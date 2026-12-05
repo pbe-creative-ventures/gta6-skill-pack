@@ -2,6 +2,25 @@
 
 > **Reference only.** This is the history of past versions, kept for look-up. Agents: it is not part of the first read and not a to-do list. Follow AGENTS.md and the skills, which describe the pack as it is now.
 
+## v2.12 — 2026-12-04
+
+Two fixes from a Quick-path run. A word that is still heard after a trim is now kept in the captions, and the render stops and names any heard word that would have gone missing. Brief dips to dark (respawn, WASTED, a camera cut) are info, not flashes; bright flashes and strobes are still caught as strictly as before. A Short or long-form is marked made only when its checks pass, or when an override is logged with a reason. Preflight names any cut-list key the renderer does not read. Loudness (-16 LUFS) and sync are unchanged. Shipped on Dec 4, 2026.
+
+### Captions never lose a word to a trim
+
+1. **What went wrong:** a caption word was kept only if it *started* inside a kept segment. Trimming three black frames (0.12 s) at a cut point removed the start of "don't", so the caption read "people really like binoculars" while the voice said "people really don't like binoculars". Words starting in the last 0.05 s of a segment were dropped the same way. Both renderers had it.
+2. **Now:** words are placed by overlap (`tools/media.py`, `place_words`). If any part of a word is still heard, it is shown from the first kept frame. A word said wholly inside a short trim (0.5 s or less) is shown at the start of the next kept piece. Only words inside a longer cut you made on purpose are left out, and the report lists them.
+3. **Self-check:** after placing captions, `render_short.py` and `render_longform.py` work out on their own which transcript words are heard in the kept footage, and stop with an error naming any word missing from the captions, or any two words out of order. The report has a new `caption_check` block (words heard, words shown, which ones were re-timed and why).
+4. Preflight and the "no words fall inside the segments" check count words the same way.
+
+### Render checks you can trust
+
+1. **Flash check:** brief dips to dark (a respawn, a WASTED screen, a camera cut through black) are now "dips": info in the report's notes, never a WARN or FAIL on their own. The climb back up after a dip isn't counted as a flash. Bright flashes still WARN, and a strobe (3 or more flashes or dips in one second) still FAILs. The opening-jump warning skips dips too.
+2. **Made means passed:** `job.py mark ID made` refuses a Short or long-form whose render report is WARN, FAIL or missing, and lists what failed. `--override "why"` marks it anyway, records a ruling and a log line, and the done card shows OVERRIDE instead of ok. `check --stage done` now errors on a made Short or long-form with no report (it only warned before).
+3. **Unknown cut-list keys:** preflight names every key the renderers don't read. A near-miss of a real key ("punchwords", "caption-y") is an ERROR that names the right key; any other unknown key is a WARN. Notes can use a key starting with "_" or "note".
+4. New job sheets record `pack_version` 2.12 (v2.11 still wrote 2.10).
+5. Tests: `tests/test_pack_fixes.py` grows from 31 to 57 checks (caption trims, dips vs flashes, made-needs-PASS, unknown keys, one version everywhere).
+
 ## v2.11 — 2026-12-04
 
 The pack after the Dec 4 test run and a final pass. The first read is shorter; hand recipes and history live in `reference/`. Shipped on Dec 4, 2026.

@@ -1,6 +1,6 @@
 {
- "_help": "Job sheet template (v2.10). Create yours with: python3 tools/job.py init --mode quick|custom. Times can be seconds (4527.3) or H:MM:SS (1:15:27). Status of every deliverable ends as made (with file), skipped (with reason) or waiting (on what). Two long-form slots, both optional: LF (story video, from chapters) and HL (highlights video, from moments); a VOD may yield one, both or neither. Named moments go in job/checklist.md and saved-for-later moments in job/saved_moments.md (created by job.py init). The one-time setup choice is the make field (both, shorts or longforms; python3 tools/job.py make ...). See skills/stream-job/SKILL.md.",
- "pack_version": "2.10",
+ "_help": "Job sheet template (v2.12). Create yours with: python3 tools/job.py init --mode quick|custom. Times can be seconds (4527.3) or H:MM:SS (1:15:27). Status of every deliverable ends as made (with file), skipped (with reason) or waiting (on what). Two long-form slots, both optional: LF (story video, from chapters) and HL (highlights video, from moments); a VOD may yield one, both or neither. Named moments go in job/checklist.md and saved-for-later moments in job/saved_moments.md (created by job.py init). The one-time setup choice is the make field (both, shorts or longforms; python3 tools/job.py make ...). See skills/stream-job/SKILL.md.",
+ "pack_version": "2.12",
  "created": "",
  "mode": null,
  "make": "both",

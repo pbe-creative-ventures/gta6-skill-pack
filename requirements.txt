@@ -1,4 +1,4 @@
-# PBE's GTA 6 Skill Pack v2.11 — Step 3 install: pip install -r requirements.txt
+# PBE's GTA 6 Skill Pack v2.12 — Step 3 install: pip install -r requirements.txt
 numpy
 pillow
 opencv-python-headless

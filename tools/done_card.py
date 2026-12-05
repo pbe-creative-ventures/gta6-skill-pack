@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The done card (v2.10): read the job sheet and check every deliverable against files on disk.
+"""The done card (v2.10; v2.12: a made Short or long-form needs a PASS render report, or a logged override): read the job sheet and check every deliverable against files on disk.
 
 Each item must end as made (the file exists, and a Short or long-form has a PASS report),
 skipped with a written reason, or waiting on a named person. If anything is still
@@ -46,6 +46,10 @@ def card_text(job, errors, warnings, base):
         related = [e for e in errors if e.lower().startswith(did.lower()) or f"{did} " in e or e.startswith(f"{did}:") or e.startswith(f"{did} (")]
         no_reason = st == "skipped" and joblib.blank(d.get("reason"))
         check = "FAIL" if (related or no_reason) else ("ok" if st in joblib.STATES else "FAIL")
+        ov = d.get("override") or {}
+        if st == "made" and ov.get("file") == d.get("file"):      # v2.12: an override is never shown as a plain ok
+            note = f"OVERRIDE (report {ov.get('report')}): {ov.get('why')}"
+            check = note if check == "ok" else f"{check}; {note}"
         L.append(f"| {did} | {kind} | {st} | {detail} | {check} |")
     L += ["", "## Rulings (your human can undo any of these)", ""]
     rul = job.get("rulings") or []

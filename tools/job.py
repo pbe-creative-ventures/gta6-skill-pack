@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The job sheet (v2.10): the finish line, the story spine, the rulings and your place, on disk.
+"""The job sheet (v2.10, updated v2.12): the finish line, the story spine, the rulings and your place, on disk.
 
 Why this exists: an agent on v2.9 cut two good Shorts and stopped. It had seen the long-form
 step, but nothing in front of it said the job wasn't finished. This file is that something.
@@ -15,6 +15,9 @@ It is written first, read back whenever you lose your place, and checked before 
   python3 tools/job.py checkpoint spine|clips|look|outro approved|ruled [--note "..."]
   python3 tools/job.py outro off|on [--source existing|final_frame|custom] [--file F] [--dur 1.5] --why "..." [--by agent|human]
   python3 tools/job.py mark ID made --file PATH | skipped --reason "..." | waiting --on "..."
+                       v2.12: a Short or long-form is marked made only when its render report is a PASS.
+                       A WARN or FAIL render is refused, unless you add --override "why" (logged as a ruling,
+                       shown on the done card). Fix and re-render first; override only when your human accepts it.
                        (ID is LF = story video, HL = highlights video, S1, S2 ... = Shorts, COVERS, PACKAGING, TOUCH_UP_LIST)
   python3 tools/job.py make both|shorts|longforms [--why "..."]
                        the one-time "what to make" choice from setup (VOICE.md, item 13). shorts skips LF and HL, and
@@ -25,7 +28,7 @@ It is written first, read back whenever you lose your place, and checked before 
                        cut = spine set (only needed when you make a story video), story video (LF) and highlights
                              video (HL) each planned or skipped with a reason, Shorts listed
                        render = cut + spine, clips and look decided, and the outro copied from setup (VOICE.md); preflight runs this
-                       done = render + every deliverable made (file exists, PASS report), skipped (reason) or waiting (on what)
+                       done = render + every deliverable made (file exists, PASS report or a logged override), skipped (reason) or waiting (on what)
 
 Every command looks for job/job.json from the current folder (or pass --job PATH).
 Nothing is ever removed: rulings and the log only grow, and a status change keeps the old one in the log.
@@ -37,6 +40,7 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 PACK = TOOLS.parent
 TEMPLATE = PACK / "templates" / "job.json"
+PACK_VERSION = "2.12"   # written into every new job sheet (v2.11 still wrote 2.10)
 STATES = ("made", "skipped", "waiting")
 CHECKPOINTS = ("spine", "clips", "look", "outro")
 MAKE_CHOICES = ("both", "shorts", "longforms")
@@ -123,6 +127,30 @@ def deliverables(job):
         if k in job:
             out.append((k.upper(), k, job[k]))
     return out
+
+
+def render_report(fp):
+    """Read the render report next to a finished file. Returns (status, report):
+    status is "pass", "not pass", "missing" or "unreadable". Only "pass" counts as done (v2.12)."""
+    rp = Path(str(fp) + ".report.json")
+    if not rp.exists():
+        return "missing", None
+    try:
+        rep = json.loads(rp.read_text())
+    except Exception:            # noqa: BLE001
+        return "unreadable", None
+    return ("pass" if rep.get("pass") is True else "not pass"), rep
+
+
+def report_problems(rep):
+    """The check lines that kept a report from passing, short and plain."""
+    if not rep:
+        return []
+    out = list(rep.get("warnings") or [])
+    fl = (rep.get("checks") or {}).get("flash") or {}
+    if fl.get("fail"):
+        out.append("flash check: FAIL (strobe)")
+    return out[:6]
 
 
 # ------------------------------------------------------------------ checks
@@ -322,12 +350,17 @@ def check(job, stage="cut", base=None):
                     E.append(f"{did} is 'made' but has no file. FIX: mark {did} made --file PATH.")
                 elif fp is not None and not fp.exists():
                     E.append(f"{did} is 'made' but {f} doesn't exist. Don't claim a file you can't open.")
-                elif kind in ("short", "long-form") and fp is not None and not Path(str(fp) + ".report.json").exists():
-                    W.append(f"{did}: no render report next to {f}. Only a PASS report is ready to show.")
                 elif kind in ("short", "long-form") and fp is not None:
-                    rep = json.loads(Path(str(fp) + ".report.json").read_text())
-                    if not rep.get("pass"):
-                        E.append(f"{did}: the render report for {f} is not a PASS. Fix it, or mark it waiting and say why.")
+                    rs, _ = render_report(fp)
+                    ov = d.get("override") or {}
+                    if rs != "pass" and ov.get("file") == f and not blank(ov.get("why")):
+                        W.append(f"{did}: made with an override (render report {rs}): {ov.get('why')}. Tell your human; "
+                                 f"this file did not pass its checks.")
+                    elif rs == "missing":
+                        E.append(f"{did}: no render report next to {f}. Only a file with a PASS report is done. FIX: render it "
+                                 f"with the pack's renderer, or mark it waiting and say why.")
+                    elif rs != "pass":
+                        E.append(f"{did}: the render report for {f} is {rs}, not a PASS. Fix it, or mark it waiting and say why.")
             elif st == "skipped" and blank(d.get("reason")):
                 E.append(f"{did} is skipped with no reason. FIX: mark {did} skipped --reason \"...\".")
             elif st == "waiting" and blank(d.get("on")):
@@ -621,6 +654,8 @@ def main(argv=None):
     p.add_argument("--by", choices=["agent", "human"], help="agent = your ruling (Quick default); human = they answered (Walk-down default)")
     p = sub.add_parser("mark"); p.add_argument("id"); p.add_argument("status", choices=list(STATES) + ["planned"])
     p.add_argument("--file", default=""); p.add_argument("--reason", default=""); p.add_argument("--on", default="")
+    p.add_argument("--override", default="", help="mark a Short or long-form made although its render report is not a "
+                   "PASS. Give the reason in plain words; it is logged as a ruling and shown on the done card.")
     p = sub.add_parser("make"); p.add_argument("choice", choices=list(MAKE_CHOICES))
     p.add_argument("--why", default="", help="for example: \"default: no answer, both\" (Quick) or what the human said (Walk-down)")
     p = sub.add_parser("log"); p.add_argument("event")
@@ -642,6 +677,7 @@ def main(argv=None):
         job = json.loads(TEMPLATE.read_text())
         job.pop("_help", None)
         job["mode"] = args.mode
+        job["pack_version"] = PACK_VERSION
         job["created"] = now()
         job["creator"]["name"] = args.creator
         job["vod"]["url"] = args.vod; job["vod"]["title"] = args.title
@@ -764,6 +800,29 @@ def main(argv=None):
             sys.exit("skipped needs --reason \"...\" in plain words. 'Two Shorts is enough' is not a reason by itself.")
         if args.status == "waiting" and blank(args.on):
             sys.exit("waiting needs --on \"what your human needs to do or decide\".")
+        tkind = next(k for did, k, d in deliverables(job) if d is target)
+        if args.status == "made" and tkind in ("short", "long-form"):
+            # v2.12: made means made AND passed. A WARN or FAIL render is not done unless you override on purpose.
+            fpm = Path(args.file) if Path(args.file).is_absolute() else base / args.file
+            if not fpm.exists():
+                sys.exit(f"{args.file} doesn't exist (looked in {base}). Don't mark a file made you can't open.")
+            rs, rep = render_report(fpm)
+            if rs != "pass":
+                probs = report_problems(rep)
+                if blank(args.override):
+                    sys.exit(f"Not marked. The render report for {args.file} is {rs}, not a PASS"
+                             + ("".join(f"\n  - {x}" for x in probs) if probs else "") +
+                             f"\nFIX: fix the cut and render again; or mark {args.id} waiting --on \"...\"; or, only if you "
+                             f"and your human accept it as it is, mark {args.id} made --file {args.file} --override \"why\".")
+                target["override"] = {"at": now(), "file": args.file, "report": rs, "why": args.override,
+                                      "problems": probs}
+                job["rulings"].append({"at": now(), "what": f"{args.id}: marked made although its render report is {rs}",
+                                       "why": args.override, "cost_if_wrong": "a file that failed its checks reaches your human",
+                                       "undo": f"python3 tools/job.py mark {args.id} waiting --on \"a clean render\""})
+                log(f"{args.id}: OVERRIDE, made with a {rs} render report ({args.override})")
+                print(f"WARNING: {args.id} marked made with an override. The done card will say so.", file=sys.stderr)
+            elif target.get("override"):
+                target["override_cleared"] = target.pop("override")
         old = target.get("status", "planned")
         target["status"] = args.status
         for k in ("file", "reason", "on"):

@@ -16,6 +16,8 @@ What it does (so the agent doesn't write glue code):
   3. Draws captions frame by frame, streaming (one frame in memory at a time): the hook is
      fully visible on frame 1; spoken words appear word by word, auto-fitted and line-broken
      inside the 840 px safe box; punch words get the brand accent; REPLAY label on replays.
+     v2.12: words are placed by overlap with kept footage, so a trim never drops a word that is still
+     heard; a caption check then stops the render if any heard word is missing (report: caption_check).
   4. Mixes the sound effects, ducks game audio in the opening until the first spoken word,
      then runs loudness_check fix (transient guard + -16 LUFS default).
   5. Final checks: first frame not black, streams in sync, loudness flags, content sync,
@@ -71,6 +73,7 @@ sys.path.insert(0, str(TOOLS))
 import captions as C                     # noqa: E402
 import looks as LK                        # noqa: E402
 from media import probe, media_duration, prepare_transcript_words, fit_window  # noqa: E402
+from media import place_words, missing_caption_words, lost_words_error  # noqa: E402
 import sync_check, loudness_check, flash_check  # noqa: E402
 import blur_privates as BL                # noqa: E402
 import preflight as PF                    # noqa: E402
@@ -213,26 +216,66 @@ def paginate_look(out, style):
 APPLIED = {}   # word fixes used in this render (for the report)
 
 
-def build_captions(words, segs, seg_starts, fixes, punch, accent, mask=True, style=None):
-    """Map source words into output time (normal-speed segments only) and group into pages.
-    words is one list for every segment, or (mini-arcs from several pulls) one list per segment."""
-    out = []
+CAPTION_CHECK = {}   # v2.12: what the caption self-check found (for the report)
+
+
+def caption_spans(words, segs):
+    """The captioned segments as spans for media.place_words (normal speed, captions not turned off)."""
     per_seg = bool(words) and isinstance(words[0], list)
-    for i, (seg, s0) in enumerate(zip(segs, seg_starts)):
+    spans = []
+    for i, seg in enumerate(segs):
         if abs(float(seg.get("speed", 1.0)) - 1) > 1e-6 or seg.get("no_captions"):
             continue
-        a, b = float(seg["in"]), float(seg["out"])
-        for w in (words[i] if per_seg else words):
-            if a <= w["start"] < b - 0.05:
-                txt, hit = WF.apply(w["w"], fixes)
-                if hit:
-                    APPLIED[norm(w["w"])] = APPLIED.get(norm(w["w"]), 0) + 1
-                if mask:
-                    txt = C.mask_swear_token(txt)
-                if not norm(txt):
-                    continue
-                out.append({"w": txt, "t": s0 + (w["start"] - a), "end": s0 + (min(w["end"], b) - a),
-                            "seg_end": s0 + (b - a), "punch": norm(txt) in punch})
+        wl = words[i] if per_seg else words
+        if not wl:
+            continue
+        spans.append({"i": i, "a": float(seg["in"]), "b": float(seg["out"]), "words": wl, "shift": 0.0,
+                      "group": id(wl)})
+    return spans
+
+
+def build_captions(words, segs, seg_starts, fixes, punch, accent, mask=True, style=None):
+    """Map source words into output time (normal-speed segments only) and group into pages.
+    words is one list for every segment, or (mini-arcs from several pulls) one list per segment.
+    v2.12: words are placed by overlap with kept footage (media.place_words), so trimming frames never
+    drops a word that is still heard; then a self-check stops the render if any heard word is missing."""
+    out = []
+    spans = caption_spans(words, segs)
+    placed, cut = place_words(spans)
+    by_i = {sp["i"]: sp for sp in spans}
+    shown, retimed = set(), []
+    for pw in placed:
+        i = pw["i"]
+        s0, sp = seg_starts[i], by_i[i]
+        a, b = sp["a"], sp["b"]
+        txt, hit = WF.apply(pw["w"], fixes)
+        if hit:
+            APPLIED[norm(pw["w"])] = APPLIED.get(norm(pw["w"]), 0) + 1
+        if mask:
+            txt = C.mask_swear_token(txt)
+        shown.add((sp["group"], pw["k"]))     # on screen, or removed on purpose by a word fix / punctuation
+        if not norm(txt):
+            continue
+        it = {"w": txt, "t": s0 + (pw["start"] - a), "end": s0 + (pw["end"] - a),
+              "seg_end": s0 + (b - a), "punch": norm(txt) in punch, "_k": pw["k"], "_seg": i}
+        out.append(it)
+        if pw["retimed"]:
+            retimed.append({"w": txt, "said_at_src": round(pw["src_start"], 3), "shown_at": round(it["t"], 2),
+                            "why": pw["retimed"]})
+    miss = missing_caption_words(spans, shown)
+    CAPTION_CHECK.clear()
+    CAPTION_CHECK.update({"pass": not miss, "words_heard": len(placed),
+                          "words_shown": len(out), "retimed": retimed, "missing": miss,
+                          "cut_on_purpose": [c["w"] for c in cut][:40]})
+    if miss:
+        raise SystemExit(lost_words_error(miss, "Short"))
+    out.sort(key=lambda x: (x["_seg"], x["t"], x["_k"]))
+    # same words, same order: inside each segment the captions read in transcript order
+    for x, y in zip(out, out[1:]):
+        if x["_seg"] == y["_seg"] and y["_k"] < x["_k"]:
+            CAPTION_CHECK["pass"] = False
+            raise SystemExit(f"ERROR: caption check failed: \"{y['w']}\" would show before \"{x['w']}\" although it "
+                             f"was said after it. Nothing was finished. Report this as a pack bug with the cut list.")
     # pages: break on pauses > 0.7 s, segment ends, sentence ends, or > 2 lines
     pages, cur = [], []
     if style is not None:
@@ -525,6 +568,7 @@ def main():
     fixes = WF.load(brand, cl.get("word_fixes") or {})     # v2.10: channel fixes (brand/word_fixes.json) + this cut list's
     out_words, pages = build_captions(words, cl["segments"], seg_starts, fixes, punch, accent, mask=mask, style=style)
     report["word_fixes_applied"] = dict(APPLIED)
+    report["caption_check"] = dict(CAPTION_CHECK) if not captions_off else "captions off on purpose"
     if not captions_off and not out_words:
         raise SystemExit("ERROR: no caption words made it into the Short (all beats are replays, or no words fit). "
                          "Nothing was finished. Check the segments, or use --no-captions on purpose.")
@@ -811,7 +855,18 @@ def main():
     if sync_skipped:
         warnings.append("content-sync was skipped (needs a fixed-x normal-speed segment of at least 4 s). This is not a pass. Pick such a segment, or run sync_check.py by hand.")
     if flash_rep.get("warn"):
-        warnings.append("flash_check found a large luma jump (possible camera flash). Cut around it for brain-injury-safe channels.")
+        warnings.append("flash_check found a bright flash (the picture jumps brighter and falls back, e.g. a camera flash) at "
+                        + ", ".join(f"{j['t']} s" for j in flash_rep.get("jumps", [])[:6])
+                        + ". Cut around it for brain-injury-safe channels.")
+    if flash_rep.get("fail"):
+        warnings.append("flash_check found a strobe: 3 or more flashes or dips in one second. Cut it out; this is never a pass.")
+    if flash_rep.get("dips"):
+        # v2.12: brief dips to dark (respawn, WASTED, a camera cut) are normal in games. Info only, never a WARN.
+        report.setdefault("notes", []).append(
+            f"info: {len(flash_rep['dips'])} brief dark dip(s) at "
+            + ", ".join(f"{d['t']} s" for d in flash_rep["dips"][:8])
+            + " (respawn, WASTED, camera cut or similar). Not a flash and not a warning. Look at them once: "
+            "if one is a glitch rather than the game, trim it.")
     if flash_rep.get("early_jumps"):
         warnings.append("large picture jump in the first 3 seconds (can look choppy on a phone). Soften the open, or start a few frames later.")
     if cl.get("type") == "mini_arc":

@@ -1,4 +1,4 @@
-# For agents: PBE's GTA 6 Skill Pack (v2.11)
+# For agents: PBE's GTA 6 Skill Pack (v2.12)
 
 **How to read this pack.** Read these in order, each in full, before you act:
 
@@ -165,7 +165,7 @@ Follow the per-stream order in `skills/stream-job/SKILL.md`. Tool-by-tool detail
 
 What you hand back, and how:
 
-1. Come back with the Shorts, the long-forms (LF and HL, each made or skipped with a reason), and a packaging set: title options, description, keywords and hashtags, chapters, a phone-style cover for each Short (see below), a pinned-comment draft, and how each Short links to a long-form and the creator's other content. Close each item on the job sheet (`python3 tools/job.py mark ID made --file PATH`, or `skipped --reason`, or `waiting --on`) until `python3 tools/job.py check --stage done` passes. Hand your human the rulings with the files.
+1. Come back with the Shorts, the long-forms (LF and HL, each made or skipped with a reason), and a packaging set: title options, description, keywords and hashtags, chapters, a phone-style cover for each Short (see below), a pinned-comment draft, and how each Short links to a long-form and the creator's other content. Close each item on the job sheet (`python3 tools/job.py mark ID made --file PATH`, or `skipped --reason`, or `waiting --on`) until `python3 tools/job.py check --stage done` passes. `mark ID made` works only when that file's render report is a PASS. A WARN or FAIL is refused: fix the cut and render again. If your human accepts the file as it is, add `--override "why"`; it is logged as a ruling and shown on the done card. Hand your human the rulings with the files.
 2. Nothing gets posted, sent or shared until your human approves the files and the text, including each cover. The human walk-down (your human, with you) is part of the craft: show the cuts, take their notes, make new versions, keep the old ones.
 3. With every first pass, write a short "still needs a human touch" list and hand it to your human: anything you couldn't check yourself (for example, listening on a phone), words you fixed by hand, a blur or crop that needs their eye. A walk-down after the first pass is normal. It doesn't mean the pass failed.
 4. **Self-check before you show anything. You do this; your human should never have to ask.** They give direction and point to a moment. You check the work first.
@@ -214,21 +214,21 @@ templates/
   cutlist_longform_example.json  A 16:9 long-form cut list
 tools/
   LICENSE                  MIT License for the tools
-  job.py                   The job sheet: finish line, spine, rulings, checkpoints, your place (v2.10)
+  job.py                   The job sheet: finish line, spine, rulings, checkpoints, your place (v2.10; v2.12: made needs a PASS report)
   done_card.py             The done card: every deliverable checked against files on disk (v2.10)
   edit_fx.py               Freeze, push-in and pre-payoff silence as clips for a cut list (preflight still checks them)
   scan_stream.py           Whole-stream scan in chunks with a progress file; resumes (v2.10)
   make_cutlist.py          Job sheet -> cut lists, with a dry run (v2.10)
-  preflight.py             Checks a cut list before any render; fails loud with the fix (v2.10)
+  preflight.py             Checks a cut list before any render; fails loud with the fix (v2.10; v2.12: unknown or misspelt keys)
   wordfix.py               Per-channel caption word fixes (brand/word_fixes.json) (v2.10)
   pull_window.py           Self-checking clip pull (only the pieces around the window; stream and section fallbacks; full download only if asked)
   blur_privates.py         Opaque tracked blur over in-game nudity (private parts only) + a check sheet; render_short.py applies it
-  render_short.py          Cut list -> finished, checked Short
+  render_short.py          Cut list -> finished, checked Short (v2.12: caption check, no word lost to a trim)
   render_longform.py       Cut list -> finished, checked 16:9 long-form
   longform_looks.py        The 3 long-form looks (Broadcast default; Film title, Compass crest), cards, lower third, and a preview over a real frame
   sync_check.py            Audio/picture sync check
   loudness_check.py        Loudness check and fix, with the loud-game-sound guard
-  flash_check.py           Camera-flash / strobe luma-jump check
+  flash_check.py           Bright-flash and strobe check; brief dark dips (respawn, WASTED, camera cut) are info only (v2.12)
   make_brand_kit.py        Builds or completes the creator's brand kit (--look, --preview-still)
   make_phone_cover.py      In-game phone-style cover (1080x1920 and 540x960) from a frame + brand kit
   looks.py                 The 18 Shorts looks (6 PBE, 12 team; ids in looks/menu.md), and a preview of all of them in one brand

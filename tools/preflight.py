@@ -25,6 +25,8 @@ What it checks (Short and long-form cut lists; the long-form is detected by segm
      --no-captions (or "captions": false in the cut list, or "no_captions": true on one segment).
   4. Brand: the brand folder, band frame, kit.json, tag file, outro file, blur file, look name.
   5. Sounds files exist. The hook ends inside the video. brand/word_fixes.json is valid JSON.
+  6. (v2.12) Every key is one the renderer reads. A near-miss of a real key ("punchwords") is an ERROR
+     that names the right key; any other unknown key is a WARN. Notes: start the key with "_" or use "note".
 """
 import json, os, sys
 from pathlib import Path
@@ -115,6 +117,56 @@ def _words(path):
     return out
 
 
+# v2.12: every key the renderers read. Before v2.12 a misspelt key ("punchwords", "caption-y") was
+# silently ignored, so the setting did nothing and nobody was told.
+NOTE_KEYS = {"note", "notes", "why", "comment", "comments"}     # free notes; or start any key with "_"
+SHORT_TOP = {"job", "type", "source", "pull_start", "source_start", "vod_start", "brand", "words", "punch_words",
+             "hook", "window", "segments", "sounds", "loudness_target", "short_id", "out", "tag", "thread", "outro",
+             "intro", "look", "blur", "caption_y", "captions", "mask_captions", "word_fixes", "top_strip", "fps"}
+SHORT_SEG = {"in", "out", "x", "speed", "punch", "label", "game_db", "source", "words", "pull_start",
+             "no_captions", "caption_y", "beat"}
+LF_TOP = {"job", "brand", "words", "longform_look", "pull_start", "source_start", "vod_start", "word_fixes",
+          "punch_words", "mask_captions", "loudness_target", "segments", "sounds", "out", "captions", "fps"}
+LF_SEG = {"kind", "source", "in", "out", "dur", "kicker", "text", "sub", "label", "lower_third", "pull_start",
+          "file", "speed"}
+SUB_KEYS = {"hook": {"text", "until"}, "tag": {"file", "from"}, "thread": {"text", "from"}, "window": {"w", "h", "y"},
+            "outro": {"file", "dur", "db"}, "intro": {"file", "dur"}, "lower_third": {"text", "sub", "at", "dur"}}
+SOUND_KEYS = {"file", "at", "db"}
+
+
+def unknown_keys(cl, lf):
+    """(errors, warnings) for keys no renderer reads. A near-miss of a real key is an ERROR (the setting
+    you meant would be lost); any other unknown key is a WARN. Notes: start the key with "_" or use "note"."""
+    import difflib
+    E_, W_ = [], []
+    top, seg = (LF_TOP, LF_SEG) if lf else (SHORT_TOP, SHORT_SEG)
+
+    def look(d, known, where):
+        if not isinstance(d, dict):
+            return
+        for k in d:
+            if k.startswith("_") or k in NOTE_KEYS or k in known:
+                continue
+            near = difflib.get_close_matches(k.lower().replace("-", "_").replace(" ", "_"), sorted(known), n=1, cutoff=0.75)
+            if near:
+                E_.append(f"{where}: unknown key \"{k}\". Did you mean \"{near[0]}\"? The renderer ignores keys it "
+                          f"doesn't know, so this setting would do nothing. FIX: rename it to \"{near[0]}\".")
+            else:
+                W_.append(f"{where}: unknown key \"{k}\" is ignored by the renderer. FIX: remove it, or start it with "
+                          f"\"_\" (or use \"note\") if it's a note to yourself.")
+    look(cl, top, "cut list")
+    for name, keys in SUB_KEYS.items():
+        if name in cl and isinstance(cl[name], dict):
+            look(cl[name], keys, f"cut list \"{name}\"")
+    for i, sg in enumerate(cl.get("segments") or []):
+        look(sg, seg, f"segment {i}")
+        if isinstance(sg, dict) and isinstance(sg.get("lower_third"), dict):
+            look(sg["lower_third"], SUB_KEYS["lower_third"], f"segment {i} \"lower_third\"")
+    for i, sn in enumerate(cl.get("sounds") or []):
+        look(sn, SOUND_KEYS, f"sound {i}")
+    return E_, W_
+
+
 def check(cl_path, no_captions=False, no_job=False, job_path=None):
     """Return (errors, warnings, info). Never raises for a bad cut list; every problem is a line."""
     E, W, info = [], [], {}
@@ -128,6 +180,9 @@ def check(cl_path, no_captions=False, no_job=False, job_path=None):
         return [f"{cl_path.name} is not valid JSON ({e}). FIX: python3 tools/make_cutlist.py writes it for you."], W, info
     lf = is_longform(cl)
     info["kind"] = "long-form" if lf else "short"
+    ke, kw = unknown_keys(cl, lf)
+    E += ke
+    W += kw
     no_caps = no_captions or cl.get("captions") is False
 
     # 1) job sheet
@@ -286,7 +341,7 @@ def check(cl_path, no_captions=False, no_job=False, job_path=None):
                              f"\"pull_start\": <the --start you gave pull_window.py>.")
                     continue
                 shift = float(ps)
-            n = sum(1 for w in ws if a <= w["start"] - shift < b - 0.05)
+            n = sum(1 for w in ws if w["start"] - shift < b and max(w["end"], w["start"] + 0.01) - shift > a)   # v2.12: overlap, as the renderers place words
             total_hits += n
             if n == 0:
                 empty.append(i)

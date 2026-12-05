@@ -36,14 +36,12 @@ Then open `AGENTS.md` and follow it. You need an Agent that can run commands on 
 
 In this pack, **Slim** and **Slimspen** are a filled-in example stand-in for *your* human. They must never be the final name in another creator's covers, captions, titles, descriptions, or end cards. The pack flags leftover uses with `python3 tools/placeholder_check.py`. The filled-in `examples/job-example/` is one sample stream, planned after the fact: do not copy its spine, times, or claims onto a different job.
 
-## What's new in v2.11
+## What's new in v2.12
 
-1. **Two long videos, not one.** A story video and a highlights montage, each with its own slot.
-2. **Long videos first, then Shorts.** Both get finished first, and your Agent checks the work before you see it.
-3. **A shorter start.** Your Agent begins with a short reading order, then reads only the skill for the step it's on.
-4. **Safer sounds and posting.** Any sound that isn't from the pack needs its license logged. At handoff, you get a posting card.
-5. **A helper for hand edits.** It can freeze a frame, slowly push in, or quiet the sound right before the payoff. Those clips still go through the pack's checks.
-6. **You choose what to make.** Shorts only, long-forms only, or both. If you don't say, you get both.
+1. **Captions keep every word.** Trimming a few frames off a cut can no longer drop a spoken word from the captions. If a word would ever go missing, the render stops and names it.
+2. **Fewer false alarms on dark moments.** A respawn, a WASTED screen or a camera cut that dips to black is noted, not flagged as a flash. Real bright flashes and strobes are still caught, as strictly as before.
+3. **Done means it passed.** A Short or long video only counts as finished when its checks pass, or when your Agent writes down why it's keeping it anyway, so you see it on the done card.
+4. **Typos in a cut list get caught.** A misspelt setting is flagged with the right name, instead of quietly doing nothing.
 
 The complete list is in [CHANGELOG.md](CHANGELOG.md). Earlier "What's new" notes are in [reference/whats-new-history.md](reference/whats-new-history.md).
 

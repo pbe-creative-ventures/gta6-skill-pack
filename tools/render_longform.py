@@ -54,6 +54,7 @@ PACK = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import captions as C  # noqa: E402
 from media import probe, media_duration  # noqa: E402
+from media import place_words, missing_caption_words, lost_words_error  # noqa: E402
 import sync_check, loudness_check, flash_check  # noqa: E402
 import preflight as PF  # noqa: E402
 import wordfix as WF  # noqa: E402
@@ -300,24 +301,50 @@ def shift_words(words, sources, cl):
     return out
 
 
+CAPTION_CHECK = {}   # v2.12: what the caption self-check found (for the report)
+
+
 def build_captions(words, timeline, fixes, punch, accent, mask=True):
-    """timeline: list of (t_out0, t_out1, src_in, src_out, pull_start) for captioned video segments."""
+    """timeline: list of (t_out0, t_out1, src_in, src_out, pull_start[, source]) for captioned video segments.
+    v2.12: words are placed by overlap with kept footage (media.place_words), so trimming frames never drops
+    a word that is still heard; a self-check stops the render if any heard word is missing."""
     out = []
-    for s0, s1, a, b, ps in timeline:
-        ps = float(ps or 0)
-        for w in words:
-            st = w["start"] - ps
-            if a <= st < b - 0.05:
-                txt, hit = WF.apply(w["w"], fixes)
-                if hit:
-                    APPLIED[norm(w["w"])] = APPLIED.get(norm(w["w"]), 0) + 1
-                if mask:
-                    txt = C.mask_swear_token(txt)
-                if not norm(txt):
-                    continue
-                en = min(w["end"] - ps, b)
-                out.append({"w": txt, "t": s0 + (st - a), "end": s0 + (en - a),
-                            "seg_end": s1, "punch": norm(txt) in punch})
+    spans = []
+    for n, row in enumerate(timeline):
+        s0, s1, a, b, ps = row[:5]
+        src = row[5] if len(row) > 5 else None
+        spans.append({"i": n, "a": float(a), "b": float(b), "words": words, "shift": float(ps or 0),
+                      "group": (src, float(ps or 0)), "s0": s0, "s1": s1})
+    placed, cut = place_words(spans) if words else ([], [])
+    shown, retimed = set(), []
+    for pw in placed:
+        sp = spans[pw["i"]]
+        s0, s1, a = sp["s0"], sp["s1"], sp["a"]
+        txt, hit = WF.apply(pw["w"], fixes)
+        if hit:
+            APPLIED[norm(pw["w"])] = APPLIED.get(norm(pw["w"]), 0) + 1
+        if mask:
+            txt = C.mask_swear_token(txt)
+        shown.add((sp["group"], pw["k"]))
+        if not norm(txt):
+            continue
+        it = {"w": txt, "t": s0 + (pw["start"] - a), "end": s0 + (pw["end"] - a),
+              "seg_end": s1, "punch": norm(txt) in punch, "_k": pw["k"], "_seg": pw["i"]}
+        out.append(it)
+        if pw["retimed"]:
+            retimed.append({"w": txt, "said_at_src": round(pw["src_start"], 3), "shown_at": round(it["t"], 2),
+                            "why": pw["retimed"]})
+    miss = missing_caption_words(spans, shown) if words else []
+    CAPTION_CHECK.clear()
+    CAPTION_CHECK.update({"pass": not miss, "words_heard": len(placed), "words_shown": len(out),
+                          "retimed": retimed, "missing": miss})
+    if miss:
+        raise SystemExit(lost_words_error(miss, "long-form"))
+    out.sort(key=lambda x: (x["_seg"], x["t"], x["_k"]))
+    for x, y in zip(out, out[1:]):
+        if x["_seg"] == y["_seg"] and y["_k"] < x["_k"]:
+            raise SystemExit(f"ERROR: caption check failed: \"{y['w']}\" would show before \"{x['w']}\" although it "
+                             f"was said after it. Nothing was finished. Report this as a pack bug with the cut list.")
     if out and all((it["t"] < -0.5 or it["t"] > (timeline[-1][1] if timeline else 0) + 1)
                    for it in out if False):
         pass
@@ -432,7 +459,7 @@ def main():
             dur = render_video(src, t0, t1, fps, f)
             if seg.get("lower_third"):
                 f = add_lower_third(f, seg["lower_third"], kit, look, fps, work, i)
-            caption_timeline.append((t, t + dur, t0, t1, seg.get("pull_start", cl.get("pull_start", 0)) or 0))
+            caption_timeline.append((t, t + dur, t0, t1, seg.get("pull_start", cl.get("pull_start", 0)) or 0, src))
             if dur >= 4.0 and sync_pick is None:
                 sync_pick = (t + 0.2, src, t0 + 0.2, min(6.0, dur - 0.5))
         else:
@@ -458,6 +485,7 @@ def main():
     fixes = WF.load(brand, cl.get("word_fixes") or {})   # v2.10: channel fixes + this cut list's
     out_words, pages = build_captions(words, caption_timeline, fixes, punch, accent, mask=mask)
     report["word_fixes_applied"] = dict(APPLIED)
+    report["caption_check"] = dict(CAPTION_CHECK) if not captions_off else "captions off on purpose"
 
     capv = str(work / "captioned.mp4")
     if pages:
@@ -533,7 +561,18 @@ def main():
     if sync_skipped:
         warnings.append("content-sync was skipped (needs a normal-speed video segment of at least 4 s). This is not a pass.")
     if flash_rep.get("warn"):
-        warnings.append("flash_check found a large luma jump (possible camera flash). Cut around it for brain-injury-safe channels.")
+        warnings.append("flash_check found a bright flash (the picture jumps brighter and falls back, e.g. a camera flash) at "
+                        + ", ".join(f"{j['t']} s" for j in flash_rep.get("jumps", [])[:6])
+                        + ". Cut around it for brain-injury-safe channels.")
+    if flash_rep.get("fail"):
+        warnings.append("flash_check found a strobe: 3 or more flashes or dips in one second. Cut it out; this is never a pass.")
+    if flash_rep.get("dips"):
+        # v2.12: brief dips to dark (respawn, WASTED, a camera cut) are normal in games. Info only, never a WARN.
+        report.setdefault("notes", []).append(
+            f"info: {len(flash_rep['dips'])} brief dark dip(s) at "
+            + ", ".join(f"{d['t']} s" for d in flash_rep["dips"][:8])
+            + " (respawn, WASTED, camera cut or similar). Not a flash and not a warning. Look at them once: "
+            "if one is a glitch rather than the game, trim it.")
     report["warnings"] = warnings
     core = (report["checks"]["first_frame_ok"] and report["checks"]["sync_streams_final"]["pass"]
             and lrep["pass"])

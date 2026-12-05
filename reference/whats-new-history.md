@@ -2,6 +2,15 @@
 
 Moved here from README.md so the README keeps one current "What's new".
 
+## What's new in v2.11
+
+1. **Two long videos, not one.** A story video and a highlights montage, each with its own slot.
+2. **Long videos first, then Shorts.** Both get finished first, and your Agent checks the work before you see it.
+3. **A shorter start.** Your Agent begins with a short reading order, then reads only the skill for the step it's on.
+4. **Safer sounds and posting.** Any sound that isn't from the pack needs its license logged. At handoff, you get a posting card.
+5. **A helper for hand edits.** It can freeze a frame, slowly push in, or quiet the sound right before the payoff. Those clips still go through the pack's checks.
+6. **You choose what to make.** Shorts only, long-forms only, or both. If you don't say, you get both.
+
 ## What's new in v2.10.1
 
 1. **18 looks. Pick one and post.** Sixteen got a fresh polish from the PBE team, and the two classics stay just as they were.

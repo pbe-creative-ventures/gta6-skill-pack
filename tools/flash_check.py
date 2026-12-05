@@ -3,12 +3,19 @@
 
   python3 tools/flash_check.py FILE
 
-Measures mean luma per frame on a small grayscale decode. A transient flash
-(a large jump that recovers within about a second) is a WARNING: cut around it
-for brain-injury-safe channels. Hard cuts to a brighter card or end screen are
-ignored. Three or more rising flashes in any one-second window is a FAIL (strobe).
+Measures mean luma per frame on a small grayscale decode and sorts every large jump into one of two kinds:
 
-Exit 0 if clean, 2 if warning only, 1 if fail.
+  bright flash  the picture jumps BRIGHTER and falls back within about a second (a camera flash,
+                an explosion flash). This is a WARNING: cut around it for brain-injury-safe channels.
+                Three or more flashes or dips in any one second is a FAIL (strobe). Same rules as v2.11.
+  dark dip      the picture drops DARKER for a moment and comes back: a respawn, a WASTED screen, a
+                camera cut or fade through black. Games do this all the time. It is reported as INFO
+                ("dips") and never makes a render WARN or FAIL on its own. The jump back up after a
+                dip is part of the dip, not a flash. (v2.12; v2.11 counted dips as flashes.)
+
+Hard cuts to a brighter card or end screen (no fall back) are ignored, as before.
+
+Exit 0 if clean (dips alone are clean), 2 if warning only, 1 if fail.
 """
 import argparse, json, sys
 from pathlib import Path
@@ -20,6 +27,36 @@ from media import gray_frames, probe  # noqa: E402
 JUMP = 50          # mean luma 0-255; a selfie flash (~93 to ~163) is well above this
 STROBE_N = 3
 STROBE_S = 1.0
+EARLY_S = 3.0      # the opening: a big BRIGHT jump here can look choppy on a phone
+EARLY_JUMP = 40
+
+
+def classify(means, rate, jump=JUMP):
+    """Split large frame-to-frame luma jumps into bright flashes and dark dips (lists of dicts)."""
+    recover_n = max(2, int(round(1.0 * rate)))
+    flashes, dips = [], []
+    for i in range(1, len(means)):
+        d = float(means[i] - means[i - 1])
+        if abs(d) < jump:
+            continue
+        pre, now = float(means[i - 1]), float(means[i])
+        window = means[i:i + recover_n]
+        halfway = pre + 0.5 * (now - pre)
+        ev = {"t": round(i / rate, 3), "delta": round(d, 1), "from": round(pre, 1), "to": round(now, 1)}
+        if d < 0:
+            # a dip: darker, then back up at least halfway within about a second
+            if len(window) and float(window.max()) >= halfway:
+                dips.append(ev)
+            continue
+        # a rise. If it only climbs back to where the picture was before a dip that started within the
+        # last second, it is the end of that dip (a respawn coming back), not a flash.
+        back = [dp for dp in dips if 0 < ev["t"] - dp["t"] <= 1.0 + 1e-9]
+        if back and now <= back[-1]["from"] + 0.5 * jump:
+            back[-1].setdefault("back_at", ev["t"])
+            continue
+        if len(window) and float(window.min()) <= halfway:
+            flashes.append(ev)
+    return flashes, dips
 
 
 def measure(path, jump=JUMP, fps=None):
@@ -28,88 +65,48 @@ def measure(path, jump=JUMP, fps=None):
     rate = min(float(fps or rate), 30.0)
     frames = gray_frames(path, size=64, fps=rate)
     if len(frames) < 2:
-        return {"pass": True, "warn": False, "fail": False, "jumps": [], "n_frames": int(len(frames)), "fps": rate}
+        return {"pass": True, "warn": False, "fail": False, "jumps": [], "dips": [], "n_frames": int(len(frames)), "fps": rate}
     means = frames.reshape(len(frames), -1).mean(axis=1)
-    # Only count TRANSIENT jumps (a camera flash pops up and then recovers). A hard
-    # cut to a brighter end screen or title card is not a flash.
-    recover_s = 1.0
-    recover_n = max(2, int(round(recover_s * rate)))
-    jumps = []
-    for i in range(1, len(means)):
-        d = float(means[i] - means[i - 1])
-        if abs(d) < jump:
-            continue
-        pre, now = float(means[i - 1]), float(means[i])
-        window = means[i:i + recover_n]
-        if d > 0:
-            # recovered if luma falls back at least halfway toward the pre-flash level
-            halfway = pre + 0.5 * (now - pre)
-            transient = bool(len(window) and float(window.min()) <= halfway)
-        else:
-            halfway = pre + 0.5 * (now - pre)  # now < pre, halfway is higher than now
-            transient = bool(len(window) and float(window.max()) >= halfway)
-        if not transient:
-            continue
-        jumps.append({
-            "t": round(i / rate, 3),
-            "delta": round(d, 1),
-            "from": round(pre, 1),
-            "to": round(now, 1),
-        })
-    flashes = [j for j in jumps if j["delta"] > 0]
-    fail = False
-    for i, a in enumerate(flashes):
-        n = sum(1 for b in flashes[i:] if b["t"] - a["t"] <= STROBE_S)
-        if n >= STROBE_N:
-            fail = True
-            break
-    warn = bool(jumps) and not fail
-    early = []
-    early_cut = 40.0
-    for i in range(1, len(means)):
-        t = i / rate
-        if t > 3.0:
+    return judge(means, rate, jump)
+
+
+def judge(means, rate, jump=JUMP):
+    """The verdict for a list of per-frame mean luma values (split out so it can be tested without video)."""
+    flashes, dips = classify(means, rate, jump)
+    # strobe: 3+ big transient changes in one second, flashes and dips together. Still strict.
+    events = sorted([e["t"] for e in flashes] + [e["t"] for e in dips])
+    fail = any(sum(1 for b in events[k:] if b - a <= STROBE_S) >= STROBE_N for k, a in enumerate(events))
+    warn = bool(flashes) and not fail
+    early = [e for e in flashes if e["t"] <= EARLY_S]
+    flash_ts = {e["t"] for e in flashes}
+    dip_ts = {e["t"] for e in dips}
+    for i in range(1, len(means)):     # any other big step in the opening (as v2.11), except a dark dip
+        t = round(i / rate, 3)
+        if t > EARLY_S:
             break
         d = float(means[i] - means[i - 1])
-        if abs(d) >= early_cut:
-            early.append({"t": round(t, 3), "delta": round(d, 1),
-                          "from": round(float(means[i - 1]), 1), "to": round(float(means[i]), 1)})
+        part_of_dip = t in dip_ts or any(dp.get("back_at") == t for dp in dips)
+        if abs(d) >= EARLY_JUMP and t not in flash_ts and not part_of_dip:
+            early.append({"t": t, "delta": round(d, 1), "from": round(float(means[i - 1]), 1), "to": round(float(means[i]), 1)})
+    early_dips = [e for e in dips if e["t"] <= EARLY_S]
     return {
-        "pass": not fail and not jumps,
+        "pass": not fail and not flashes,
         "warn": warn,
         "fail": fail,
         "jump_threshold": jump,
-        "jumps": jumps,
-        "early_jumps": early,
+        "jumps": flashes,              # bright flashes only (these WARN)
+        "early_jumps": sorted(early, key=lambda e: e["t"]),
+        "dips": dips,                  # brief dark dips: info only
+        "early_dips": early_dips,
         "n_flashes": len(flashes),
-        "n_frames": int(len(frames)),
+        "n_dips": len(dips),
+        "n_frames": int(len(means)),
         "fps": rate,
     }
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("file")
-    ap.add_argument("--jump", type=float, default=JUMP)
-    a = ap.parse_args()
-    rep = measure(a.file, jump=a.jump)
-    print(json.dumps(rep, indent=2))
-    if rep["fail"]:
-        print(f"FAIL: {len(rep['jumps'])} luma jumps, strobe (3+ flashes in 1 s). Cut around them.", file=sys.stderr)
-        sys.exit(1)
-    if rep["warn"]:
-        print(f"WARN: {len(rep['jumps'])} luma jump(s), e.g. a camera flash. Cut around them for brain-injury-safe channels.", file=sys.stderr)
-        sys.exit(2)
-    print("PASS: no flash or strobe jumps.", file=sys.stderr)
-    sys.exit(0)
-
-
-if __name__ == "__main__":
-    main()
-
-
 def report_allows_pass(rep):
-    """True only when there is no fail and no warn. A WARN is not done."""
+    """True only when there is no fail and no warn. A WARN is not done. Dark dips don't count."""
     if not rep:
         return False
     return (not rep.get("fail")) and (not rep.get("warn")) and bool(rep.get("pass", True))
@@ -128,3 +125,26 @@ def overall_status(core_without_flash, flash_rep, sync_skipped=False):
     if core_without_flash and not flash_rep.get("fail") and (sync_skipped or flash_rep.get("warn")):
         return False, "CHECK WARNED"
     return False, "CHECK FAILED"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("file")
+    ap.add_argument("--jump", type=float, default=JUMP)
+    a = ap.parse_args()
+    rep = measure(a.file, jump=a.jump)
+    print(json.dumps(rep, indent=2))
+    for dp in rep.get("dips", []):
+        print(f"INFO: dark dip at {dp['t']} s (luma {dp['from']} -> {dp['to']}), e.g. a respawn, WASTED or a camera cut. Not a flash.", file=sys.stderr)
+    if rep["fail"]:
+        print(f"FAIL: strobe (3+ flashes or dips in 1 s). Cut around them.", file=sys.stderr)
+        sys.exit(1)
+    if rep["warn"]:
+        print(f"WARN: {len(rep['jumps'])} bright flash(es), e.g. a camera flash. Cut around them for brain-injury-safe channels.", file=sys.stderr)
+        sys.exit(2)
+    print("PASS: no bright flash or strobe" + (f" ({len(rep['dips'])} dark dip(s), info only)." if rep.get("dips") else "."), file=sys.stderr)
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()
