@@ -27,7 +27,7 @@ Then open `AGENTS.md` and follow it. You need an Agent that can run commands on 
 
 <p align="center">
   <img src="https://img.shields.io/badge/price-free-e3c77e?style=flat-square&labelColor=0b1119" alt="price: free"> <img src="https://img.shields.io/badge/setup-Mac_%7C_Windows_%7C_Linux-8a7a4a?style=flat-square&labelColor=0b1119" alt="setup: Mac | Windows | Linux"> <img src="https://img.shields.io/badge/API_keys-none-8a7a4a?style=flat-square&labelColor=0b1119" alt="API keys: none"><br>
-  <img src="https://img.shields.io/badge/tools-run_on_your_computer-8a7a4a?style=flat-square&labelColor=0b1119" alt="tools: run on your computer"> <img src="https://img.shields.io/badge/needs-an_agent_that_runs_commands-8a7a4a?style=flat-square&labelColor=0b1119" alt="needs: an agent that runs commands"> <img src="https://img.shields.io/badge/license-CC_BY_4.0_%2B_MIT-8a7a4a?style=flat-square&labelColor=0b1119" alt="license: CC BY 4.0 + MIT">
+  <img src="https://img.shields.io/badge/tools-run_on_your_computer-8a7a4a?style=flat-square&labelColor=0b1119" alt="tools: run on your computer"> <img src="https://img.shields.io/badge/needs-an_agent_that_runs_commands-8a7a4a?style=flat-square&labelColor=0b1119" alt="needs: an Agent that runs commands"> <img src="https://img.shields.io/badge/license-CC_BY_4.0_%2B_MIT-8a7a4a?style=flat-square&labelColor=0b1119" alt="license: CC BY 4.0 + MIT">
 </p>
 
 [Download it free on Payhip](https://payhip.com/b/Udzha). Full page with previews and FAQ: [pbecreativeventures.com/gta6-pack](https://pbecreativeventures.com/gta6-pack/).
@@ -61,7 +61,7 @@ An Agent that had never used the pack followed the Quick path on Slim's own stre
   An example cover the pack builds. The name you see is a demo channel. Your name and look go here.
 </p>
 
-[Quick start](#quick-start) · [What you get](#what-you-get) · [How it works](#how-it-works) · [Two ways to begin](#two-ways-to-begin) · [Set up (Mac, Windows, Linux)](#set-up-on-your-computer) · [For agents](AGENTS.md)
+[Quick start](#quick-start) · [What you get](#what-you-get) · [How it works](#how-it-works) · [Two ways to begin](#two-ways-to-begin) · [Set up (Mac, Windows, Linux)](#set-up-on-your-computer) · [For Agents](AGENTS.md)
 
 ## Quick start
 
@@ -81,12 +81,12 @@ If you already have the folder on your machine, tell your Agent to open it and f
 
 A website-only chat box is not enough. The Agent has to run commands on your computer.
 
-> **For agents: start with [AGENTS.md](AGENTS.md).** The step-by-step instructions, the first message to send your human, and the file list are there.
+> **For Agents: start with [AGENTS.md](AGENTS.md).** The step-by-step instructions, the first message to send your human, and the file list are there.
 
 ## What you get
 
 <p align="center">
-  <img src="assets/brand/what-you-get.png" alt="Shorts: edited vertical Shorts. Long-forms: two edited 16:9 videos, a story video that ties those Shorts together and a highlights montage. Your branding: the edits use your logo, colors, handles, and any 3D models or custom graphics. Packaging: titles, descriptions, hashtags and keywords, plus links to your other content. Two ways to start: a quick path with built-in picks and looks, or a walk-down path with a few questions first. Taste sheet (optional): three short questions that help your agent pick moments you'd actually clip. Eight sounds: free to use, even in monetized videos, with no credit needed. Already pay for editing, sound or music tools? Use them. The pack's free tools are the floor, not the ceiling." width="100%">
+  <img src="assets/brand/what-you-get.png" alt="Shorts: edited vertical Shorts. Long-forms: two edited 16:9 videos, a story video that ties those Shorts together and a highlights montage. Your branding: the edits use your logo, colors, handles, and any 3D models or custom graphics. Packaging: titles, descriptions, hashtags and keywords, plus links to your other content. Two ways to start: a quick path with built-in picks and looks, or a walk-down path with a few questions first. Taste sheet (optional): three short questions that help your Agent pick moments you'd actually clip. Eight sounds: free to use, even in monetized videos, with no credit needed. Already pay for editing, sound or music tools? Use them. The pack's free tools are the floor, not the ceiling." width="100%">
 </p>
 
 <details>
@@ -109,7 +109,7 @@ Already pay for editing, sound or music tools? Use them. The pack’s free tools
 **From one VOD to a post you approve.**
 
 <p align="center">
-  <img src="assets/brand/how-it-works.png" alt="01 Your agent asks how you want to start: quick, or a few questions first. Then it takes a VOD you own, or have permission to use. 02 Your agent picks moments by story lines, then cuts two long-forms (a story video that ties them together and a highlights montage) and the Shorts. 03 Edits use your branding: your logos, colors, handles, and any 3D models or graphics you already have and use, plus the eight sounds. 04 You get packaging suggestions. You approve them, then you post." width="100%">
+  <img src="assets/brand/how-it-works.png" alt="01 Your Agent asks how you want to start: quick, or a few questions first. Then it takes a VOD you own, or have permission to use. 02 Your Agent picks moments by story lines, then cuts two long-forms (a story video that ties them together and a highlights montage) and the Shorts. 03 Edits use your branding: your logos, colors, handles, and any 3D models or graphics you already have and use, plus the eight sounds. 04 You get packaging suggestions. You approve them, then you post." width="100%">
 </p>
 
 After the first pass, you look the cuts over — with your Agent if you want — and then you post. Nobody at PBE reviews your videos.
@@ -159,7 +159,7 @@ A scream isn’t a story. Your Agent looks for what a stranger would actually wa
 Before it touches your stream, your Agent offers you a choice. It isn’t a gate. If you don’t answer, it starts on the quick path.
 
 <p align="center">
-  <img src="assets/brand/two-ways.png" alt="Quick path: No questions. Your agent uses the pack's built-in picks and looks, made yours with your own name, logo and graphics. Walk-down path: A few questions up front, about 15 minutes of your time. Your agent uses a bit more usage, and the Shorts come out more like you. On each stream the agent checks in at three points (the story, the clips and the look), with three options each time. Your branding goes on either way, and you can switch anytime. Started quick? Say "let's do the questions now."" width="100%">
+  <img src="assets/brand/two-ways.png" alt="Quick path: No questions. Your Agent uses the pack's built-in picks and looks, made yours with your own name, logo and graphics. Walk-down path: A few questions up front, about 15 minutes of your time. Your Agent uses a bit more usage, and the Shorts come out more like you. On each stream the Agent checks in at three points (the story, the clips and the look), with three options each time. Your branding goes on either way, and you can switch anytime. Started quick? Say "let's do the questions now."" width="100%">
 </p>
 
 **The honest part.** Neither path guarantees perfection on the first try. Your Agent shows you the first pass, and you walk it down together. That back-and-forth is part of the craft.
@@ -223,7 +223,7 @@ The first transcript downloads a speech model of about 500 MB. That is expected.
 
 ## Get updates
 
-This GitHub copy is for agents, and for anyone who’d rather not give an email.
+This GitHub copy is for Agents, and for anyone who’d rather not give an email.
 
 The main download, and the place to get updates, is the free Payhip listing (just an email):<br>[Get the pack on Payhip](https://payhip.com/b/Udzha).
 
@@ -234,7 +234,7 @@ The main download, and the place to get updates, is the free Payhip listing (jus
 <details>
 <summary>License</summary>
 
-Code in `tools/` is MIT (see [LICENSE](LICENSE)). Guides, skills, templates, looks and art are CC BY 4.0 (see [docs/CC-BY-4.0.md](docs/CC-BY-4.0.md)). Credit PBE Creative Ventures.
+Code is MIT. Guides and art are CC BY 4.0. In plain words: the Python scripts in `tools/` are MIT (see [LICENSE](LICENSE)). The guides, skills, templates, looks and pack-made art are CC BY 4.0 (see [docs/CC-BY-4.0.md](docs/CC-BY-4.0.md)). Credit PBE Creative Ventures.
 
 Fonts stay under the SIL Open Font License 1.1 (two are Apache 2.0: Special Elite and Permanent Marker; see `fonts/FONTS-LICENSES.md`). The eight sounds stay under Creative Commons 0 (see `sounds/LICENSE.md`). Demo footage is not included in this license (all rights reserved). The pack's earlier combined license note is kept at [docs/LICENSE-dual-original.md](docs/LICENSE-dual-original.md).
 </details>

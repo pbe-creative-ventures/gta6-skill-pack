@@ -14,7 +14,7 @@ A real, filled-in example of `templates/TASTE.md`, from Slimspen, a creator PBE 
    - Moment: Anything where my mic was muted. I scrapped a whole VOD for that.
    - Why: No playful interaction, so the human context is lost.
 
-## What the agent takes from this
+## What the Agent takes from this
 
 1. Moment types to weight up: in-character reactions and skits, where the creator talks to the game or an NPC and turns it into a bit; dramatic reactions.
 2. Short types: both. Single moments for a skit that lands on its own; mini-arcs for "what just happened?" one-liner montages on one thread (for example, dad vs cops).

@@ -5,7 +5,7 @@ Use this file on a first run. Write down anything that is confusing, broken or m
 ## Run
 
 - Date:
-- Tester / agent:
+- Tester / Agent:
 - Pack version: PBE's GTA 6 Skill Pack v2.12
 - VOD used (filename, length):
 - Branding used:

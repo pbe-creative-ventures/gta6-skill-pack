@@ -4,7 +4,7 @@ This is a short setup guide for the PBE GTA 6 Skill Pack. Keep Windows security 
 
 The pack’s tools are Python scripts plus ffmpeg. The release was tested on Linux. These steps are the standard way to install the same tools on Windows. If something on your PC is blocked, don’t turn security off — email pbecreativeventures@gmail.com.
 
-You still need an agent that can run commands on your computer, not only in a browser tab.
+You still need an Agent that can run commands on your computer, not only in a browser tab.
 
 ## 1. Install Python and ffmpeg
 
@@ -34,7 +34,7 @@ py -3 -m venv .venv
 pip install -r requirements.txt
 ```
 
-The first time your agent transcribes a stream, it downloads a speech model of about 500 MB. That is expected.
+The first time your Agent transcribes a stream, it downloads a speech model of about 500 MB. That is expected.
 
 ## 3. If Windows blocks a file
 
@@ -44,9 +44,9 @@ Don’t turn Smart App Control off. A reliable option is Windows Subsystem for L
 2. In the Ubuntu window, run `sudo apt update` and `sudo apt install -y python3 python3-venv python3-pip ffmpeg`.
 3. Open the pack folder from Ubuntu (you can type `explorer.exe .` to see it in File Explorer) and use the same venv steps as in the pack README, with `python3` instead of `py`.
 
-## 4. Hand it to your agent
+## 4. Hand it to your Agent
 
-Once the tools are in, give your agent this message (or tell it the pack is already in this folder and to follow the README):
+Once the tools are in, give your Agent this message (or tell it the pack is already in this folder and to follow the README):
 
 > Install the PBE GTA 6 skill pack from https://github.com/pbe-creative-ventures/gta6-skill-pack and follow its README.
 

@@ -1,3 +1,17 @@
+PBE's GTA 6 Skill Pack: which license applies to what
+
+1. Code (the Python scripts in tools/): MIT License. The full MIT text is below and in tools/LICENSE.
+2. Guides, skills, templates, looks and pack-made art: Creative Commons Attribution 4.0 International (CC BY 4.0). Credit PBE Creative Ventures. The license text is in docs/CC-BY-4.0.md.
+3. Fonts keep their own licenses (SIL Open Font License 1.1; Special Elite and Permanent Marker are Apache 2.0). See fonts/FONTS-LICENSES.md.
+4. The eight sounds are Creative Commons 0 (CC0). See sounds/LICENSE.md.
+5. Demo footage and GIFs are not licensed here. All rights reserved.
+
+A simple credit is enough: "PBE GTA 6 Skill Pack by PBE Creative Ventures."
+
+-----------------------------------------------------------------------
+MIT License (applies to the code in tools/)
+-----------------------------------------------------------------------
+
 MIT License
 
 Copyright (c) 2026 PBE Creative Ventures

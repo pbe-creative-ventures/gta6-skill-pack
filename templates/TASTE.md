@@ -1,8 +1,8 @@
 # Creator taste (Step 2b, optional)
 
-A note for the agent reading this: this sheet is optional. If your human skips it, nothing breaks. The Shorts skill (section 3) already picks moments by story, not just by volume. If your human does answer, it's the closest thing to sitting next to them while you scan, so use it.
+A note for the Agent reading this: this sheet is optional. If your human skips it, nothing breaks. The Shorts skill (section 3) already picks moments by story, not just by volume. If your human does answer, it's the closest thing to sitting next to them while you scan, so use it.
 
-For the human: three quick questions, a few words each is plenty. Your agent uses your answers to pick moments that feel like yours, not just the loudest parts of the stream.
+For the human: three quick questions, a few words each is plenty. Your Agent uses your answers to pick moments that feel like yours, not just the loudest parts of the stream.
 
 ## The 3 questions
 
@@ -16,7 +16,7 @@ For the human: three quick questions, a few words each is plenty. Your agent use
    - Moment:
    - Why:
 
-## What the agent takes from this (agent fills in, a line each)
+## What the Agent takes from this (Agent fills in, a line each)
 
 1. Moment types to weight up (for example: in-character skits, plans going wrong, one-liner montages, skill plays):
 2. Short types they like (single moment, mini-arc, or both):

@@ -7,7 +7,7 @@ description: >-
   creator's branding, word-by-word captions, phone-style covers, the included
   sound pack, and a human approval step before anything is posted. Use when
   someone says "GTA 6 skill pack", "PBE's GTA 6 Skill Pack", "clip this stream",
-  "make Shorts from my VOD", or asks an agent to cut a GTA 6 or other gaming
+  "make Shorts from my VOD", or asks an Agent to cut a GTA 6 or other gaming
   stream they are allowed to use.
 ---
 
@@ -20,7 +20,7 @@ This is the install entry for the whole pack. After `npx skills add pbe-creative
 1. Read `AGENTS.md` first; it gives the reading order. `README.md` is the overview for your human.
 2. Start the job in `skills/stream-job/SKILL.md`. It sets the finish line, the story-first order, the Quick and Walk-down paths, and the job sheet.
 3. Use `skills/gaming-stream-shorts/SKILL.md` and `skills/gaming-stream-longform/SKILL.md` when you reach those steps.
-4. After the done card passes, a different agent can review the work with `skills/fresh-eyes/SKILL.md`. That review does not replace the human walk-down.
+4. After the done card passes, a different Agent can review the work with `skills/fresh-eyes/SKILL.md`. That review does not replace the human walk-down.
 
 ## Rules that do not change
 
