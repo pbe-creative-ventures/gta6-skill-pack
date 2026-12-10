@@ -1,6 +1,6 @@
 # Examples
 
-These files are here so an agent can try the phone-cover tool and show a human what a finished cover looks like.
+These files are here so an Agent can try the phone-cover tool and show a human what a finished cover looks like.
 
 **Placeholder names:** "Slim" and "Slimspen" in these examples are a stand-in for *your* human. Never leave that name in another creator's finished covers, captions, titles, descriptions, or end cards. The job-example is one sample stream, planned after the fact, so you can see the shape of a sheet. Do not copy its spine, chapter times, or claims (including the whale beat) onto a different job.
 

@@ -1,6 +1,6 @@
 # Proof run: one Short, start to finish (Nov 30, 2026)
 
-An agent that had never used the pack followed the Quick path on Slim's own stream (Slimspen, a GTA 6 dad-comedy channel) and made one Short. Nothing was posted. This is what happened, plainly.
+An Agent that had never used the pack followed the Quick path on Slim's own stream (Slimspen, a GTA 6 dad-comedy channel) and made one Short. Nothing was posted. This is what happened, plainly.
 
 ## What it made
 
@@ -10,7 +10,7 @@ An agent that had never used the pack followed the Quick path on Slim's own stre
 
 ## Time
 
-About an hour of agent work. About half of it was the footage download fighting a slow connection. v2.9.2 fixes that: the pull tool now downloads only the small pieces around the moment.
+About an hour of Agent work. About half of it was the footage download fighting a slow connection. v2.9.2 fixes that: the pull tool now downloads only the small pieces around the moment.
 
 ## What a human still touched up
 
@@ -18,7 +18,7 @@ About an hour of agent work. About half of it was the footage download fighting 
 2. One line dropped, because the dolphin it talks about never shows on screen.
 3. A tighter ending, cut right after the punchline.
 4. The cover: the crop, the avatar and the corner badge (the cover tool does the last two on its own since v2.9.2).
-5. One listen on a phone, which an agent can't do.
+5. One listen on a phone, which an Agent can't do.
 
 ## Honest take
 

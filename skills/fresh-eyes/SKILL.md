@@ -2,24 +2,24 @@
 name: fresh-eyes
 description: >-
   Use after the done card passes, and only if you did not make the clips. A second
-  agent reviews the Shorts and long-form before the human sees them, and writes
+  Agent reviews the Shorts and long-form before the human sees them, and writes
   down what it finds. This is not a substitute for the human walk-down.
 ---
-# Fresh eyes (a second agent, after the work is made)
+# Fresh eyes (a second Agent, after the work is made)
 
-Pack v2.12. This is a review, not a remake. The agent that cut the stream should not do this step on its own work. A new agent, reading only the job sheet, the done card, the files and this page, is the point: it catches what the first agent got used to seeing.
+Pack v2.12. This is a review, not a remake. The Agent that cut the stream should not do this step on its own work. A new Agent, reading only the job sheet, the done card, the files and this page, is the point: it catches what the first Agent got used to seeing.
 
 ## Why this exists
 
-The first agent has already lived with these cuts. It knows what it meant to do, so it can miss a typo it introduced, a quiet skip, or a spine that the clips don't actually serve. A second pair of eyes, with no memory of the making, is closer to how a stranger will watch.
+The first Agent has already lived with these cuts. It knows what it meant to do, so it can miss a typo it introduced, a quiet skip, or a spine that the clips don't actually serve. A second pair of eyes, with no memory of the making, is closer to how a stranger will watch.
 
 This review does not replace the human walk-down. It happens before the human sees the first pass, so what they get is cleaner.
 
 ## Before you start
 
 1. Read `job/JOB.md` and `job/DONE.md` (or run `python3 tools/done_card.py`). If the done card failed, stop and send it back. Do not review a job that still has unaccounted-for items.
-2. Do not reopen the first agent's chat to "see how they did it." Watch the files.
-3. If you were the one who made the clips, stop and ask a different agent to run this, or hand the files to your human with a note that a fresh-eyes review has not happened.
+2. Do not reopen the first Agent's chat to "see how they did it." Watch the files.
+3. If you were the one who made the clips, stop and ask a different Agent to run this, or hand the files to your human with a note that a fresh-eyes review has not happened.
 
 ## What to check (watch, don't just read)
 
@@ -36,10 +36,10 @@ For each Short and the long-form that the job sheet marks as made:
 
 Write a short note (a page is plenty) next to the job sheet, for example `job/FRESH-EYES.md`:
 
-1. What you watched, and that you were not the agent who made it.
+1. What you watched, and that you were not the Agent who made it.
 2. For each file: approve, or a specific fix (what's wrong, where in the clip, and how to fix it).
 3. Anything you could not check (for example you couldn't listen on a phone). Those stay on the human touch-up list.
 
-Do not silently recut. Send the note back to the first agent, or to the human if the first agent is gone. Fixes get a new version; the old file stays.
+Do not silently recut. Send the note back to the first Agent, or to the human if the first Agent is gone. Fixes get a new version; the old file stays.
 
 If everything looks sound, say so in one paragraph and stop. Your job is to be a careful stranger, not to add a second style.

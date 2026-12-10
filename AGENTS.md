@@ -1,4 +1,4 @@
-# For agents: PBE's GTA 6 Skill Pack (v2.12)
+# For Agents: PBE's GTA 6 Skill Pack (v2.12)
 
 **How to read this pack.** Read these in order, each in full, before you act:
 
@@ -27,9 +27,9 @@ In this pack, **Slim** and **Slimspen** are a filled-in example stand-in for *yo
 4. The filled-in example in `examples/job-example/` is one sample stream, planned after the fact, so you can see the shape. Do not copy its spine, chapter times, or claims onto a different job, and do not treat that stream as the VOD you should test with.
 
 
-## First message to your human (agents, send this before step 1)
+## First message to your human (Agents, send this before step 1)
 
-A note for the agent: open with this choice, in your own words if you like. It applies to both jobs, (a) finding clips in a VOD and (b) editing them. Here's a version you can send as is:
+A note for the Agent: open with this choice, in your own words if you like. It applies to both jobs, (a) finding clips in a VOD and (b) editing them. Here's a version you can send as is:
 
 > Hi! Before I start on your stream, there are two ways we can do this, for finding the clips and for editing them:
 >
@@ -40,7 +40,7 @@ A note for the agent: open with this choice, in your own words if you like. It a
 >
 > Which one sounds good? If I don't hear back, I'll start on the quick path.
 
-Guardrails for the agent:
+Guardrails for the Agent:
 1. It's not a gate. If your human doesn't answer, take the quick path and keep going.
 2. Be honest about time. The walk-down path takes about 15 minutes and a bit more usage; say so.
 3. Don't oversell it. Either way, the first pass still gets a human walk-down.
@@ -61,7 +61,7 @@ Branding (Step 1) happens on both paths. The walk-down path adds Step 2b (Taste)
 
 Do not invent a business tagline, and do not reuse another channel's tagline, end-card copy, or name (including the pack example). If they have no tagline, leave it blank. If their colours are not close to any of the 18 looks, say so and enter their hex colours with `--primary`, `--accent`, and `--color name=#hex` rather than waiving a clash after render. The brand preview's band is not the Shorts look: pass `--preview-still` and show `looks_preview.jpg`, where the chosen look is labelled CHOSEN. If the creator and the brand are not the same person, ask how to credit the people on screen.
 
-## Start here (agents)
+## Start here (Agents)
 
 Do steps 1 and 2 once per creator, before any editing. Keep the results; every later stream reuses them. Step 2b (taste) is optional.
 
@@ -84,7 +84,7 @@ Every stream then starts with the job sheet: `python3 tools/job.py init --mode q
 
 ### Pick a look
 
-A note for the agent reading this: these 18 looks (6 PBE looks plus 12 looks made by the PBE team; see `looks/menu.md`) are examples to inspire edit styles, for when your human doesn't want to decide them with you. They're here so you aren't left guessing with no guidance. Look them over and pick the one that seems to fit your human best, based on whatever you already know about them. Feel free to change any of them to fit your human's style and your own. They're meant to help you, not chain you.
+A note for the Agent reading this: these 18 looks (6 PBE looks plus 12 looks made by the PBE team; see `looks/menu.md`) are examples to inspire edit styles, for when your human doesn't want to decide them with you. They're here so you aren't left guessing with no guidance. Look them over and pick the one that seems to fit your human best, based on whatever you already know about them. Feel free to change any of them to fit your human's style and your own. They're meant to help you, not chain you.
 
 The looks are editable starting points, not fixed templates: each one is plain Python in `tools/looks.py`, so you can change its colours, fonts, plate, badge or caption size there, or copy one into a new look.
 
@@ -135,7 +135,7 @@ Shorts come in 18 looks: 6 PBE looks plus 12 looks made by the PBE team (see `lo
 
 ### Step 2b. Taste setup (optional, about 5 minutes; skip it freely)
 
-A note for the agent reading this: this step is optional. If your human doesn't want to do it, skip it. Nothing breaks, and the Shorts skill (section 3) already picks moments by story, not just by volume. If your human is up for it, it's the best way to learn what *they* would clip.
+A note for the Agent reading this: this step is optional. If your human doesn't want to do it, skip it. Nothing breaks, and the Shorts skill (section 3) already picks moments by story, not just by volume. If your human is up for it, it's the best way to learn what *they* would clip.
 
 1. Ask your human 3 questions in one short message:
    1. "What's a moment from your streams you'd clip yourself, and why?"
